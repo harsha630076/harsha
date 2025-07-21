@@ -166,22 +166,22 @@ export default function ViewReports() {
               <div className="pr-20 mb-3">
                 <h3 className="font-semibold text-gray-800 text-base line-clamp-1 mb-2">{report.title}</h3>
                 <div className="space-y-1">
-                  <div className="flex items-center space-x-1 text-xs text-gray-500">
-                    <MapPin className="h-3 w-3" />
-                    <span className="truncate">📍 {report.location}</span>
+                  <div className="flex items-center space-x-2 text-xs text-gray-600">
+                    <MapPin className="h-3 w-3 text-blue-500" />
+                    <span className="truncate">{report.location}</span>
                   </div>
-                  <div className="flex items-center space-x-1 text-xs text-gray-500">
-                    <Calendar className="h-3 w-3" />
-                    <span>📅 {new Date(report.createdAt).toLocaleDateString('en-IN', { 
+                  <div className="flex items-center space-x-2 text-xs text-gray-600">
+                    <Calendar className="h-3 w-3 text-green-500" />
+                    <span>{new Date(report.createdAt).toLocaleDateString('en-IN', { 
                       weekday: 'short', 
                       month: 'short', 
                       day: 'numeric',
                       year: 'numeric'
                     })}</span>
                   </div>
-                  <div className="flex items-center space-x-1 text-xs text-gray-500">
-                    <AlertTriangle className="h-3 w-3" />
-                    <span className="capitalize">🚨 {report.violationType} violation</span>
+                  <div className="flex items-center space-x-2 text-xs text-gray-600">
+                    <AlertTriangle className="h-3 w-3 text-orange-500" />
+                    <span className="capitalize">{report.violationType} violation</span>
                   </div>
                 </div>
               </div>
