@@ -179,34 +179,51 @@ export default function Profile() {
                 Progress
               </CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-4">
               <div className="space-y-4">
+                {/* Modern Progress Header */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
-                    <div className="w-6 h-6 rounded-full bg-[var(--police-blue)] flex items-center justify-center">
-                      <Shield className="h-3 w-3 text-white" />
+                    <div className="flex items-center space-x-1 text-[var(--police-blue)]">
+                      <TrendingUp className="h-4 w-4" />
+                      <span className="text-sm font-semibold">Next - Level {(user?.level || 1) + 1}</span>
                     </div>
-                    <span className="text-sm font-medium text-gray-700">Level {user?.level || 1}</span>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <span className="text-sm font-medium text-gray-700">Level {(user?.level || 1) + 1}</span>
-                    <div className="w-6 h-6 rounded-full bg-gray-300 flex items-center justify-center">
-                      <Shield className="h-3 w-3 text-gray-600" />
-                    </div>
+                  <div className="text-sm font-medium text-gray-600">
+                    {userStats?.points || 0} / {((user?.level || 1) + 1) * 500}
                   </div>
                 </div>
+                
+                {/* Modern Progress Bar */}
                 <div className="relative">
-                  <Progress value={progressPercentage} className="h-3 bg-gray-200" />
-                  <div className="absolute inset-0 rounded-full bg-gradient-to-r from-[var(--police-blue)] to-[var(--police-light)] opacity-20"></div>
-                </div>
-                <div className="flex justify-between items-center text-xs text-gray-500">
-                  <div className="flex items-center space-x-1">
-                    <Star className="h-3 w-3 text-[var(--police-blue)]" />
-                    <span>{userStats?.points || 0} points</span>
+                  <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                    <div 
+                      className="h-full bg-gradient-to-r from-orange-400 via-orange-500 to-red-500 rounded-full transition-all duration-300 ease-out shadow-sm"
+                      style={{ width: `${progressPercentage}%` }}
+                    />
                   </div>
-                  <div className="flex items-center space-x-1">
+                  {/* Subtle glow effect */}
+                  <div 
+                    className="absolute top-0 h-full bg-gradient-to-r from-orange-300 via-orange-400 to-red-400 rounded-full opacity-30 blur-sm transition-all duration-300"
+                    style={{ width: `${progressPercentage}%` }}
+                  />
+                </div>
+                
+                {/* Progress Stats */}
+                <div className="flex justify-between items-center text-xs">
+                  <div className="flex items-center space-x-4">
+                    <div className="flex items-center space-x-1 text-[var(--police-blue)]">
+                      <Shield className="h-3 w-3" />
+                      <span className="font-medium">Level {user?.level || 1}</span>
+                    </div>
+                    <div className="flex items-center space-x-1 text-gray-500">
+                      <Star className="h-3 w-3" />
+                      <span>{userStats?.points || 0} points</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-1 text-gray-500">
                     <Trophy className="h-3 w-3 text-amber-500" />
-                    <span>{userStats?.pointsToNextLevel || 500} to next level</span>
+                    <span>{userStats?.pointsToNextLevel || 500} to next</span>
                   </div>
                 </div>
               </div>
