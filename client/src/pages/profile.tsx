@@ -98,7 +98,7 @@ export default function Profile() {
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
         {/* Profile Header - Modern with Curved Bottom */}
-        <section className="bg-[var(--police-blue)] text-white px-4 py-6 relative">
+        <section className="bg-[var(--police-blue)] text-white px-4 py-6 pb-10 relative overflow-hidden">
           <div className="text-center">
             <div className="relative inline-block mb-4">
               <img
@@ -120,7 +120,7 @@ export default function Profile() {
             </p>
             
             {/* Stats Row with Icons */}
-            <div className="flex justify-center space-x-8 mt-4 mb-8">
+            <div className="flex justify-center space-x-8 mt-4 mb-4">
               <div className="text-center">
                 <div className="w-10 h-10 border-2 border-white/30 rounded-full flex items-center justify-center mb-2 mx-auto">
                   <Star className="h-4 w-4 text-white" />
@@ -145,12 +145,8 @@ export default function Profile() {
             </div>
           </div>
           
-          {/* Curved Bottom Edge using SVG */}
-          <div className="absolute bottom-0 left-0 right-0">
-            <svg viewBox="0 0 400 30" className="w-full h-8 fill-white">
-              <path d="M0,0 Q200,30 400,0 L400,30 L0,30 Z" />
-            </svg>
-          </div>
+          {/* Perfect Curved Bottom Edge */}
+          <div className="absolute bottom-0 left-0 right-0 h-8 bg-white rounded-t-full"></div>
         </section>
 
         <div className="px-4 pt-4 pb-6 space-y-6">
