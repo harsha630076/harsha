@@ -345,15 +345,15 @@ export default function Rewards() {
                     
                     {/* Content Section */}
                     <div className="p-4 space-y-3">
-                      {/* Title - One liner, bolder */}
-                      <h3 className="font-bold text-gray-900 text-sm leading-tight line-clamp-1">
-                        {reward.name}
-                      </h3>
-                      
-                      {/* Description */}
-                      <p className="text-xs text-gray-500 line-clamp-1">
-                        {reward.description}
-                      </p>
+                      {/* Title and Description - Close together */}
+                      <div className="space-y-1">
+                        <h3 className="font-bold text-gray-900 text-sm leading-tight line-clamp-1">
+                          {reward.name}
+                        </h3>
+                        <p className="text-xs text-gray-500 line-clamp-1">
+                          {reward.description}
+                        </p>
+                      </div>
                       
                       {/* Redeem Button with Points */}
                       <Button 
