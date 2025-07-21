@@ -70,12 +70,11 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
           
           {/* Stroke outline for the cutout that stops before the nav bar */}
           <div 
-            className="absolute -top-10 left-1/2 transform -translate-x-1/2 w-24 h-14"
+            className="absolute -top-10 left-1/2 transform -translate-x-1/2 w-24 h-14 bg-white/95"
             style={{
               borderRadius: '48px 48px 0 0',
               border: '2px solid rgba(156, 163, 175, 0.6)',
-              borderBottom: 'none',
-              background: 'transparent'
+              borderBottom: 'none'
             }}
           ></div>
           
