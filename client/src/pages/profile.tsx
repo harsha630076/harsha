@@ -195,27 +195,16 @@ export default function Profile() {
       <TopHUD />
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
-        {/* Modern Profile Header with Stylish Gradient */}
-        <section className="bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 text-white px-4 py-6 pb-8 relative overflow-hidden">
-          {/* Modern mesh gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-blue-600/20 via-purple-500/10 to-cyan-400/20"></div>
-          <div className="absolute inset-0 bg-gradient-to-bl from-transparent via-blue-800/30 to-slate-900/50"></div>
-          {/* Subtle glass effect */}
-          <div className="absolute inset-0 backdrop-blur-[0.5px] bg-gradient-to-t from-black/10 via-transparent to-white/[0.02]"></div>
-          
-          <div className="text-center relative z-10">
-            <div className="relative inline-block mb-3 profile-header-animate">
+        {/* Profile Header with Plain Background */}
+        <section className="bg-[var(--police-blue)] text-white px-4 py-6 pb-8 relative overflow-hidden">
+          <div className="text-center">
+            <div className="relative inline-block mb-3">
               <div className="relative w-20 h-20">
-                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-white via-white to-gray-200 p-1">
-                  <div className="w-full h-full rounded-full bg-gradient-to-br from-gray-100 to-white p-0.5">
-                    <img
-                      src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
-                      alt="Profile"
-                      className="w-full h-full rounded-full object-cover shadow-xl"
-                    />
-                  </div>
-                </div>
-              </div>
+                <img
+                  src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
+                  alt="Profile"
+                  className="w-full h-full rounded-full object-cover border-4 border-white shadow-lg"
+                /></div>
               <Button 
                 size="sm" 
                 onClick={handleProfilePictureChange}
@@ -230,34 +219,22 @@ export default function Profile() {
               {user?.location}
             </p>
             
-            {/* Elegant Stats Row with Icons */}
-            <div className="flex justify-center space-x-6 mt-3">
+            {/* Stats Row */}
+            <div className="flex justify-center space-x-8 mt-4">
               <div className="text-center">
-                <div className="w-8 h-8 border-2 border-white/30 rounded-full flex items-center justify-center mb-1 mx-auto">
-                  <Star className="h-4 w-4 text-white" />
-                </div>
-                <div className="text-lg font-bold text-white">{userStats?.points || 0}</div>
-                <div className="text-xs text-white/70">Points</div>
+                <div className="text-xl font-bold text-white">{userStats?.points || 0}</div>
+                <div className="text-xs text-white/80">Points</div>
               </div>
               <div className="text-center">
-                <div className="w-8 h-8 border-2 border-white/30 rounded-full flex items-center justify-center mb-1 mx-auto">
-                  <Trophy className="h-4 w-4 text-white" />
-                </div>
-                <div className="text-lg font-bold text-white">#{user?.rank || 0}</div>
-                <div className="text-xs text-white/70">Rank</div>
+                <div className="text-xl font-bold text-white">#{user?.rank || 0}</div>
+                <div className="text-xs text-white/80">Rank</div>
               </div>
               <div className="text-center">
-                <div className="w-8 h-8 border-2 border-white/30 rounded-full flex items-center justify-center mb-1 mx-auto">
-                  <Shield className="h-4 w-4 text-white" />
-                </div>
-                <div className="text-lg font-bold text-white">{user?.level || 1}</div>
-                <div className="text-xs text-white/70">Level</div>
+                <div className="text-xl font-bold text-white">{user?.level || 1}</div>
+                <div className="text-xs text-white/80">Level</div>
               </div>
             </div>
           </div>
-          
-          {/* Perfect Curved Bottom Edge */}
-          <div className="absolute bottom-0 left-0 right-0 h-6 bg-white rounded-t-full"></div>
         </section>
 
         <div className="px-4 pt-4 pb-6 space-y-6">
