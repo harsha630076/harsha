@@ -104,88 +104,76 @@ export default function ViewReports() {
   const rejectedReports = filterReports(allReports, "rejected");
 
   const ReportCard = ({ report }: { report: Report }) => {
-    const getStatusColor = (status: string) => {
-      switch (status) {
-        case "verified": return "text-green-600 bg-green-100";
-        case "rejected": return "text-red-600 bg-red-100";
-        default: return "text-yellow-600 bg-yellow-100";
+    const getViolationEmoji = (type: string) => {
+      switch (type.toLowerCase()) {
+        case 'parking': return '🚗';
+        case 'traffic': return '🚦';
+        case 'noise': return '🔊';
+        case 'waste': return '🗑️';
+        case 'construction': return '🚧';
+        default: return '⚠️';
       }
     };
 
-    const getStatusIcon = (status: string) => {
+    const getStatusBadge = (status: string) => {
       switch (status) {
-        case "verified": return "🟢";
-        case "rejected": return "🔴";
-        default: return "🟡";
+        case "verified": 
+          return <div className="bg-green-500 text-white px-2 py-1 rounded-full text-xs font-medium">✓ Verified</div>;
+        case "rejected": 
+          return <div className="bg-red-500 text-white px-2 py-1 rounded-full text-xs font-medium">✕ Rejected</div>;
+        default: 
+          return <div className="bg-yellow-500 text-white px-2 py-1 rounded-full text-xs font-medium">⏱ Pending</div>;
       }
     };
 
     return (
-      <Card className="shadow-md hover:shadow-lg transition-all duration-200 mb-3 bg-white border border-gray-200">
-        <CardContent className="p-4">
-          {/* Compact Header */}
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex-1">
-              <h3 className="font-semibold text-gray-800 text-base line-clamp-1">{report.title}</h3>
-              <p className="text-sm text-gray-500 line-clamp-1">{report.description}</p>
-            </div>
-            <div className="flex items-center space-x-2 ml-3">
-              <span className="text-lg">{getStatusIcon(report.status)}</span>
-              {report.status === "verified" && report.points > 0 && (
-                <div className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-bold">
-                  +{report.points}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Compact Info Row */}
-          <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center space-x-1">
-                <MapPin className="h-3 w-3" />
-                <span className="truncate max-w-20">{report.location}</span>
-              </div>
-              <div className="flex items-center space-x-1">
-                <AlertTriangle className="h-3 w-3" />
-                <span className="capitalize">{report.violationType}</span>
-              </div>
-            </div>
-            <span>{new Date(report.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}</span>
-          </div>
-
-          {/* Media Preview */}
-          {report.mediaUrl && (
-            <div className="relative mb-3">
-              {report.mediaType === "image" ? (
+      <Card className="shadow-sm hover:shadow-md transition-all duration-200 mb-3 bg-white border-0 rounded-2xl overflow-hidden">
+        <CardContent className="p-0">
+          <div className="flex">
+            {/* Thumbnail Section */}
+            <div className="w-20 h-20 bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center flex-shrink-0">
+              {report.mediaUrl && report.mediaType === "image" ? (
                 <img
                   src={report.mediaUrl}
                   alt="Evidence"
-                  className="w-full h-20 object-cover rounded-lg"
+                  className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-20 bg-gray-100 rounded-lg flex items-center justify-center">
-                  <div className="text-center">
-                    <FileText className="h-5 w-5 text-gray-400 mx-auto mb-1" />
-                    <span className="text-xs text-gray-500">Video</span>
-                  </div>
-                </div>
+                <span className="text-2xl">{getViolationEmoji(report.violationType)}</span>
               )}
             </div>
-          )}
 
-          {/* Status Bar */}
-          <div className="flex items-center justify-between">
-            <Badge className={`${getStatusColor(report.status)} text-xs px-2 py-1 rounded-full font-medium`}>
-              {report.status}
-            </Badge>
-            
-            {report.status === "verified" && report.verifiedAt && (
-              <div className="flex items-center space-x-1 text-green-600">
-                <CheckCircle className="h-3 w-3" />
-                <span className="text-xs">Verified</span>
+            {/* Content Section */}
+            <div className="flex-1 p-3">
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-semibold text-gray-800 text-sm line-clamp-1 mb-1">{report.title}</h3>
+                  <div className="flex items-center space-x-3 text-xs text-gray-500">
+                    <div className="flex items-center space-x-1">
+                      <MapPin className="h-3 w-3" />
+                      <span className="truncate max-w-16">{report.location}</span>
+                    </div>
+                    <span>{new Date(report.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}</span>
+                  </div>
+                </div>
+                <div className="ml-2 flex items-center space-x-2">
+                  {report.status === "verified" && report.points > 0 && (
+                    <div className="bg-gradient-to-r from-yellow-400 to-orange-400 text-white px-2 py-1 rounded-full text-xs font-bold flex items-center space-x-1">
+                      <Star className="h-3 w-3" />
+                      <span>{report.points}</span>
+                    </div>
+                  )}
+                </div>
               </div>
-            )}
+
+              {/* Status and Type */}
+              <div className="flex items-center justify-between">
+                <div className="text-xs text-gray-600 capitalize bg-gray-100 px-2 py-1 rounded-lg">
+                  {report.violationType} violation
+                </div>
+                {getStatusBadge(report.status)}
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -210,35 +198,42 @@ export default function ViewReports() {
           </div>
         </div>
 
-        {/* Summary Stats Section */}
-        <div className="px-4 -mt-6 mb-6">
-          <Card className="bg-gradient-to-br from-white to-gray-50 border-gray-200 shadow-lg">
-            <CardContent className="p-5">
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div>
-                  <div className="bg-blue-100 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-2">
-                    <FileText className="h-6 w-6 text-blue-600" />
-                  </div>
-                  <p className="text-2xl font-bold text-gray-800">{allReports.length}</p>
-                  <p className="text-sm text-gray-600">Total</p>
-                </div>
-                <div>
-                  <div className="bg-green-100 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-2">
-                    <CheckCircle className="h-6 w-6 text-green-600" />
-                  </div>
-                  <p className="text-2xl font-bold text-gray-800">{verifiedReports.length}</p>
-                  <p className="text-sm text-gray-600">Verified</p>
-                </div>
-                <div>
-                  <div className="bg-yellow-100 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-2">
-                    <Clock className="h-6 w-6 text-yellow-600" />
-                  </div>
-                  <p className="text-2xl font-bold text-gray-800">{pendingReports.length}</p>
-                  <p className="text-sm text-gray-600">Pending</p>
+        {/* Compact Stats Section */}
+        <div className="px-4 -mt-4 mb-4">
+          <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-4">
+            <div className="grid grid-cols-4 gap-3">
+              <div className="text-center">
+                <div className="text-xl font-bold text-gray-800">{allReports.length}</div>
+                <div className="text-xs text-gray-500 flex items-center justify-center">
+                  <FileText className="h-3 w-3 mr-1 text-blue-500" />
+                  Total
                 </div>
               </div>
-            </CardContent>
-          </Card>
+              <div className="text-center">
+                <div className="text-xl font-bold text-green-600">{verifiedReports.length}</div>
+                <div className="text-xs text-gray-500 flex items-center justify-center">
+                  <CheckCircle className="h-3 w-3 mr-1 text-green-500" />
+                  Verified
+                </div>
+              </div>
+              <div className="text-center">
+                <div className="text-xl font-bold text-yellow-600">{pendingReports.length}</div>
+                <div className="text-xs text-gray-500 flex items-center justify-center">
+                  <Clock className="h-3 w-3 mr-1 text-yellow-500" />
+                  Pending
+                </div>
+              </div>
+              <div className="text-center">
+                <div className="text-xl font-bold text-purple-600">
+                  {allReports.length > 0 ? Math.round((verifiedReports.length / allReports.length) * 100) : 0}%
+                </div>
+                <div className="text-xs text-gray-500 flex items-center justify-center">
+                  <TrendingUp className="h-3 w-3 mr-1 text-purple-500" />
+                  Success
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="px-4 pb-6">{/* Filter Tabs Section */}
