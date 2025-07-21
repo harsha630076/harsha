@@ -210,33 +210,47 @@ export default function Rewards() {
       <TopHUD />
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
-        {/* Header with Toggle Buttons */}
+        {/* Header with Toggle Buttons - Celebrative Design */}
         <div className="px-4 pt-6 pb-4">
-          <div className="flex items-center space-x-2 bg-gray-100 rounded-xl p-1">
-            <Button
-              onClick={() => setActiveTab("store")}
-              className={`flex-1 py-3 px-4 rounded-lg font-medium transition-all ${
-                activeTab === "store"
-                  ? "bg-white text-[var(--police-blue)] shadow-sm"
-                  : "bg-transparent text-gray-600 hover:text-gray-800"
-              }`}
-              variant="ghost"
-            >
-              <Gift className="h-4 w-4 mr-2" />
-              Reward Store
-            </Button>
-            <Button
-              onClick={() => setActiveTab("leaderboard")}
-              className={`flex-1 py-3 px-4 rounded-lg font-medium transition-all ${
-                activeTab === "leaderboard"
-                  ? "bg-white text-[var(--police-blue)] shadow-sm"
-                  : "bg-transparent text-gray-600 hover:text-gray-800"
-              }`}
-              variant="ghost"
-            >
-              <Trophy className="h-4 w-4 mr-2" />
-              Leaderboard
-            </Button>
+          <div className="relative">
+            {/* Background decorative elements */}
+            <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/20 via-orange-400/20 to-red-400/20 rounded-2xl blur-xl"></div>
+            <div className="relative bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-2xl p-1 shadow-2xl">
+              <div className="bg-white rounded-xl p-1">
+                <div className="flex items-center space-x-2">
+                  <Button
+                    onClick={() => setActiveTab("store")}
+                    className={`flex-1 py-4 px-4 rounded-lg font-bold transition-all duration-300 transform ${
+                      activeTab === "store"
+                        ? "bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 text-white shadow-xl scale-105 hover:scale-110"
+                        : "bg-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:scale-105"
+                    }`}
+                    variant="ghost"
+                  >
+                    <Gift className={`h-5 w-5 mr-2 ${activeTab === "store" ? "animate-bounce" : ""}`} />
+                    <span className="text-sm">🎁 Reward Store</span>
+                  </Button>
+                  <Button
+                    onClick={() => setActiveTab("leaderboard")}
+                    className={`flex-1 py-4 px-4 rounded-lg font-bold transition-all duration-300 transform ${
+                      activeTab === "leaderboard"
+                        ? "bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 text-white shadow-xl scale-105 hover:scale-110"
+                        : "bg-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:scale-105"
+                    }`}
+                    variant="ghost"
+                  >
+                    <Trophy className={`h-5 w-5 mr-2 ${activeTab === "leaderboard" ? "animate-bounce" : ""}`} />
+                    <span className="text-sm">🏆 Leaderboard</span>
+                  </Button>
+                </div>
+              </div>
+            </div>
+            
+            {/* Floating celebration particles */}
+            <div className="absolute -top-2 -left-2 w-3 h-3 bg-yellow-400 rounded-full animate-ping"></div>
+            <div className="absolute -top-1 -right-1 w-2 h-2 bg-pink-500 rounded-full animate-pulse"></div>
+            <div className="absolute -bottom-2 left-1/4 w-2 h-2 bg-blue-500 rounded-full animate-bounce"></div>
+            <div className="absolute -bottom-1 right-1/4 w-3 h-3 bg-green-400 rounded-full animate-ping" style={{animationDelay: '1s'}}></div>
           </div>
         </div>
 
