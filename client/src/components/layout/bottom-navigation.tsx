@@ -1,5 +1,7 @@
 import { Home, FileText, Camera, Gift, User } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { useState } from "react";
+import EvidencePopup from "@/components/shared/evidence-popup";
 
 interface BottomNavigationProps {
   onReportClick?: () => void;
@@ -7,6 +9,7 @@ interface BottomNavigationProps {
 
 export default function BottomNavigation({ onReportClick }: BottomNavigationProps) {
   const [location] = useLocation();
+  const [showEvidencePopup, setShowEvidencePopup] = useState(false);
 
   const navItems = [
     { path: "/", icon: Home, label: "Home" },
@@ -24,31 +27,25 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
           {navItems.filter(item => item.isCenter).map((item) => {
             const Icon = item.icon;
             
-            if (item.path === "/report" && onReportClick) {
-              return (
-                <button 
-                  key={item.path}
-                  onClick={onReportClick}
-                  className="flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95"
-                  style={{
-                    boxShadow: '0 4px 20px rgba(99, 102, 241, 0.3), 0 8px 32px rgba(99, 102, 241, 0.15)'
-                  }}
-                >
-                  <Icon className="h-6 w-6" />
-                </button>
-              );
-            }
+            const handleCameraClick = () => {
+              if (onReportClick) {
+                onReportClick();
+              } else {
+                setShowEvidencePopup(true);
+              }
+            };
+
             return (
-              <Link key={item.path} href={item.path}>
-                <button 
-                  className="flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95"
-                  style={{
-                    boxShadow: '0 4px 20px rgba(99, 102, 241, 0.3), 0 8px 32px rgba(99, 102, 241, 0.15)'
-                  }}
-                >
-                  <Icon className="h-6 w-6" />
-                </button>
-              </Link>
+              <button 
+                key={item.path}
+                onClick={handleCameraClick}
+                className="flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95"
+                style={{
+                  boxShadow: '0 4px 20px rgba(99, 102, 241, 0.3), 0 8px 32px rgba(99, 102, 241, 0.15)'
+                }}
+              >
+                <Icon className="h-6 w-6" />
+              </button>
             );
           })}
         </div>
@@ -98,6 +95,11 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
           </div>
         </div>
       </div>
+      
+      <EvidencePopup 
+        isOpen={showEvidencePopup} 
+        onClose={() => setShowEvidencePopup(false)} 
+      />
     </nav>
   );
 }
