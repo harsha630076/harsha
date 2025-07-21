@@ -607,7 +607,7 @@ export default function Rewards() {
                 </h3>
               </div>
               
-              <div className="h-[calc(100vh-380px)] overflow-y-auto pb-20">
+              <div className="h-[calc(100vh-380px)] overflow-y-auto scrollbar-hide pb-20">
                 {/* Enhanced Top 3 rankings */}
                 {[
                   { rank: 1, name: "Rajesh Kumar", area: "Whitefield", points: 8750, reports: 185, isTopRank: true },
