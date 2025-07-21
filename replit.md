@@ -1,0 +1,92 @@
+# iPolice - Crime Reporting and Community Safety App
+
+## Overview
+
+iPolice is a full-stack web application designed to enable citizens to report crimes and safety violations while building a community-driven safety network. The app features a gamified experience with points, ranks, and rewards to encourage active participation in community safety reporting.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+The application follows a modern full-stack architecture with clear separation between client and server code:
+
+- **Frontend**: React-based SPA with TypeScript and Vite for fast development
+- **Backend**: Express.js REST API with TypeScript
+- **Database**: PostgreSQL with Drizzle ORM for type-safe database operations
+- **UI Framework**: Radix UI components with Tailwind CSS for consistent styling
+- **File Handling**: Multer for media upload processing
+- **State Management**: TanStack Query for server state management
+
+## Key Components
+
+### Frontend Architecture
+- **Component Library**: Extensive use of shadcn/ui components built on Radix UI primitives
+- **Styling**: Tailwind CSS with custom CSS variables for theming
+- **Routing**: Wouter for lightweight client-side routing
+- **Forms**: React Hook Form with Zod validation
+- **Mobile-First Design**: Responsive design optimized for mobile usage
+
+### Backend Architecture
+- **API Design**: RESTful endpoints organized under `/api` prefix
+- **File Storage**: Local file storage in `uploads/` directory for media files
+- **Error Handling**: Centralized error handling middleware
+- **Request Logging**: Custom middleware for API request logging
+- **Data Access**: Repository pattern with in-memory storage implementation
+
+### Database Schema
+The application uses PostgreSQL with the following main entities:
+- **Users**: Authentication, profile info, points, ranks, and levels
+- **Reports**: Crime/violation reports with media attachments and verification status
+- **Rewards**: Point-based reward system for user engagement
+- **Activities**: User activity tracking for gamification features
+
+### Authentication Strategy
+- Simple username/password authentication (basic implementation)
+- User sessions tracked through the application state
+- No JWT or advanced session management currently implemented
+
+## Data Flow
+
+1. **Report Creation**: Users submit reports with optional media files → API processes and stores data → Updates user points and activities
+2. **Gamification**: Point accumulation → Rank calculations → Reward eligibility → Activity logging
+3. **Content Management**: Media files uploaded to local storage → URLs stored in database → Served via Express static middleware
+
+## External Dependencies
+
+### Core Framework Dependencies
+- **@neondatabase/serverless**: Database connection for Neon PostgreSQL
+- **drizzle-orm & drizzle-kit**: Type-safe ORM and migrations
+- **@tanstack/react-query**: Server state management
+- **wouter**: Lightweight React router
+- **multer**: File upload handling
+
+### UI Dependencies
+- **Radix UI**: Complete suite of accessible UI primitives
+- **Tailwind CSS**: Utility-first CSS framework
+- **Lucide React**: Icon library
+- **shadcn/ui**: Pre-built component system
+
+### Development Dependencies
+- **Vite**: Build tool and development server
+- **TypeScript**: Type safety across the stack
+- **ESBuild**: Production bundling for server code
+
+## Deployment Strategy
+
+The application is configured for deployment with:
+
+- **Development**: Vite dev server with HMR and Express API
+- **Production Build**: 
+  - Client: Vite builds to `dist/public`
+  - Server: ESBuild bundles to `dist/index.js`
+- **Database**: Drizzle migrations with PostgreSQL (currently configured for Neon)
+- **File Storage**: Local filesystem (uploads directory)
+
+### Build Process
+1. `npm run build` creates production builds for both client and server
+2. `npm run start` runs the production server
+3. Database schema managed via `npm run db:push`
+
+The application is structured to run on platforms that support Node.js with file system access for media storage. The current setup assumes a single-server deployment model.

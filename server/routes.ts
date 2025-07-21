@@ -1,0 +1,251 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import express from "express";
+import { storage } from "./storage";
+import { insertReportSchema, insertUserSchema } from "@shared/schema";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+
+// Configure multer for file uploads
+const upload = multer({
+  dest: 'uploads/',
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'video/mp4', 'video/webm'];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only images and videos are allowed.'));
+    }
+  },
+});
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Ensure uploads directory exists
+  const uploadsDir = path.join(process.cwd(), 'uploads');
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+
+  // Serve uploaded files
+  app.use('/uploads', express.static(uploadsDir));
+
+  // Auth routes
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      const user = await storage.getUserByUsername(username);
+      
+      if (!user || user.password !== password) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+      
+      res.json({ user: { ...user, password: undefined } });
+    } catch (error) {
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const userData = insertUserSchema.parse(req.body);
+      
+      // Check if username already exists
+      const existingUser = await storage.getUserByUsername(userData.username);
+      if (existingUser) {
+        return res.status(400).json({ message: "Username already exists" });
+      }
+      
+      const user = await storage.createUser(userData);
+      res.status(201).json({ user: { ...user, password: undefined } });
+    } catch (error) {
+      res.status(400).json({ message: "Registration failed" });
+    }
+  });
+
+  // User routes
+  app.get("/api/users/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const user = await storage.getUser(id);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      res.json({ ...user, password: undefined });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  app.get("/api/users/:id/stats", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const user = await storage.getUser(id);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const reports = await storage.getReportsByUserId(id);
+      const verifiedReports = reports.filter(r => r.status === "verified");
+      const pendingReports = reports.filter(r => r.status === "pending");
+      
+      res.json({
+        totalReports: reports.length,
+        verifiedReports: verifiedReports.length,
+        pendingReports: pendingReports.length,
+        points: user.points,
+        rank: user.rank,
+        level: user.level,
+        pointsToNextLevel: user.pointsToNextLevel,
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch user stats" });
+    }
+  });
+
+  app.get("/api/leaderboard", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 10;
+      const topUsers = await storage.getTopUsers(limit);
+      
+      // Add mock data for top contributors with Indian names and profile pictures
+      const enhancedUsers = topUsers.map((user, index) => {
+        if (index === 0 && user.id !== 1) {
+          return {
+            ...user,
+            name: "Priya Sharma",
+            location: "Mumbai Police Station",
+            profilePicture: "https://images.unsplash.com/photo-1494790108755-2616b612b786?auto=format&fit=crop&w=100&h=100",
+            points: 2847,
+            reportCount: 156,
+          };
+        } else if (index === 1 && user.id !== 1) {
+          return {
+            ...user,
+            name: "Arjun Patel",
+            location: "Delhi Traffic Police",
+            profilePicture: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=100&h=100",
+            points: 2156,
+            reportCount: 143,
+          };
+        } else if (index === 2 && user.id !== 1) {
+          return {
+            ...user,
+            name: "Kavita Singh",
+            location: "Bangalore Traffic",
+            profilePicture: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=100&h=100",
+            points: 1923,
+            reportCount: 128,
+          };
+        }
+        return {
+          ...user,
+          reportCount: Math.floor(user.points / 20), // Approximate report count
+        };
+      });
+      
+      res.json(enhancedUsers);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch leaderboard" });
+    }
+  });
+
+  // Report routes
+  app.post("/api/reports", upload.single('media'), async (req, res) => {
+    try {
+      const reportData = insertReportSchema.parse(req.body);
+      const userId = parseInt(req.body.userId);
+      
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+      
+      // Handle file upload
+      let mediaUrl = "";
+      let mediaType = "";
+      
+      if (req.file) {
+        mediaUrl = `/uploads/${req.file.filename}`;
+        mediaType = req.file.mimetype.startsWith('image/') ? 'image' : 'video';
+      }
+      
+      const report = await storage.createReport({
+        ...reportData,
+        userId,
+        mediaUrl,
+        mediaType,
+      });
+      
+      res.status(201).json(report);
+    } catch (error) {
+      res.status(400).json({ message: "Failed to create report" });
+    }
+  });
+
+  app.get("/api/reports/user/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const reports = await storage.getReportsByUserId(userId);
+      res.json(reports);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch reports" });
+    }
+  });
+
+  app.get("/api/reports", async (req, res) => {
+    try {
+      const reports = await storage.getAllReports();
+      res.json(reports);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch reports" });
+    }
+  });
+
+  app.patch("/api/reports/:id/status", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status, points } = req.body;
+      
+      const report = await storage.updateReportStatus(id, status, points);
+      
+      if (!report) {
+        return res.status(404).json({ message: "Report not found" });
+      }
+      
+      res.json(report);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update report status" });
+    }
+  });
+
+  // Reward routes
+  app.get("/api/rewards", async (req, res) => {
+    try {
+      const rewards = await storage.getAllRewards();
+      res.json(rewards);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch rewards" });
+    }
+  });
+
+  // Activity routes
+  app.get("/api/activities/user/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const limit = parseInt(req.query.limit as string) || 10;
+      const activities = await storage.getActivitiesByUserId(userId, limit);
+      res.json(activities);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch activities" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}
