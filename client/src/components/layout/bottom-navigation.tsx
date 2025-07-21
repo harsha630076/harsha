@@ -54,15 +54,23 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
         </div>
         
         {/* Main navigation bar with smooth curve */}
-        <div className="bg-white/95 backdrop-blur-sm shadow-lg relative rounded-t-3xl">
-          {/* Smooth semi-circular cutout for center button */}
-          <div 
-            className="absolute -top-6 left-1/2 transform -translate-x-1/2 w-20 h-10 bg-white/95"
-            style={{
-              borderRadius: '50px 50px 0 0',
-              clipPath: 'ellipse(40px 20px at 50% 0%)'
-            }}
-          ></div>
+        <div className="bg-white/95 backdrop-blur-sm shadow-lg relative">
+          {/* Semi-circular cutout with stroke for center button */}
+          <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 w-20 h-16">
+            <svg width="80" height="64" viewBox="0 0 80 64" className="absolute top-0">
+              <path
+                d="M 0,64 Q 0,32 20,16 Q 40,0 40,0 Q 40,0 60,16 Q 80,32 80,64 Z"
+                fill="rgba(255, 255, 255, 0.95)"
+                stroke="none"
+              />
+              <path
+                d="M 8,64 Q 8,40 24,24 Q 40,8 40,8 Q 40,8 56,24 Q 72,40 72,64"
+                fill="none"
+                stroke="rgba(229, 231, 235, 0.5)"
+                strokeWidth="1"
+              />
+            </svg>
+          </div>
           
           <div className="flex items-center justify-between px-8 py-2 pt-4">
             {navItems.filter(item => !item.isCenter).map((item, index) => {
