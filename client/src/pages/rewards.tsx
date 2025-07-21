@@ -572,15 +572,8 @@ export default function Rewards() {
 
             {/* Enhanced Leaderboard with Top Contributors */}
             <div className="bg-white rounded-xl shadow-lg overflow-hidden border-2 border-yellow-200/50">
-              <div className="bg-gradient-to-r from-yellow-500 via-orange-500 to-purple-600 p-4">
-                <div className="text-center">
-                  <div className="flex items-center justify-center space-x-2 mb-1">
-                    <Trophy className="h-5 w-5 text-white animate-pulse" />
-                    <h3 className="text-white font-bold text-lg">Bengaluru Champions</h3>
-                    <Crown className="h-5 w-5 text-white animate-pulse" />
-                  </div>
-                  <p className="text-white/90 text-sm">Community Safety Heroes Leaderboard</p>
-                </div>
+              <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-3">
+                <h3 className="text-white font-bold text-center">Leaderboard</h3>
               </div>
               
               <div className="max-h-96 overflow-y-auto">
