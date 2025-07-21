@@ -69,33 +69,33 @@ export default function Home() {
       <TopHUD />
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
-        {/* User Welcome Section with Arc Design */}
-        <section className="relative bg-[#004182] pb-8">
-          {/* Content */}
-          <div className="px-6 py-8">
-            <p className="text-blue-100 mb-4 text-sm">Welcome back! Keep making our roads safer.</p>
-            <div className="flex items-center space-x-4">
-              <div className="relative">
-                <img
-                  src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
-                  alt="User profile"
-                  className="w-16 h-16 rounded-full border-3 border-white shadow-xl"
-                />
-                <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-400 rounded-full border-2 border-white"></div>
-              </div>
-              <div className="flex-1">
-                <h2 className="font-bold text-xl text-white mb-1">{user?.name || "User"}</h2>
-                <p className="text-blue-100 text-sm flex items-center">
-                  <MapPin className="h-4 w-4 mr-1" />
-                  {user?.location || "Location"}
-                </p>
-              </div>
+        {/* User Welcome Section */}
+        <section className="bg-[#004182] px-6 py-8">
+          <p className="text-blue-100 mb-4 text-sm">Welcome back! Keep making our roads safer.</p>
+          <div className="flex items-center space-x-4">
+            <div className="relative">
+              <img
+                src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
+                alt="User profile"
+                className="w-16 h-16 rounded-full border-3 border-white shadow-xl"
+              />
+              <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-400 rounded-full border-2 border-white"></div>
+            </div>
+            <div className="flex-1">
+              <h2 className="font-bold text-xl text-white mb-1">{user?.name || "User"}</h2>
+              <p className="text-blue-100 text-sm flex items-center">
+                <MapPin className="h-4 w-4 mr-1" />
+                {user?.location || "Location"}
+              </p>
             </div>
           </div>
-          
-          {/* Simple Arc Bottom */}
-          <div className="w-full h-8 bg-[#2094f3] rounded-t-[50px]"></div>
         </section>
+
+        {/* Arc Shape */}
+        <div 
+          className="h-16 mx-4 -mt-8 rounded-t-[40px]"
+          style={{ backgroundColor: '#2094f3' }}
+        ></div>
 
         {/* Your Impact Card */}
         <section className="px-4 py-6">
