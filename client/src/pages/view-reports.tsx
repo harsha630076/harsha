@@ -133,9 +133,9 @@ export default function ViewReports() {
     return (
       <Card className="shadow-md hover:shadow-lg transition-all duration-200 mb-4 bg-white border border-gray-100 rounded-2xl overflow-hidden">
         <CardContent className="p-0">
-          <div className="flex" style={{ minHeight: '100px' }}>
-            {/* Thumbnail Section */}
-            <div className="w-24 h-24 bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center flex-shrink-0">
+          <div className="flex relative">
+            {/* Thumbnail Section - Full Height */}
+            <div className="w-24 bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center flex-shrink-0">
               {report.mediaUrl ? (
                 report.mediaType === "image" ? (
                   <img
@@ -157,48 +157,51 @@ export default function ViewReports() {
             </div>
 
             {/* Content Section */}
-            <div className="flex-1 p-4">
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-gray-800 text-base line-clamp-1 mb-1">{report.title}</h3>
-                  <div className="space-y-1">
-                    <div className="flex items-center space-x-1 text-xs text-gray-500">
-                      <MapPin className="h-3 w-3" />
-                      <span className="truncate">📍 {report.location}</span>
-                    </div>
-                    <div className="flex items-center space-x-1 text-xs text-gray-500">
-                      <Calendar className="h-3 w-3" />
-                      <span>📅 {new Date(report.createdAt).toLocaleDateString('en-IN', { 
-                        weekday: 'short', 
-                        month: 'short', 
-                        day: 'numeric',
-                        year: 'numeric'
-                      })}</span>
-                    </div>
-                    <div className="flex items-center space-x-1 text-xs text-gray-500">
-                      <AlertTriangle className="h-3 w-3" />
-                      <span className="capitalize">🚨 {report.violationType} violation</span>
-                    </div>
+            <div className="flex-1 p-4 relative">
+              {/* Top Status Badge */}
+              <div className="absolute top-2 right-2">
+                {getStatusBadge(report.status)}
+              </div>
+
+              <div className="pr-20 mb-3">
+                <h3 className="font-semibold text-gray-800 text-base line-clamp-1 mb-2">{report.title}</h3>
+                <div className="space-y-1">
+                  <div className="flex items-center space-x-1 text-xs text-gray-500">
+                    <MapPin className="h-3 w-3" />
+                    <span className="truncate">📍 {report.location}</span>
                   </div>
-                </div>
-                <div className="ml-3 flex flex-col items-end space-y-2">
-                  {report.status === "verified" && report.points > 0 && (
-                    <div className="bg-gradient-to-r from-yellow-400 to-orange-400 text-white px-2 py-1 rounded-full text-xs font-bold flex items-center space-x-1">
-                      <Star className="h-3 w-3" />
-                      <span>{report.points}</span>
-                    </div>
-                  )}
-                  {getStatusBadge(report.status)}
+                  <div className="flex items-center space-x-1 text-xs text-gray-500">
+                    <Calendar className="h-3 w-3" />
+                    <span>📅 {new Date(report.createdAt).toLocaleDateString('en-IN', { 
+                      weekday: 'short', 
+                      month: 'short', 
+                      day: 'numeric',
+                      year: 'numeric'
+                    })}</span>
+                  </div>
+                  <div className="flex items-center space-x-1 text-xs text-gray-500">
+                    <AlertTriangle className="h-3 w-3" />
+                    <span className="capitalize">🚨 {report.violationType} violation</span>
+                  </div>
                 </div>
               </div>
 
-              {/* Expand/Collapse Button */}
+              {/* Bottom Row - Points and View Details */}
               <div className="flex items-center justify-between">
+                <div>
+                  {report.status === "verified" && report.points > 0 && (
+                    <div className="bg-gradient-to-r from-yellow-400 to-orange-400 text-white px-3 py-1 rounded-full text-sm font-bold flex items-center space-x-1">
+                      <Star className="h-4 w-4" />
+                      <span>{report.points} pts</span>
+                    </div>
+                  )}
+                </div>
+                
                 <button 
                   onClick={() => setIsExpanded(!isExpanded)}
-                  className="flex items-center space-x-1 text-xs text-blue-600 hover:text-blue-800 transition-colors"
+                  className="text-xs text-gray-400 hover:text-gray-600 transition-colors flex items-center space-x-1"
                 >
-                  <span>{isExpanded ? 'Show less' : 'View details'}</span>
+                  <span>{isExpanded ? 'Less' : 'Details'}</span>
                   <ChevronDown className={`h-3 w-3 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                 </button>
               </div>
