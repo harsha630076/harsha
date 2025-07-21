@@ -459,46 +459,66 @@ export default function Home() {
         </section>
       </main>
 
-      {/* Report Overlay */}
-      <Dialog open={showReportOverlay} onOpenChange={setShowReportOverlay}>
-        <DialogContent className="max-w-sm mx-auto">
-          <DialogHeader>
-            <DialogTitle className="text-center text-lg font-semibold text-gray-800">
-              Add Evidence
-            </DialogTitle>
-            <DialogDescription className="text-center text-sm text-gray-600">
-              Choose how to provide evidence for your report
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="space-y-4 mt-4">
-            <Button
-              onClick={() => {
-                setShowReportOverlay(false);
-                // Navigate to camera functionality
-                window.location.href = '/report';
-              }}
-              className="w-full h-14 text-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white flex items-center justify-center space-x-3 shadow-lg"
-            >
-              <Camera className="h-6 w-6" />
-              <span>Open Camera</span>
-            </Button>
+      {/* Report Bottom Sheet Overlay */}
+      {showReportOverlay && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-end">
+          <div 
+            className="w-full bg-white rounded-t-3xl shadow-2xl animate-in slide-in-from-bottom duration-300 ease-out"
+            style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+          >
+            {/* Handle Bar */}
+            <div className="flex justify-center pt-3 pb-2">
+              <div className="w-12 h-1.5 bg-gray-300 rounded-full"></div>
+            </div>
             
-            <Button
-              onClick={() => {
-                setShowReportOverlay(false);
-                // Navigate to gallery functionality
-                window.location.href = '/report';
-              }}
-              variant="outline"
-              className="w-full h-14 text-lg border-2 border-purple-300 bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 text-purple-800 flex items-center justify-center space-x-3"
-            >
-              <Image className="h-6 w-6 text-purple-600" />
-              <span>Open Gallery</span>
-            </Button>
+            <div className="px-6 pb-8">
+              <div className="text-center mb-6">
+                <h3 className="text-xl font-semibold text-gray-800 mb-2">
+                  Add Evidence
+                </h3>
+                <p className="text-sm text-gray-600">
+                  Choose how to provide evidence for your report
+                </p>
+              </div>
+              
+              <div className="space-y-4">
+                <Button
+                  onClick={() => {
+                    setShowReportOverlay(false);
+                    // Navigate to camera functionality
+                    window.location.href = '/report';
+                  }}
+                  className="w-full h-16 text-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white flex items-center justify-center space-x-3 shadow-lg rounded-xl"
+                >
+                  <Camera className="h-6 w-6" />
+                  <span>Open Camera</span>
+                </Button>
+                
+                <Button
+                  onClick={() => {
+                    setShowReportOverlay(false);
+                    // Navigate to gallery functionality
+                    window.location.href = '/report';
+                  }}
+                  variant="outline"
+                  className="w-full h-16 text-lg border-2 border-purple-300 bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 text-purple-800 flex items-center justify-center space-x-3 rounded-xl"
+                >
+                  <Image className="h-6 w-6 text-purple-600" />
+                  <span>Open Gallery</span>
+                </Button>
+                
+                <Button
+                  onClick={() => setShowReportOverlay(false)}
+                  variant="ghost"
+                  className="w-full h-12 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-xl"
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
           </div>
-        </DialogContent>
-      </Dialog>
+        </div>
+      )}
 
       <BottomNavigation onReportClick={() => setShowReportOverlay(true)} />
     </div>
