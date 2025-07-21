@@ -488,10 +488,22 @@ export default function Home() {
                     // Navigate to camera functionality
                     window.location.href = '/report';
                   }}
-                  className="w-full h-16 text-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white flex items-center justify-center space-x-3 shadow-lg rounded-xl"
+                  className="w-full h-20 text-lg bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 hover:from-blue-600 hover:via-blue-700 hover:to-indigo-700 text-white flex items-center justify-between px-8 shadow-xl rounded-2xl transform hover:scale-[1.02] transition-all duration-200 border border-blue-400/20"
                 >
-                  <Camera className="h-6 w-6" />
-                  <span>Open Camera</span>
+                  <div className="flex items-center space-x-4">
+                    <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                      <Camera className="h-6 w-6 text-white" />
+                    </div>
+                    <div className="text-left">
+                      <div className="font-semibold">Open Camera</div>
+                      <div className="text-xs text-blue-100 opacity-90">Capture live evidence</div>
+                    </div>
+                  </div>
+                  <div className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center">
+                    <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
                 </Button>
                 
                 <Button
@@ -501,10 +513,22 @@ export default function Home() {
                     window.location.href = '/report';
                   }}
                   variant="outline"
-                  className="w-full h-16 text-lg border-2 border-purple-300 bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 text-purple-800 flex items-center justify-center space-x-3 rounded-xl"
+                  className="w-full h-20 text-lg border-2 border-purple-300/40 bg-gradient-to-br from-purple-50 via-purple-100 to-pink-50 hover:from-purple-100 hover:via-purple-150 hover:to-pink-100 text-purple-800 flex items-center justify-between px-8 rounded-2xl transform hover:scale-[1.02] transition-all duration-200 shadow-lg hover:shadow-xl"
                 >
-                  <Image className="h-6 w-6 text-purple-600" />
-                  <span>Open Gallery</span>
+                  <div className="flex items-center space-x-4">
+                    <div className="w-12 h-12 bg-purple-200/60 rounded-full flex items-center justify-center">
+                      <Image className="h-6 w-6 text-purple-700" />
+                    </div>
+                    <div className="text-left">
+                      <div className="font-semibold text-purple-800">Open Gallery</div>
+                      <div className="text-xs text-purple-600 opacity-80">Select existing photos</div>
+                    </div>
+                  </div>
+                  <div className="w-8 h-8 bg-purple-200/40 rounded-full flex items-center justify-center">
+                    <svg className="w-4 h-4 text-purple-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </div>
                 </Button>
                 
                 <Button
