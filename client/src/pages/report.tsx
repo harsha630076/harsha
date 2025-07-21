@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { MapPin, Send, Camera, Image, RotateCcw, Check, X, FileText, AlertTriangle, Navigation } from "lucide-react";
 import { useLocation } from "wouter";
@@ -38,6 +39,7 @@ export default function Report() {
   const [userLocation, setUserLocation] = useState<string>('');
   const [userCoordinates, setUserCoordinates] = useState<string>('');
   const [currentTime, setCurrentTime] = useState<string>('');
+  const [showCameraOptions, setShowCameraOptions] = useState<boolean>(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -260,39 +262,29 @@ export default function Report() {
 
   // Render different steps
   const renderSelection = () => (
-    <div className="px-4 py-6 flex flex-col justify-between min-h-[calc(100vh-160px)]">
+    <div className="px-4 py-6 flex flex-col justify-center items-center min-h-[calc(100vh-160px)]">
       <div className="text-center py-8">
-        <AlertTriangle className="h-16 w-16 mx-auto text-red-500 mb-4" />
-        <p className="text-gray-600 text-lg">Help make roads safer for everyone</p>
-        <p className="text-gray-500 text-sm mt-2">Choose how to provide evidence</p>
+        <AlertTriangle className="h-24 w-24 mx-auto text-red-500 mb-6" />
+        <h1 className="text-2xl font-bold text-gray-800 mb-3">Report Traffic Violation</h1>
+        <p className="text-gray-600 text-lg mb-2">Help make roads safer for everyone</p>
+        <p className="text-gray-500 text-sm">Tap the button below to get started</p>
       </div>
       
-      <div className="space-y-4 pb-4">
-        <Button
-          onClick={startCamera}
-          className="w-full h-16 text-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white flex items-center justify-center space-x-3 shadow-lg"
-        >
-          <Camera className="h-6 w-6" />
-          <span>Open Camera</span>
-        </Button>
-        
-        <Button
-          onClick={openGallery}
-          variant="outline"
-          className="w-full h-16 text-lg border-2 border-purple-300 bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 text-purple-800 flex items-center justify-center space-x-3"
-        >
-          <Image className="h-6 w-6 text-purple-600" />
-          <span>Open Gallery</span>
-        </Button>
-        
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*,video/*"
-          onChange={handleFileSelect}
-          className="hidden"
-        />
-      </div>
+      {/* Floating Action Button */}
+      <Button
+        onClick={() => setShowCameraOptions(true)}
+        className="fixed bottom-24 right-6 h-16 w-16 rounded-full bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-lg z-50"
+      >
+        <Camera className="h-8 w-8" />
+      </Button>
+      
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*,video/*"
+        onChange={handleFileSelect}
+        className="hidden"
+      />
     </div>
   );
 
@@ -524,6 +516,43 @@ export default function Report() {
         {currentStep === 'preview' && renderPreview()}
         {currentStep === 'form' && renderForm()}
       </main>
+
+      {/* Camera Options Overlay */}
+      <Dialog open={showCameraOptions} onOpenChange={setShowCameraOptions}>
+        <DialogContent className="max-w-sm mx-auto">
+          <DialogHeader>
+            <DialogTitle className="text-center text-lg font-semibold text-gray-800">
+              Add Evidence
+            </DialogTitle>
+            <p className="text-center text-sm text-gray-600">Choose how to provide evidence</p>
+          </DialogHeader>
+          
+          <div className="space-y-4 mt-4">
+            <Button
+              onClick={() => {
+                setShowCameraOptions(false);
+                startCamera();
+              }}
+              className="w-full h-14 text-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white flex items-center justify-center space-x-3 shadow-lg"
+            >
+              <Camera className="h-6 w-6" />
+              <span>Open Camera</span>
+            </Button>
+            
+            <Button
+              onClick={() => {
+                setShowCameraOptions(false);
+                openGallery();
+              }}
+              variant="outline"
+              className="w-full h-14 text-lg border-2 border-purple-300 bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 text-purple-800 flex items-center justify-center space-x-3"
+            >
+              <Image className="h-6 w-6 text-purple-600" />
+              <span>Open Gallery</span>
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <BottomNavigation />
     </div>
