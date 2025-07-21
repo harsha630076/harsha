@@ -558,33 +558,34 @@ export default function Rewards() {
 
         {activeTab === "leaderboard" && (
           <div className="px-4 pb-0">
-            {/* Subtle Stats Header */}
+            {/* Balanced Stats Header */}
             <div className="text-center space-y-3 mb-6">
-              <div className="bg-gradient-to-br from-slate-50 to-blue-50 rounded-xl p-4 border border-slate-200/50">
+              <div className="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 rounded-xl p-4 border border-green-200/50 shadow-sm">
                 <div className="mb-3">
-                  <h2 className="text-lg font-semibold text-slate-700 flex items-center justify-center space-x-2">
-                    <Trophy className="h-5 w-5 text-slate-600" />
-                    <span>Community Impact</span>
+                  <h2 className="text-lg font-bold text-emerald-800 flex items-center justify-center space-x-2">
+                    <Trophy className="h-5 w-5 text-emerald-600" />
+                    <span>Bengaluru Champions</span>
+                    <Trophy className="h-5 w-5 text-emerald-600" />
                   </h2>
-                  <p className="text-slate-500 text-sm mt-1">Bengaluru Safety Statistics</p>
+                  <p className="text-emerald-600 text-sm mt-1">Community Safety Heroes</p>
                 </div>
                 
                 {/* Integrated Stats */}
                 <div className="grid grid-cols-3 gap-3">
-                  <div className="bg-white/70 backdrop-blur-sm rounded-lg p-3 text-center border border-slate-100">
-                    <Shield className="h-5 w-5 mx-auto mb-1 text-green-600" />
-                    <div className="text-base font-bold text-slate-700">28,947</div>
-                    <div className="text-xs text-slate-500">Reports</div>
+                  <div className="bg-gradient-to-br from-green-100 to-green-200 rounded-lg p-3 text-center border border-green-200 shadow-sm">
+                    <Shield className="h-5 w-5 mx-auto mb-1 text-green-700" />
+                    <div className="text-base font-bold text-green-800">28,947</div>
+                    <div className="text-xs text-green-600">Reports</div>
                   </div>
-                  <div className="bg-white/70 backdrop-blur-sm rounded-lg p-3 text-center border border-slate-100">
-                    <Target className="h-5 w-5 mx-auto mb-1 text-blue-600" />
-                    <div className="text-base font-bold text-slate-700">21,653</div>
-                    <div className="text-xs text-slate-500">Resolved</div>
+                  <div className="bg-gradient-to-br from-blue-100 to-blue-200 rounded-lg p-3 text-center border border-blue-200 shadow-sm">
+                    <Target className="h-5 w-5 mx-auto mb-1 text-blue-700" />
+                    <div className="text-base font-bold text-blue-800">21,653</div>
+                    <div className="text-xs text-blue-600">Resolved</div>
                   </div>
-                  <div className="bg-white/70 backdrop-blur-sm rounded-lg p-3 text-center border border-slate-100">
-                    <Users className="h-5 w-5 mx-auto mb-1 text-purple-600" />
-                    <div className="text-base font-bold text-slate-700">2,847</div>
-                    <div className="text-xs text-slate-500">Heroes</div>
+                  <div className="bg-gradient-to-br from-purple-100 to-purple-200 rounded-lg p-3 text-center border border-purple-200 shadow-sm">
+                    <Users className="h-5 w-5 mx-auto mb-1 text-purple-700" />
+                    <div className="text-base font-bold text-purple-800">2,847</div>
+                    <div className="text-xs text-purple-600">Heroes</div>
                   </div>
                 </div>
               </div>
