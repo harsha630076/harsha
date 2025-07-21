@@ -108,18 +108,28 @@ export default function Profile() {
       <TopHUD />
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
-        {/* Balanced Profile Header - Iconic with Optimized Space */}
-        <section className="bg-[var(--police-blue)] text-white px-4 py-6 pb-8 relative overflow-hidden">
-          <div className="text-center">
+        {/* Enhanced Profile Header with Gradient */}
+        <section className="bg-gradient-to-br from-[var(--police-blue)] via-[var(--police-blue)] to-[var(--police-light)] text-white px-4 py-6 pb-8 relative overflow-hidden">
+          {/* Subtle overlay pattern */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent"></div>
+          
+          <div className="text-center relative z-10">
             <div className="relative inline-block mb-3">
-              <img
-                src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
-                alt="Profile"
-                className="w-18 h-18 rounded-full border-3 border-white shadow-lg"
-              />
+              <div className="relative">
+                <div className="absolute inset-0 rounded-full bg-gradient-to-br from-white via-white to-gray-200 p-1">
+                  <div className="w-full h-full rounded-full bg-gradient-to-br from-gray-100 to-white p-0.5">
+                    <img
+                      src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
+                      alt="Profile"
+                      className="w-full h-full rounded-full object-cover shadow-xl"
+                    />
+                  </div>
+                </div>
+                <div className="w-18 h-18"></div>
+              </div>
               <Button 
                 size="sm" 
-                className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-white text-[var(--police-blue)] hover:bg-gray-100 p-0 shadow-md"
+                className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-white text-[var(--police-blue)] hover:bg-gray-100 p-0 shadow-lg border-2 border-white"
               >
                 <Camera className="h-3.5 w-3.5" />
               </Button>
@@ -161,24 +171,45 @@ export default function Profile() {
         </section>
 
         <div className="px-4 pt-4 pb-6 space-y-6">
-          {/* Progress Card - Clean and Professional */}
-          <Card className="border border-gray-200 shadow-sm bg-white">
+          {/* Enhanced Progress Card with Icons */}
+          <Card className="border border-gray-200 shadow-sm bg-gradient-to-r from-white to-blue-50/30">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center text-gray-900">
-                <TrendingUp className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
-                Level Progress
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--police-blue)] to-[var(--police-light)] flex items-center justify-center mr-3">
+                  <TrendingUp className="h-4 w-4 text-white" />
+                </div>
+                Progress
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                <div className="flex justify-between text-sm text-gray-600">
-                  <span>Level {user?.level || 1}</span>
-                  <span>Level {(user?.level || 1) + 1}</span>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <div className="w-6 h-6 rounded-full bg-[var(--police-blue)] flex items-center justify-center">
+                      <span className="text-xs font-bold text-white">{user?.level || 1}</span>
+                    </div>
+                    <span className="text-sm font-medium text-gray-700">Level {user?.level || 1}</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-sm font-medium text-gray-700">Level {(user?.level || 1) + 1}</span>
+                    <div className="w-6 h-6 rounded-full bg-gray-300 flex items-center justify-center">
+                      <span className="text-xs font-bold text-gray-600">{(user?.level || 1) + 1}</span>
+                    </div>
+                  </div>
                 </div>
-                <Progress value={progressPercentage} className="h-2" />
-                <div className="flex justify-between text-xs text-gray-500">
-                  <span>{userStats?.points || 0} points</span>
-                  <span>{userStats?.pointsToNextLevel || 500} to next level</span>
+                <div className="relative">
+                  <Progress value={progressPercentage} className="h-3 bg-gray-200" />
+                  <div className="absolute inset-0 rounded-full bg-gradient-to-r from-[var(--police-blue)] to-[var(--police-light)] opacity-20"></div>
+                </div>
+                <div className="flex justify-between items-center text-xs text-gray-500">
+                  <div className="flex items-center space-x-1">
+                    <Star className="h-3 w-3 text-[var(--police-blue)]" />
+                    <span>{userStats?.points || 0} points</span>
+                  </div>
+                  <div className="flex items-center space-x-1">
+                    <Trophy className="h-3 w-3 text-amber-500" />
+                    <span>{userStats?.pointsToNextLevel || 500} to next level</span>
+                  </div>
                 </div>
               </div>
             </CardContent>
