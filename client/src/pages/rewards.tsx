@@ -247,7 +247,7 @@ export default function Rewards() {
             <div className="max-h-96 overflow-y-auto scrollbar-hide">
               <div className="grid grid-cols-2 gap-4 pr-2">
                 {filteredRewards?.map((reward: any) => (
-                  <Card key={reward.id} className="border-0 reward-card-shadow transition-all duration-300 h-full flex flex-col bg-white">
+                  <Card key={reward.id} className="border-0 reward-card-shadow transition-all duration-300 h-full flex flex-col bg-gray-50/50">
                     <CardContent className="p-3 flex flex-col h-full">
                       <div className="relative mb-3">
                         <img
