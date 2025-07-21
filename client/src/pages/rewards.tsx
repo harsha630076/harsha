@@ -215,34 +215,32 @@ export default function Rewards() {
           <div className="relative">
             {/* Background decorative elements */}
             <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/20 via-orange-400/20 to-red-400/20 rounded-2xl blur-xl"></div>
-            <div className="relative bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-2xl p-1 shadow-2xl">
-              <div className="bg-white rounded-xl p-1">
-                <div className="flex items-center space-x-2">
-                  <Button
-                    onClick={() => setActiveTab("store")}
-                    className={`flex-1 py-4 px-4 rounded-lg font-bold transition-all duration-300 transform ${
-                      activeTab === "store"
-                        ? "bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 text-white shadow-xl scale-105 hover:scale-110"
-                        : "bg-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:scale-105"
-                    }`}
-                    variant="ghost"
-                  >
-                    <Gift className={`h-5 w-5 mr-2 ${activeTab === "store" ? "animate-bounce" : ""}`} />
-                    <span className="text-sm">🎁 Reward Store</span>
-                  </Button>
-                  <Button
-                    onClick={() => setActiveTab("leaderboard")}
-                    className={`flex-1 py-4 px-4 rounded-lg font-bold transition-all duration-300 transform ${
-                      activeTab === "leaderboard"
-                        ? "bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 text-white shadow-xl scale-105 hover:scale-110"
-                        : "bg-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:scale-105"
-                    }`}
-                    variant="ghost"
-                  >
-                    <Trophy className={`h-5 w-5 mr-2 ${activeTab === "leaderboard" ? "animate-bounce" : ""}`} />
-                    <span className="text-sm">🏆 Leaderboard</span>
-                  </Button>
-                </div>
+            <div className="relative bg-gray-100 rounded-2xl p-1 shadow-lg">
+              <div className="flex items-center space-x-2">
+                <Button
+                  onClick={() => setActiveTab("store")}
+                  className={`flex-1 py-4 px-4 rounded-lg font-bold transition-all duration-300 transform ${
+                    activeTab === "store"
+                      ? "bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 text-white shadow-xl scale-105 hover:scale-110"
+                      : "bg-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:scale-105"
+                  }`}
+                  variant="ghost"
+                >
+                  <Gift className={`h-5 w-5 mr-2 ${activeTab === "store" ? "animate-bounce" : ""}`} />
+                  <span className="text-sm">🎁 Reward Store</span>
+                </Button>
+                <Button
+                  onClick={() => setActiveTab("leaderboard")}
+                  className={`flex-1 py-4 px-4 rounded-lg font-bold transition-all duration-300 transform ${
+                    activeTab === "leaderboard"
+                      ? "bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 text-white shadow-xl scale-105 hover:scale-110"
+                      : "bg-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:scale-105"
+                  }`}
+                  variant="ghost"
+                >
+                  <Trophy className={`h-5 w-5 mr-2 ${activeTab === "leaderboard" ? "animate-bounce" : ""}`} />
+                  <span className="text-sm">🏆 Leaderboard</span>
+                </Button>
               </div>
             </div>
             
