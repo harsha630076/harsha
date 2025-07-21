@@ -69,21 +69,31 @@ export default function Home() {
       <TopHUD />
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
-        {/* User Welcome Section */}
-        <section className="px-4 py-6 bg-transparent">
-          <p className="text-gray-600 mb-3">Welcome back! Keep making our roads safer.</p>
-          <div className="flex items-center space-x-3">
-            <img
-              src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
-              alt="User profile"
-              className="w-12 h-12 rounded-full border-2 border-gray-200 shadow-lg"
-            />
-            <div>
-              <h2 className="font-semibold text-lg text-gray-800">{user?.name || "User"}</h2>
-              <p className="text-gray-500 text-sm flex items-center">
-                <MapPin className="h-3 w-3 mr-1" />
-                {user?.location || "Location"}
-              </p>
+        {/* User Welcome Section with Arc Design */}
+        <section className="relative overflow-hidden">
+          {/* Arc Background */}
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800"></div>
+          <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 w-[120%] h-16 bg-white rounded-t-[50px]"></div>
+          
+          {/* Content */}
+          <div className="relative px-6 py-8 pb-12">
+            <p className="text-blue-100 mb-4 text-sm">Welcome back! Keep making our roads safer.</p>
+            <div className="flex items-center space-x-4">
+              <div className="relative">
+                <img
+                  src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
+                  alt="User profile"
+                  className="w-16 h-16 rounded-full border-3 border-white shadow-xl"
+                />
+                <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-400 rounded-full border-2 border-white"></div>
+              </div>
+              <div className="flex-1">
+                <h2 className="font-bold text-xl text-white mb-1">{user?.name || "User"}</h2>
+                <p className="text-blue-100 text-sm flex items-center">
+                  <MapPin className="h-4 w-4 mr-1" />
+                  {user?.location || "Location"}
+                </p>
+              </div>
             </div>
           </div>
         </section>
