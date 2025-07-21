@@ -342,7 +342,7 @@ export default function Rewards() {
                         </p>
                         <div className="mt-auto space-y-2">
                           <div className="flex items-center justify-between">
-                            <div className="bg-[var(--police-blue)] text-white text-xs px-2 py-1 rounded-full font-medium">
+                            <div className="text-[var(--police-blue)] text-sm font-bold">
                               {reward.pointsCost} pts
                             </div>
                             <Badge variant="secondary" className={`text-xs px-2 py-1 font-medium ${getCategoryColor(reward.category)}`}>
