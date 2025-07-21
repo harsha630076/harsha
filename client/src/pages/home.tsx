@@ -70,7 +70,7 @@ export default function Home() {
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
         {/* User Welcome Section with Arc Design */}
-        <section className="relative overflow-hidden bg-[#2094f3]">
+        <section className="relative overflow-hidden bg-[#115cc5]">
           {/* Content */}
           <div className="relative px-6 py-8 pb-16">
             <p className="text-blue-100 mb-4 text-sm">Welcome back! Keep making our roads safer.</p>
