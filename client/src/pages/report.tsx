@@ -521,7 +521,7 @@ export default function Report() {
 
       {/* Camera Options Overlay */}
       <Dialog open={showCameraOptions} onOpenChange={setShowCameraOptions}>
-        <DialogContent className="max-w-sm mx-auto bottom-24 fixed translate-x-0 translate-y-0">
+        <DialogContent className="max-w-sm mx-auto bottom-32 fixed translate-x-0 translate-y-0">
           <DialogHeader>
             <DialogTitle className="text-center text-lg font-semibold text-gray-800">
               Add Evidence
