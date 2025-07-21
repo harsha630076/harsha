@@ -209,7 +209,7 @@ export default function ViewReports() {
 
               {/* Expanded Content */}
               {isExpanded && (
-                <div className="fixed inset-0 bg-white z-50 overflow-y-auto">
+                <div className="fixed inset-0 bg-white z-50 overflow-y-auto max-w-md mx-auto">
                   {/* Header */}
                   <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 flex items-center justify-between">
                     <div>
@@ -260,11 +260,45 @@ export default function ViewReports() {
                         <MapPin className="h-4 w-4 mr-2 text-blue-600" />
                         Location Details
                       </h3>
-                      <div className="bg-gray-200 h-48 rounded-lg mb-3 flex items-center justify-center">
-                        <div className="text-center text-gray-500">
-                          <MapPin className="h-8 w-8 mx-auto mb-2" />
-                          <p className="text-sm">Interactive Map</p>
-                          <p className="text-xs">{report.location}</p>
+                      <div className="bg-gradient-to-br from-blue-100 to-green-100 h-48 rounded-lg mb-3 relative overflow-hidden">
+                        {/* Simple map-like visualization */}
+                        <div className="absolute inset-0">
+                          {/* Grid pattern to simulate map */}
+                          <div className="absolute inset-0 opacity-20">
+                            <div className="grid grid-cols-8 grid-rows-6 h-full">
+                              {Array.from({ length: 48 }).map((_, i) => (
+                                <div key={i} className="border-gray-300 border-[0.5px]"></div>
+                              ))}
+                            </div>
+                          </div>
+                          
+                          {/* Roads simulation */}
+                          <div className="absolute top-16 left-0 right-0 h-4 bg-gray-400 opacity-40"></div>
+                          <div className="absolute top-0 bottom-0 left-20 w-3 bg-gray-400 opacity-40"></div>
+                          <div className="absolute top-28 left-0 right-0 h-2 bg-gray-300 opacity-30"></div>
+                          
+                          {/* Buildings */}
+                          <div className="absolute top-6 left-8 w-8 h-8 bg-blue-300 opacity-60 rounded"></div>
+                          <div className="absolute top-24 left-32 w-12 h-6 bg-green-300 opacity-60 rounded"></div>
+                          <div className="absolute top-32 left-6 w-6 h-10 bg-yellow-300 opacity-60 rounded"></div>
+                          
+                          {/* Location marker */}
+                          <div className="absolute top-20 left-16 transform -translate-x-1/2 -translate-y-1/2">
+                            <div className="relative">
+                              <div className="w-6 h-6 bg-red-500 rounded-full border-2 border-white shadow-lg flex items-center justify-center">
+                                <div className="w-2 h-2 bg-white rounded-full"></div>
+                              </div>
+                              <div className="absolute top-6 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
+                                Violation Site
+                              </div>
+                            </div>
+                          </div>
+                          
+                          {/* Zoom controls */}
+                          <div className="absolute top-4 right-4 flex flex-col space-y-1">
+                            <div className="w-8 h-8 bg-white bg-opacity-90 rounded shadow flex items-center justify-center text-sm font-bold">+</div>
+                            <div className="w-8 h-8 bg-white bg-opacity-90 rounded shadow flex items-center justify-center text-sm font-bold">-</div>
+                          </div>
                         </div>
                       </div>
                       <div className="text-sm text-gray-700">
