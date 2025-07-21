@@ -280,7 +280,7 @@ export default function Rewards() {
                     </div>
                     <div className="flex-1">
                       <h2 className="text-lg font-black bg-gradient-to-r from-yellow-300 to-orange-300 bg-clip-text text-transparent">
-                        {(user as any)?.name || "User"}
+                        {(user as any)?.name || (user as any)?.username || "User"}
                       </h2>
                       <div className="flex items-center space-x-1">
                         <Crown className="h-3 w-3 text-yellow-300" />
@@ -297,12 +297,12 @@ export default function Rewards() {
                   </div>
                 </div>
 
-                {/* Inline Stats */}
-                <div className="flex justify-between items-center mb-4 bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+                {/* Inline Stats - No Background */}
+                <div className="flex justify-between items-center mb-4 px-2">
                   <div className="flex items-center space-x-1">
                     <Coins className="h-4 w-4 text-yellow-300" />
                     <span className="text-lg font-black text-yellow-300">{(userStats as any)?.points || 0}</span>
-                    <span className="text-xs text-blue-100">pts</span>
+                    <span className="text-xs text-blue-100">points</span>
                   </div>
                   <div className="w-px h-6 bg-white/20"></div>
                   <div className="flex items-center space-x-1">
