@@ -94,7 +94,9 @@ The application is structured to run on platforms that support Node.js with file
 ## Recent Changes
 
 Latest modifications with dates:
-- **Database Integration** (January 21, 2025): Replaced in-memory storage with PostgreSQL database using Drizzle ORM for persistent data storage
+- **Leaderboard UX Enhancement** (January 21, 2025): Consolidated top contributors and leaderboard into single container, eliminated duplication, enhanced visual hierarchy with prominent top 3 highlighting and user position pinning
+- **Rewards Page Customization** (January 21, 2025): Added tier system with "Platinum | Star Contributor" status, implemented favorites with heart icons, enhanced player stats card with shimmer effects
+- **Database Integration** (January 21, 2025): Replaced in-memory storage with PostgreSQL database using Drizzle ORM for persistent data storage  
 - **User Interface Polish**: Updated user welcome section styling with police blue background and white text
 - **Data Seeding**: Added sample users, reports, rewards, and activities to populate the database with realistic content
 - **Complete Feature Set**: All core features implemented - reporting, viewing reports, rewards store with leaderboard, and user profile
