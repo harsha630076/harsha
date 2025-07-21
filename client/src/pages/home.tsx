@@ -87,7 +87,7 @@ export default function Home() {
 
   const { data: leaderboard, isLoading: isLoadingLeaderboard } = useQuery({
     queryKey: ["/api/leaderboard"],
-    queryFn: () => fetch("/api/leaderboard?limit=3").then(res => res.json()),
+    queryFn: () => fetch("/api/leaderboard?limit=10").then(res => res.json()),
   });
 
   const { data: rewards, isLoading: isLoadingRewards } = useQuery({
@@ -267,7 +267,7 @@ export default function Home() {
         <section className="px-4 pb-6">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-base font-semibold text-gray-800">Top Contributors</h3>
-            <Link href="/rewards">
+            <Link href="/rewards#leaderboard">
               <Button variant="ghost" size="sm" className="text-[var(--police-blue)] p-0 text-sm">
                 Leaderboard
               </Button>
@@ -294,8 +294,8 @@ export default function Home() {
                   ))}
                 </div>
               ) : (
-                <div className="h-56 overflow-y-auto">
-                  {leaderboard?.slice(0, 7).map((contributor: any, index: number) => (
+                <div className="max-h-56 overflow-y-auto scroll-smooth">
+                  {leaderboard?.slice(0, 8).map((contributor: any, index: number) => (
                     <div 
                       key={contributor.id} 
                       className="flex items-center justify-between p-3 border-b border-gray-100 last:border-b-0"
