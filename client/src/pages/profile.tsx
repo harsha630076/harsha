@@ -84,7 +84,7 @@ export default function Profile() {
   const handleContactSupport = () => {
     toast({
       title: "Support Contact",
-      description: "Email us at: support@ipolice.com",
+      description: "support@ipolice.com",
     });
   };
 
@@ -472,7 +472,7 @@ export default function Profile() {
                       Edit Profile
                     </Button>
                   </DialogTrigger>
-                  <DialogContent>
+                  <DialogContent className="max-w-[95vw] w-full mx-4 max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                       <DialogTitle>Edit Profile</DialogTitle>
                       <DialogDescription>
@@ -513,7 +513,7 @@ export default function Profile() {
                       Settings
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+                  <DialogContent className="max-w-[95vw] w-full mx-4 max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
                       <DialogTitle>Settings</DialogTitle>
                       <DialogDescription>
@@ -524,27 +524,27 @@ export default function Profile() {
                       {/* Notifications Section */}
                       <div className="space-y-4">
                         <h4 className="font-medium text-gray-900 border-b pb-2">Notifications</h4>
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <div>
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
                               <div className="text-sm font-medium">Push Notifications</div>
                               <div className="text-xs text-gray-500">Receive notifications on your device</div>
                             </div>
-                            <input type="checkbox" className="toggle" defaultChecked />
+                            <input type="checkbox" className="toggle flex-shrink-0" defaultChecked />
                           </div>
-                          <div className="flex items-center justify-between">
-                            <div>
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
                               <div className="text-sm font-medium">Email Notifications</div>
                               <div className="text-xs text-gray-500">Get updates via email</div>
                             </div>
-                            <input type="checkbox" className="toggle" defaultChecked />
+                            <input type="checkbox" className="toggle flex-shrink-0" defaultChecked />
                           </div>
-                          <div className="flex items-center justify-between">
-                            <div>
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
                               <div className="text-sm font-medium">Report Status Updates</div>
                               <div className="text-xs text-gray-500">Notify when reports are verified</div>
                             </div>
-                            <input type="checkbox" className="toggle" defaultChecked />
+                            <input type="checkbox" className="toggle flex-shrink-0" defaultChecked />
                           </div>
                         </div>
                       </div>
@@ -552,27 +552,27 @@ export default function Profile() {
                       {/* Privacy Section */}
                       <div className="space-y-4">
                         <h4 className="font-medium text-gray-900 border-b pb-2">Privacy</h4>
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <div>
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
                               <div className="text-sm font-medium">Public Profile</div>
                               <div className="text-xs text-gray-500">Show your profile on leaderboard</div>
                             </div>
-                            <input type="checkbox" className="toggle" defaultChecked />
+                            <input type="checkbox" className="toggle flex-shrink-0" defaultChecked />
                           </div>
-                          <div className="flex items-center justify-between">
-                            <div>
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
                               <div className="text-sm font-medium">Location Sharing</div>
                               <div className="text-xs text-gray-500">Share location with reports</div>
                             </div>
-                            <input type="checkbox" className="toggle" defaultChecked />
+                            <input type="checkbox" className="toggle flex-shrink-0" defaultChecked />
                           </div>
-                          <div className="flex items-center justify-between">
-                            <div>
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
                               <div className="text-sm font-medium">Activity Visibility</div>
                               <div className="text-xs text-gray-500">Show your activity to others</div>
                             </div>
-                            <input type="checkbox" className="toggle" />
+                            <input type="checkbox" className="toggle flex-shrink-0" />
                           </div>
                         </div>
                       </div>
@@ -580,27 +580,27 @@ export default function Profile() {
                       {/* Account Section */}
                       <div className="space-y-4">
                         <h4 className="font-medium text-gray-900 border-b pb-2">Account</h4>
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <div>
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
                               <div className="text-sm font-medium">Two-Factor Authentication</div>
                               <div className="text-xs text-gray-500">Add extra security to your account</div>
                             </div>
-                            <Button size="sm" variant="outline">Enable</Button>
+                            <Button size="sm" variant="outline" className="min-h-[36px] px-3">Enable</Button>
                           </div>
-                          <div className="flex items-center justify-between">
-                            <div>
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
                               <div className="text-sm font-medium">Change Password</div>
                               <div className="text-xs text-gray-500">Update your account password</div>
                             </div>
-                            <Button size="sm" variant="outline">Change</Button>
+                            <Button size="sm" variant="outline" className="min-h-[36px] px-3">Change</Button>
                           </div>
-                          <div className="flex items-center justify-between">
-                            <div>
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
                               <div className="text-sm font-medium">Data Export</div>
                               <div className="text-xs text-gray-500">Download your data</div>
                             </div>
-                            <Button size="sm" variant="outline">Export</Button>
+                            <Button size="sm" variant="outline" className="min-h-[36px] px-3">Export</Button>
                           </div>
                         </div>
                       </div>
@@ -608,31 +608,31 @@ export default function Profile() {
                       {/* App Preferences */}
                       <div className="space-y-4">
                         <h4 className="font-medium text-gray-900 border-b pb-2">App Preferences</h4>
-                        <div className="space-y-3">
-                          <div className="flex items-center justify-between">
-                            <div>
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
                               <div className="text-sm font-medium">Dark Mode</div>
                               <div className="text-xs text-gray-500">Switch to dark theme</div>
                             </div>
-                            <input type="checkbox" className="toggle" />
+                            <input type="checkbox" className="toggle flex-shrink-0" />
                           </div>
-                          <div className="flex items-center justify-between">
-                            <div>
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
                               <div className="text-sm font-medium">Language</div>
                               <div className="text-xs text-gray-500">App display language</div>
                             </div>
-                            <select className="text-sm border rounded px-2 py-1">
+                            <select className="text-sm border rounded px-3 py-2 min-h-[36px] bg-white">
                               <option>English</option>
                               <option>Hindi</option>
                               <option>Kannada</option>
                             </select>
                           </div>
-                          <div className="flex items-center justify-between">
-                            <div>
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
                               <div className="text-sm font-medium">Auto-sync</div>
                               <div className="text-xs text-gray-500">Sync data automatically</div>
                             </div>
-                            <input type="checkbox" className="toggle" defaultChecked />
+                            <input type="checkbox" className="toggle flex-shrink-0" defaultChecked />
                           </div>
                         </div>
                       </div>
