@@ -557,9 +557,9 @@ export default function Rewards() {
         )}
 
         {activeTab === "leaderboard" && (
-          <div className="px-4 space-y-6">
+          <div className="px-4 pb-0">
             {/* Enhanced Header with Stats */}
-            <div className="text-center space-y-3">
+            <div className="text-center space-y-3 mb-6">
               <div className="relative bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-xl p-4 overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -skew-x-12 animate-shimmer"></div>
                 <div className="relative z-10">
@@ -592,13 +592,13 @@ export default function Rewards() {
               </div>
             </div>
 
-            {/* Enhanced Leaderboard with Top Contributors */}
-            <div className="bg-white rounded-xl shadow-lg overflow-hidden border-2 border-yellow-200/50">
+            {/* Enhanced Leaderboard with Top Contributors - Fluid to Bottom */}
+            <div className="bg-white shadow-lg overflow-hidden border-2 border-yellow-200/50 rounded-t-xl -mx-4">
               <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-3">
                 <h3 className="text-white font-bold text-center">Leaderboard</h3>
               </div>
               
-              <div className="max-h-[600px] overflow-y-auto">
+              <div className="h-[calc(100vh-380px)] overflow-y-auto pb-20">
                 {/* Enhanced Top 3 rankings */}
                 {[
                   { rank: 1, name: "Rajesh Kumar", area: "Whitefield", points: 8750, reports: 185, isTopRank: true },
@@ -762,8 +762,6 @@ export default function Rewards() {
                 ))}
               </div>
             </div>
-
-
           </div>
         )}
       </main>
