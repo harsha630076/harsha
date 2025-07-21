@@ -102,7 +102,7 @@ export default function Home() {
             >
               <path 
                 d="M0,0 Q200,50 400,0 L400,50 L0,50 Z" 
-                fill="white"
+                fill="#2094f3"
               />
             </svg>
           </div>
