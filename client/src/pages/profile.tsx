@@ -18,7 +18,8 @@ import {
   Edit,
   Camera,
   Award,
-  TrendingUp
+  TrendingUp,
+  Shield
 } from "lucide-react";
 
 // Mock current user ID
@@ -96,9 +97,15 @@ export default function Profile() {
       <TopHUD />
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
-        {/* Profile Header - Professional and Clean */}
-        <section className="bg-[var(--police-blue)] text-white px-4 py-6 border-b">
-          <div className="text-center">
+        {/* Profile Header - Professional with Arc Design */}
+        <section className="bg-[var(--police-blue)] text-white px-4 py-6 relative overflow-hidden">
+          {/* Subtle Arc Background */}
+          <div className="absolute inset-0">
+            <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 w-96 h-96 rounded-full bg-white/5"></div>
+            <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 w-80 h-80 rounded-full bg-white/3"></div>
+          </div>
+          
+          <div className="text-center relative z-10">
             <div className="relative inline-block mb-4">
               <img
                 src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
@@ -113,23 +120,32 @@ export default function Profile() {
               </Button>
             </div>
             <h1 className="text-xl font-semibold mb-1">{user?.name}</h1>
-            <p className="text-white/80 text-sm flex items-center justify-center mb-4">
+            <p className="text-white/80 text-sm flex items-center justify-center mb-6">
               <MapPin className="h-4 w-4 mr-1" />
               {user?.location}
             </p>
             
-            {/* Clean Stats Row */}
-            <div className="flex justify-center space-x-6 mt-4">
+            {/* Stats Row with Icons */}
+            <div className="flex justify-center space-x-8 mt-4">
               <div className="text-center">
-                <div className="text-2xl font-bold text-white">{userStats?.points || 0}</div>
+                <div className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center mb-2 mx-auto">
+                  <Star className="h-5 w-5 text-white" />
+                </div>
+                <div className="text-xl font-bold text-white">{userStats?.points || 0}</div>
                 <div className="text-xs text-white/70">Points</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-white">#{user?.rank || 0}</div>
+                <div className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center mb-2 mx-auto">
+                  <Trophy className="h-5 w-5 text-white" />
+                </div>
+                <div className="text-xl font-bold text-white">#{user?.rank || 0}</div>
                 <div className="text-xs text-white/70">Rank</div>
               </div>
               <div className="text-center">
-                <div className="text-2xl font-bold text-white">{user?.level || 1}</div>
+                <div className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center mb-2 mx-auto">
+                  <Shield className="h-5 w-5 text-white" />
+                </div>
+                <div className="text-xl font-bold text-white">{user?.level || 1}</div>
                 <div className="text-xs text-white/70">Level</div>
               </div>
             </div>
