@@ -321,7 +321,7 @@ export default function Rewards() {
             <div className="max-h-96 overflow-y-auto scrollbar-hide">
               <div className="grid grid-cols-2 gap-4 pr-2">
                 {filteredRewards?.map((reward: any) => (
-                  <div key={reward.id} className="group bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden border border-blue-100">
+                  <div key={reward.id} className="group bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden border border-gray-100">
                     {/* Image Section */}
                     <div className="relative overflow-hidden">
                       <img
