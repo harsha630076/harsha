@@ -195,10 +195,13 @@ export default function Profile() {
       <TopHUD />
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
-        {/* Enhanced Profile Header with Gradient */}
-        <section className="bg-gradient-to-br from-[var(--police-blue)] via-[var(--police-blue)] to-[var(--police-light)] text-white px-4 py-6 pb-8 relative overflow-hidden">
-          {/* Subtle overlay pattern */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent"></div>
+        {/* Enhanced Profile Header with Rich Gradient */}
+        <section className="bg-gradient-to-br from-[var(--police-blue)] via-blue-600 to-blue-800 text-white px-4 py-6 pb-8 relative overflow-hidden">
+          {/* Rich gradient overlay for depth */}
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/30 via-transparent to-indigo-900/40"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-white/5"></div>
+          {/* Subtle light reflection */}
+          <div className="absolute top-0 left-0 right-0 h-20 bg-gradient-to-b from-white/10 to-transparent"></div>
           
           <div className="text-center relative z-10">
             <div className="relative inline-block mb-3">
