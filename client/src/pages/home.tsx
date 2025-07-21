@@ -25,10 +25,10 @@ export default function Home() {
     queryKey: ["/api/users", CURRENT_USER_ID, "stats"],
   });
 
-  const { data: user, isLoading: isLoadingUser } = useQuery({
-    queryKey: ["/api/users", CURRENT_USER_ID, Date.now()],
-    staleTime: 0,
-    gcTime: 0,
+  const { data: user, isLoading: isLoadingUser, refetch: refetchUser } = useQuery({
+    queryKey: ["/api/users", CURRENT_USER_ID],
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
   });
 
   const { data: leaderboard, isLoading: isLoadingLeaderboard } = useQuery({
