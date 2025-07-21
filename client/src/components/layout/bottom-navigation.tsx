@@ -82,7 +82,7 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
                 <Link key={item.path} href={item.path}>
                   <button
                     className={`flex flex-col items-center transition-all transform active:scale-95 py-2 rounded-xl ${
-                      isAdjacentToCenter ? 'mx-4' : 'mx-2'
+                      isAdjacentToCenter ? 'mx-8' : 'mx-2'
                     } ${
                       isActive 
                         ? "text-blue-600" 
