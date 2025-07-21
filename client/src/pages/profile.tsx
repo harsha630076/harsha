@@ -122,25 +122,31 @@ export default function Profile() {
             {/* Stats Row with Icons */}
             <div className="flex justify-center space-x-8 mt-4">
               <div className="text-center">
-                <Star className="h-5 w-5 text-white mx-auto mb-2" />
+                <div className="w-10 h-10 border-2 border-white/30 rounded-full flex items-center justify-center mb-2 mx-auto">
+                  <Star className="h-4 w-4 text-white" />
+                </div>
                 <div className="text-xl font-bold text-white">{userStats?.points || 0}</div>
                 <div className="text-xs text-white/70">Points</div>
               </div>
               <div className="text-center">
-                <Trophy className="h-5 w-5 text-white mx-auto mb-2" />
+                <div className="w-10 h-10 border-2 border-white/30 rounded-full flex items-center justify-center mb-2 mx-auto">
+                  <Trophy className="h-4 w-4 text-white" />
+                </div>
                 <div className="text-xl font-bold text-white">#{user?.rank || 0}</div>
                 <div className="text-xs text-white/70">Rank</div>
               </div>
               <div className="text-center">
-                <Shield className="h-5 w-5 text-white mx-auto mb-2" />
+                <div className="w-10 h-10 border-2 border-white/30 rounded-full flex items-center justify-center mb-2 mx-auto">
+                  <Shield className="h-4 w-4 text-white" />
+                </div>
                 <div className="text-xl font-bold text-white">{user?.level || 1}</div>
                 <div className="text-xs text-white/70">Level</div>
               </div>
             </div>
           </div>
           
-          {/* Curved Bottom Edge */}
-          <div className="absolute bottom-0 left-0 right-0 h-6 bg-white" style={{ borderRadius: '50% 50% 0 0 / 100% 100% 0 0' }}></div>
+          {/* Curved Bottom Edge - Outward Curve */}
+          <div className="absolute bottom-0 left-0 right-0 h-6 bg-white" style={{ borderRadius: '0 0 50% 50% / 0 0 100% 100%' }}></div>
         </section>
 
         <div className="px-4 pt-2 pb-6 space-y-6">
