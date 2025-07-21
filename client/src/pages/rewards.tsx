@@ -556,74 +556,187 @@ export default function Rewards() {
         )}
 
         {activeTab === "leaderboard" && (
-          <div className="px-4 space-y-4">
-            <Card className="border border-gray-100 shadow-md">
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center">
-                  <Trophy className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
-                  Top Contributors
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {(leaderboard || []).map((contributor: any, index: number) => (
-                    <div key={contributor.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                      <div className="flex items-center space-x-3">
-                        <div className="relative">
-                          <img
-                            src={contributor.profilePicture || `https://images.unsplash.com/photo-150${7 + index}003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100`}
-                            alt={contributor.name}
-                            className="w-12 h-12 rounded-full border-2 border-white shadow-sm"
-                          />
-                          <div className={`absolute -top-1 -right-1 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center font-bold ${getRankBadgeColor(index + 1)}`}>
-                            {index + 1}
-                          </div>
-                        </div>
-                        <div>
-                          <div className="font-medium text-gray-800 flex items-center space-x-2">
-                            <span>{contributor.name}</span>
-                            {index < 3 && getRankIcon(index + 1)}
-                          </div>
-                          <div className="text-xs text-gray-500">{contributor.location}</div>
-                          <div className="text-xs text-gray-500">{contributor.reportCount || 0} reports</div>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="font-bold text-[var(--police-blue)] text-lg">
-                          {contributor.points}
-                        </div>
-                        <div className="text-xs text-gray-500">points</div>
-                      </div>
-                    </div>
-                  ))}
+          <div className="px-4 space-y-6">
+            {/* Enhanced Header */}
+            <div className="text-center space-y-2">
+              <div className="relative bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-xl p-4 overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -skew-x-12 animate-shimmer"></div>
+                <div className="relative z-10 flex items-center justify-center space-x-2">
+                  <Trophy className="h-6 w-6 text-white animate-pulse" />
+                  <h2 className="text-xl font-black text-white">Bengaluru Champions</h2>
+                  <Crown className="h-6 w-6 text-white animate-pulse" />
                 </div>
-              </CardContent>
-            </Card>
+                <p className="text-white/90 text-sm mt-1">Community Safety Heroes</p>
+              </div>
+            </div>
 
-            {/* User's Position */}
-            {user && userStats && (
-              <Card className="border border-blue-100 bg-blue-50">
-                <CardContent className="p-4">
+            {/* Top 3 Podium */}
+            <div className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-xl p-4">
+              <div className="flex items-end justify-center space-x-4 mb-4">
+                {/* 2nd Place */}
+                <div className="text-center">
+                  <div className="relative mb-2">
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-r from-slate-300 to-slate-400 p-1">
+                      <img
+                        src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=100&h=100"
+                        alt="Priya Sharma"
+                        className="w-full h-full rounded-full object-cover"
+                      />
+                    </div>
+                    <div className="absolute -top-2 -right-2 bg-slate-400 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">2</div>
+                  </div>
+                  <div className="bg-slate-300 h-16 rounded-t-lg flex items-end justify-center pb-2">
+                    <Medal className="h-5 w-5 text-white" />
+                  </div>
+                  <p className="text-xs font-medium mt-1">Priya Sharma</p>
+                  <p className="text-xs text-gray-500">Koramangala</p>
+                  <p className="text-xs font-bold text-slate-600">1,250 pts</p>
+                </div>
+
+                {/* 1st Place */}
+                <div className="text-center">
+                  <div className="relative mb-2">
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-r from-yellow-300 to-yellow-500 p-1">
+                      <img
+                        src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"
+                        alt="Rajesh Kumar"
+                        className="w-full h-full rounded-full object-cover"
+                      />
+                    </div>
+                    <div className="absolute -top-2 -right-2 bg-yellow-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm font-bold">1</div>
+                    <Crown className="absolute -top-4 left-1/2 transform -translate-x-1/2 h-6 w-6 text-yellow-500 animate-bounce" />
+                  </div>
+                  <div className="bg-yellow-400 h-20 rounded-t-lg flex items-end justify-center pb-2">
+                    <Trophy className="h-6 w-6 text-white" />
+                  </div>
+                  <p className="text-sm font-bold mt-1">Rajesh Kumar</p>
+                  <p className="text-xs text-gray-500">Whitefield</p>
+                  <p className="text-sm font-bold text-yellow-600">1,500 pts</p>
+                </div>
+
+                {/* 3rd Place */}
+                <div className="text-center">
+                  <div className="relative mb-2">
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-r from-orange-300 to-orange-500 p-1">
+                      <img
+                        src="https://images.unsplash.com/photo-1494790108755-2616b612b77c?auto=format&fit=crop&w=100&h=100"
+                        alt="Sneha Reddy"
+                        className="w-full h-full rounded-full object-cover"
+                      />
+                    </div>
+                    <div className="absolute -top-2 -right-2 bg-orange-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">3</div>
+                  </div>
+                  <div className="bg-orange-400 h-16 rounded-t-lg flex items-end justify-center pb-2">
+                    <Award className="h-5 w-5 text-white" />
+                  </div>
+                  <p className="text-xs font-medium mt-1">Sneha Reddy</p>
+                  <p className="text-xs text-gray-500">Indiranagar</p>
+                  <p className="text-xs font-bold text-orange-600">1,100 pts</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Scrollable Leaderboard */}
+            <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+              <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-3">
+                <h3 className="text-white font-bold text-center">Full Rankings</h3>
+              </div>
+              
+              <div className="max-h-96 overflow-y-auto">
+                {/* User's position pinned at 4th */}
+                <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 border-l-4 border-blue-500 sticky top-0 z-10">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
-                      <img
-                        src={(user as any).profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
-                        alt={(user as any).name}
-                        className="w-10 h-10 rounded-full border-2 border-white shadow-sm"
-                      />
+                      <div className="relative">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-400 to-purple-500 p-0.5">
+                          <img
+                            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"
+                            alt="Karan Shetty"
+                            className="w-full h-full rounded-full object-cover"
+                          />
+                        </div>
+                        <div className="absolute -top-1 -right-1 bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">4</div>
+                        <div className="absolute -bottom-1 -left-1 bg-green-500 rounded-full w-4 h-4 flex items-center justify-center">
+                          <span className="text-white text-xs">👤</span>
+                        </div>
+                      </div>
                       <div>
-                        <div className="font-medium text-gray-800">{(user as any).name}</div>
-                        <div className="text-xs text-gray-600">Your Position</div>
+                        <div className="font-bold text-gray-800 flex items-center space-x-2">
+                          <span>Karan Shetty</span>
+                          <span className="bg-blue-500 text-white px-2 py-0.5 rounded-full text-xs font-bold">YOU</span>
+                        </div>
+                        <div className="text-sm text-gray-600">Electronic City</div>
+                        <div className="text-xs text-gray-500">8 reports • Platinum | Star Contributor</div>
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-bold text-[var(--police-blue)]">#{userStats.rank}</div>
-                      <div className="text-xs text-gray-600">{userStats.points} pts</div>
+                      <div className="font-bold text-blue-600 text-lg">850</div>
+                      <div className="text-xs text-gray-500">points</div>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            )}
+                </div>
+
+                {/* Other contributors */}
+                {[
+                  { rank: 5, name: "Arjun Nair", area: "HSR Layout", points: 800, reports: 12 },
+                  { rank: 6, name: "Deepika Singh", area: "Marathahalli", points: 750, reports: 10 },
+                  { rank: 7, name: "Vikram Patel", area: "Banashankari", points: 700, reports: 9 },
+                  { rank: 8, name: "Ananya Iyer", area: "Jayanagar", points: 650, reports: 8 },
+                  { rank: 9, name: "Rohit Krishnan", area: "Malleshwaram", points: 600, reports: 7 },
+                  { rank: 10, name: "Kavya Rao", area: "Rajajinagar", points: 550, reports: 6 },
+                  { rank: 11, name: "Suresh Gowda", area: "Basavanagudi", points: 500, reports: 7 },
+                  { rank: 12, name: "Meera Joshi", area: "BTM Layout", points: 450, reports: 5 },
+                  { rank: 13, name: "Ravi Shankar", area: "Yelahanka", points: 400, reports: 6 },
+                  { rank: 14, name: "Pooja Hegde", area: "Sarjapur", points: 350, reports: 4 },
+                  { rank: 15, name: "Kiran Kumar", area: "Hebbal", points: 300, reports: 5 },
+                ].map((contributor) => (
+                  <div key={contributor.rank} className="p-4 border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="relative">
+                          <img
+                            src={`https://images.unsplash.com/photo-15${contributor.rank}${contributor.rank}003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100`}
+                            alt={contributor.name}
+                            className="w-10 h-10 rounded-full border-2 border-gray-200"
+                          />
+                          <div className="absolute -top-1 -right-1 bg-gray-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">
+                            {contributor.rank}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="font-medium text-gray-800">{contributor.name}</div>
+                          <div className="text-sm text-gray-600">{contributor.area}</div>
+                          <div className="text-xs text-gray-500">{contributor.reports} reports</div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-bold text-gray-700">{contributor.points}</div>
+                        <div className="text-xs text-gray-500">points</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Achievement Stats */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="bg-gradient-to-br from-green-400 to-green-600 rounded-lg p-3 text-center text-white">
+                <Shield className="h-6 w-6 mx-auto mb-1" />
+                <div className="text-lg font-bold">2,847</div>
+                <div className="text-xs">Total Reports</div>
+              </div>
+              <div className="bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg p-3 text-center text-white">
+                <Target className="h-6 w-6 mx-auto mb-1" />
+                <div className="text-lg font-bold">1,923</div>
+                <div className="text-xs">Resolved</div>
+              </div>
+              <div className="bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg p-3 text-center text-white">
+                <Trophy className="h-6 w-6 mx-auto mb-1" />
+                <div className="text-lg font-bold">15</div>
+                <div className="text-xs">Active Users</div>
+              </div>
+            </div>
           </div>
         )}
       </main>
