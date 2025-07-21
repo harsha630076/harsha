@@ -131,7 +131,7 @@ export default function ViewReports() {
     };
 
     return (
-      <Card className="shadow-sm hover:shadow-md transition-all duration-200 mb-3 bg-white border-0 rounded-2xl overflow-hidden">
+      <Card className="shadow-md hover:shadow-lg transition-all duration-200 mb-4 bg-white border border-gray-100 rounded-2xl overflow-hidden">
         <CardContent className="p-0">
           <div className="flex" style={{ minHeight: '100px' }}>
             {/* Thumbnail Section */}
@@ -266,7 +266,7 @@ export default function ViewReports() {
                 <div className="text-xl font-bold text-gray-800">{allReports.length}</div>
                 <div className="text-xs text-gray-500 flex items-center justify-center">
                   <FileText className="h-3 w-3 mr-1 text-blue-500" />
-                  Total Reports
+                  Total
                 </div>
               </div>
               <div className="text-center">
