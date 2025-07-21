@@ -341,7 +341,7 @@ export default function ViewReports() {
                   </CardContent>
                 </Card>
               ) : (
-                <div className="space-y-4 pb-16">
+                <div className="space-y-4 pb-4">
                   {allReports.map((report: Report) => (
                     <ReportCard key={report.id} report={report} />
                   ))}
@@ -361,7 +361,7 @@ export default function ViewReports() {
                   </CardContent>
                 </Card>
               ) : (
-                <div className="space-y-4 pb-16">
+                <div className="space-y-4 pb-4">
                   {pendingReports.map((report: Report) => (
                     <ReportCard key={report.id} report={report} />
                   ))}
@@ -381,7 +381,7 @@ export default function ViewReports() {
                   </CardContent>
                 </Card>
               ) : (
-                <div className="space-y-4 pb-16">
+                <div className="space-y-4 pb-4">
                   {verifiedReports.map((report: Report) => (
                     <ReportCard key={report.id} report={report} />
                   ))}
@@ -401,7 +401,7 @@ export default function ViewReports() {
                   </CardContent>
                 </Card>
               ) : (
-                <div className="space-y-4 pb-16">
+                <div className="space-y-4 pb-4">
                   {rejectedReports.map((report: Report) => (
                     <ReportCard key={report.id} report={report} />
                   ))}
