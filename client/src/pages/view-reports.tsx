@@ -1,3 +1,4 @@
+import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import TopHUD from "@/components/layout/top-hud";
 import BottomNavigation from "@/components/layout/bottom-navigation";
@@ -19,7 +20,8 @@ import {
   AlertTriangle,
   Eye,
   Filter,
-  BarChart3
+  BarChart3,
+  ChevronDown
 } from "lucide-react";
 
 // Mock current user ID
@@ -104,6 +106,8 @@ export default function ViewReports() {
   const rejectedReports = filterReports(allReports, "rejected");
 
   const ReportCard = ({ report }: { report: Report }) => {
+    const [isExpanded, setIsExpanded] = React.useState(false);
+    
     const getViolationEmoji = (type: string) => {
       switch (type.toLowerCase()) {
         case 'parking': return '🚗';
@@ -129,50 +133,106 @@ export default function ViewReports() {
     return (
       <Card className="shadow-sm hover:shadow-md transition-all duration-200 mb-3 bg-white border-0 rounded-2xl overflow-hidden">
         <CardContent className="p-0">
-          <div className="flex">
+          <div className="flex" style={{ minHeight: '100px' }}>
             {/* Thumbnail Section */}
-            <div className="w-20 h-20 bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center flex-shrink-0">
-              {report.mediaUrl && report.mediaType === "image" ? (
-                <img
-                  src={report.mediaUrl}
-                  alt="Evidence"
-                  className="w-full h-full object-cover"
-                />
+            <div className="w-24 h-24 bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center flex-shrink-0">
+              {report.mediaUrl ? (
+                report.mediaType === "image" ? (
+                  <img
+                    src={report.mediaUrl}
+                    alt="Evidence"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gray-800 flex items-center justify-center">
+                    <div className="text-center text-white">
+                      <FileText className="h-6 w-6 mx-auto mb-1" />
+                      <span className="text-xs">Video</span>
+                    </div>
+                  </div>
+                )
               ) : (
                 <span className="text-2xl">{getViolationEmoji(report.violationType)}</span>
               )}
             </div>
 
             {/* Content Section */}
-            <div className="flex-1 p-3">
-              <div className="flex items-start justify-between mb-2">
+            <div className="flex-1 p-4">
+              <div className="flex items-start justify-between mb-3">
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-gray-800 text-sm line-clamp-1 mb-1">{report.title}</h3>
-                  <div className="flex items-center space-x-3 text-xs text-gray-500">
-                    <div className="flex items-center space-x-1">
+                  <h3 className="font-semibold text-gray-800 text-base line-clamp-1 mb-1">{report.title}</h3>
+                  <div className="space-y-1">
+                    <div className="flex items-center space-x-1 text-xs text-gray-500">
                       <MapPin className="h-3 w-3" />
-                      <span className="truncate max-w-16">{report.location}</span>
+                      <span className="truncate">📍 {report.location}</span>
                     </div>
-                    <span>{new Date(report.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}</span>
+                    <div className="flex items-center space-x-1 text-xs text-gray-500">
+                      <Calendar className="h-3 w-3" />
+                      <span>📅 {new Date(report.createdAt).toLocaleDateString('en-IN', { 
+                        weekday: 'short', 
+                        month: 'short', 
+                        day: 'numeric',
+                        year: 'numeric'
+                      })}</span>
+                    </div>
+                    <div className="flex items-center space-x-1 text-xs text-gray-500">
+                      <AlertTriangle className="h-3 w-3" />
+                      <span className="capitalize">🚨 {report.violationType} violation</span>
+                    </div>
                   </div>
                 </div>
-                <div className="ml-2 flex items-center space-x-2">
+                <div className="ml-3 flex flex-col items-end space-y-2">
                   {report.status === "verified" && report.points > 0 && (
                     <div className="bg-gradient-to-r from-yellow-400 to-orange-400 text-white px-2 py-1 rounded-full text-xs font-bold flex items-center space-x-1">
                       <Star className="h-3 w-3" />
                       <span>{report.points}</span>
                     </div>
                   )}
+                  {getStatusBadge(report.status)}
                 </div>
               </div>
 
-              {/* Status and Type */}
+              {/* Expand/Collapse Button */}
               <div className="flex items-center justify-between">
-                <div className="text-xs text-gray-600 capitalize bg-gray-100 px-2 py-1 rounded-lg">
-                  {report.violationType} violation
-                </div>
-                {getStatusBadge(report.status)}
+                <button 
+                  onClick={() => setIsExpanded(!isExpanded)}
+                  className="flex items-center space-x-1 text-xs text-blue-600 hover:text-blue-800 transition-colors"
+                >
+                  <span>{isExpanded ? 'Show less' : 'View details'}</span>
+                  <ChevronDown className={`h-3 w-3 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
+                </button>
               </div>
+
+              {/* Expanded Content */}
+              {isExpanded && (
+                <div className="mt-3 pt-3 border-t border-gray-100 space-y-2">
+                  <div className="text-sm text-gray-700">
+                    <p className="font-medium mb-1">Description:</p>
+                    <p className="text-xs leading-relaxed">{report.description}</p>
+                  </div>
+                  
+                  {report.status === "verified" && report.verifiedAt && (
+                    <div className="bg-green-50 p-2 rounded-lg">
+                      <p className="text-xs text-green-800">
+                        <strong>Verified:</strong> {new Date(report.verifiedAt).toLocaleDateString('en-IN', { 
+                          weekday: 'long', 
+                          month: 'long', 
+                          day: 'numeric',
+                          year: 'numeric'
+                        })}
+                      </p>
+                    </div>
+                  )}
+                  
+                  {report.mediaUrl && (
+                    <div className="bg-blue-50 p-2 rounded-lg">
+                      <p className="text-xs text-blue-800">
+                        <strong>Evidence:</strong> {report.mediaType === 'image' ? 'Photo' : 'Video'} attached
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         </CardContent>
@@ -206,7 +266,7 @@ export default function ViewReports() {
                 <div className="text-xl font-bold text-gray-800">{allReports.length}</div>
                 <div className="text-xs text-gray-500 flex items-center justify-center">
                   <FileText className="h-3 w-3 mr-1 text-blue-500" />
-                  Total
+                  Total Reports
                 </div>
               </div>
               <div className="text-center">
