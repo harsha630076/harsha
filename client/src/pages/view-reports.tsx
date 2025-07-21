@@ -209,7 +209,7 @@ export default function ViewReports() {
 
               {/* Expanded Content */}
               {isExpanded && (
-                <div className="fixed inset-0 bg-white z-50 overflow-y-auto max-w-md mx-auto">
+                <div className="fixed top-16 bottom-16 left-0 right-0 bg-white z-50 overflow-y-auto max-w-md mx-auto border-t border-b border-gray-200">
                   {/* Header */}
                   <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 flex items-center justify-between">
                     <div>
