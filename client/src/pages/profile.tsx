@@ -97,38 +97,38 @@ export default function Profile() {
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
         {/* Profile Header */}
-        <section className="bg-gradient-to-r from-[var(--police-blue)] to-[var(--police-light)] text-white px-4 py-8">
+        <section className="bg-gradient-to-r from-blue-50 to-blue-100 text-blue-900 px-4 py-8 border-b border-blue-200">
           <div className="text-center">
             <div className="relative inline-block mb-4">
               <img
                 src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
                 alt="Profile"
-                className="w-20 h-20 rounded-full border-4 border-white shadow-lg"
+                className="w-20 h-20 rounded-full border-4 border-blue-300 shadow-lg"
               />
               <Button 
                 size="sm" 
-                className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-white text-[var(--police-blue)] hover:bg-gray-100 p-0"
+                className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-blue-600 text-white hover:bg-blue-700 p-0"
               >
                 <Camera className="h-4 w-4" />
               </Button>
             </div>
             <h1 className="text-xl font-semibold mb-1">{user?.name}</h1>
-            <p className="text-blue-100 text-sm flex items-center justify-center">
+            <p className="text-blue-700 text-sm flex items-center justify-center">
               <MapPin className="h-4 w-4 mr-1" />
               {user?.location}
             </p>
             <div className="flex justify-center space-x-4 mt-4">
-              <div className="text-center">
-                <div className="text-lg font-bold">{userStats?.points || 0}</div>
-                <div className="text-xs text-blue-100">Points</div>
+              <div className="text-center bg-white/60 rounded-lg px-3 py-2">
+                <div className="text-lg font-bold text-blue-900">{userStats?.points || 0}</div>
+                <div className="text-xs text-blue-700">Points</div>
               </div>
-              <div className="text-center">
-                <div className="text-lg font-bold">#{user?.rank || 0}</div>
-                <div className="text-xs text-blue-100">Rank</div>
+              <div className="text-center bg-white/60 rounded-lg px-3 py-2">
+                <div className="text-lg font-bold text-blue-900">#{user?.rank || 0}</div>
+                <div className="text-xs text-blue-700">Rank</div>
               </div>
-              <div className="text-center">
-                <div className="text-lg font-bold">{user?.level || 1}</div>
-                <div className="text-xs text-blue-100">Level</div>
+              <div className="text-center bg-white/60 rounded-lg px-3 py-2">
+                <div className="text-lg font-bold text-blue-900">{user?.level || 1}</div>
+                <div className="text-xs text-blue-700">Level</div>
               </div>
             </div>
           </div>
@@ -136,21 +136,21 @@ export default function Profile() {
 
         <div className="px-4 py-6 space-y-6">
           {/* Progress Card */}
-          <Card className="border border-gray-100 shadow-md">
+          <Card className="border border-blue-200 shadow-md bg-gradient-to-r from-blue-50 to-blue-100">
             <CardHeader>
-              <CardTitle className="text-lg flex items-center">
-                <TrendingUp className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
+              <CardTitle className="text-lg flex items-center text-blue-900">
+                <TrendingUp className="h-5 w-5 mr-2 text-blue-600" />
                 Level Progress
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Level {user?.level || 1}</span>
-                  <span className="text-gray-600">Level {(user?.level || 1) + 1}</span>
+                  <span className="text-blue-700">Level {user?.level || 1}</span>
+                  <span className="text-blue-700">Level {(user?.level || 1) + 1}</span>
                 </div>
                 <Progress value={progressPercentage} className="h-3" />
-                <div className="flex justify-between text-xs text-gray-500">
+                <div className="flex justify-between text-xs text-blue-600">
                   <span>{userStats?.points || 0} points</span>
                   <span>{userStats?.pointsToNextLevel || 500} to next level</span>
                 </div>
@@ -159,42 +159,42 @@ export default function Profile() {
           </Card>
 
           {/* Statistics */}
-          <Card className="border border-gray-100 shadow-md">
+          <Card className="border border-blue-200 shadow-md bg-gradient-to-r from-blue-50 to-blue-100">
             <CardHeader>
-              <CardTitle className="text-lg flex items-center">
-                <FileText className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
+              <CardTitle className="text-lg flex items-center text-blue-900">
+                <FileText className="h-5 w-5 mr-2 text-blue-600" />
                 Reporting Statistics
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 gap-4">
-                <div className="text-center p-3 bg-gray-50 rounded-lg">
-                  <div className="text-2xl font-bold text-gray-700">{userStats?.totalReports || 0}</div>
-                  <div className="text-xs text-gray-500">Total Reports</div>
+                <div className="text-center p-3 bg-white/70 rounded-lg shadow-sm">
+                  <div className="text-2xl font-bold text-blue-900">{userStats?.totalReports || 0}</div>
+                  <div className="text-xs text-blue-600">Total Reports</div>
                 </div>
-                <div className="text-center p-3 bg-green-50 rounded-lg">
-                  <div className="text-2xl font-bold text-green-600">{userStats?.verifiedReports || 0}</div>
-                  <div className="text-xs text-gray-500">Verified</div>
+                <div className="text-center p-3 bg-emerald-50 rounded-lg shadow-sm">
+                  <div className="text-2xl font-bold text-emerald-600">{userStats?.verifiedReports || 0}</div>
+                  <div className="text-xs text-emerald-600">Verified</div>
                 </div>
-                <div className="text-center p-3 bg-yellow-50 rounded-lg">
-                  <div className="text-2xl font-bold text-yellow-600">{userStats?.pendingReports || 0}</div>
-                  <div className="text-xs text-gray-500">Pending</div>
+                <div className="text-center p-3 bg-amber-50 rounded-lg shadow-sm">
+                  <div className="text-2xl font-bold text-amber-600">{userStats?.pendingReports || 0}</div>
+                  <div className="text-xs text-amber-600">Pending</div>
                 </div>
-                <div className="text-center p-3 bg-blue-50 rounded-lg">
-                  <div className="text-2xl font-bold text-[var(--police-blue)]">
+                <div className="text-center p-3 bg-blue-200/50 rounded-lg shadow-sm">
+                  <div className="text-2xl font-bold text-blue-700">
                     {userStats?.verifiedReports ? Math.round((userStats.verifiedReports / userStats.totalReports) * 100) : 0}%
                   </div>
-                  <div className="text-xs text-gray-500">Success Rate</div>
+                  <div className="text-xs text-blue-600">Success Rate</div>
                 </div>
               </div>
             </CardContent>
           </Card>
 
           {/* Achievements */}
-          <Card className="border border-gray-100 shadow-md">
+          <Card className="border border-blue-200 shadow-md bg-gradient-to-r from-blue-50 to-blue-100">
             <CardHeader>
-              <CardTitle className="text-lg flex items-center">
-                <Award className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
+              <CardTitle className="text-lg flex items-center text-blue-900">
+                <Award className="h-5 w-5 mr-2 text-blue-600" />
                 Achievements
               </CardTitle>
             </CardHeader>
@@ -234,10 +234,10 @@ export default function Profile() {
           </Card>
 
           {/* Account Actions */}
-          <Card className="border border-gray-100 shadow-md">
+          <Card className="border border-blue-200 shadow-md bg-gradient-to-r from-blue-50 to-blue-100">
             <CardHeader>
-              <CardTitle className="text-lg flex items-center">
-                <Settings className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
+              <CardTitle className="text-lg flex items-center text-blue-900">
+                <Settings className="h-5 w-5 mr-2 text-blue-600" />
                 Account
               </CardTitle>
             </CardHeader>
