@@ -17,8 +17,8 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 max-w-md mx-auto">
-      <div className="relative">
+    <nav className="fixed bottom-0 left-0 right-0 z-50">
+      <div className="max-w-md mx-auto relative">
         {/* Center button elevated above the nav bar */}
         <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 z-10">
           {navItems.filter(item => item.isCenter).map((item) => {
