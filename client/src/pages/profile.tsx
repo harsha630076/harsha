@@ -21,20 +21,31 @@ import {
   TrendingUp,
   Shield
 } from "lucide-react";
+import type { User as UserType, Report } from "@shared/schema";
 
 // Mock current user ID
 const CURRENT_USER_ID = 1;
 
+type UserStats = {
+  totalReports: number;
+  verifiedReports: number;
+  pendingReports: number;
+  points: number;
+  rank: number;
+  level: number;
+  pointsToNextLevel: number;
+};
+
 export default function Profile() {
-  const { data: user, isLoading: isLoadingUser } = useQuery({
+  const { data: user, isLoading: isLoadingUser } = useQuery<UserType>({
     queryKey: ["/api/users", CURRENT_USER_ID],
   });
 
-  const { data: userStats, isLoading: isLoadingStats } = useQuery({
+  const { data: userStats, isLoading: isLoadingStats } = useQuery<UserStats>({
     queryKey: ["/api/users", CURRENT_USER_ID, "stats"],
   });
 
-  const { data: reports, isLoading: isLoadingReports } = useQuery({
+  const { data: reports, isLoading: isLoadingReports } = useQuery<Report[]>({
     queryKey: ["/api/reports/user", CURRENT_USER_ID],
   });
 
@@ -71,8 +82,8 @@ export default function Profile() {
       title: "Verified Contributor",
       description: "Had 10 reports verified",
       icon: CheckCircle,
-      earned: userStats?.verifiedReports >= 10,
-      date: userStats?.verifiedReports >= 10 ? "2024-02-20" : null,
+      earned: (userStats?.verifiedReports ?? 0) >= 10,
+      date: (userStats?.verifiedReports ?? 0) >= 10 ? "2024-02-20" : null,
     },
     {
       id: 3,
