@@ -68,22 +68,22 @@ export default function Home() {
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
         {/* User Welcome Section */}
-        <section className="from-[var(--police-blue)] to-[var(--police-light)] text-white px-4 py-6 bg-[#004182]">
-          <div className="flex items-center space-x-3 mb-3">
+        <section className="px-4 py-6 bg-transparent">
+          <p className="text-gray-600 mb-3">Welcome back! Keep making our roads safer.</p>
+          <div className="flex items-center space-x-3">
             <img
               src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
               alt="User profile"
-              className="w-12 h-12 rounded-full border-2 border-white shadow-lg"
+              className="w-12 h-12 rounded-full border-2 border-gray-200 shadow-lg"
             />
             <div>
-              <h2 className="font-semibold text-lg text-white">{user?.name || "User"}</h2>
-              <p className="text-blue-100 text-sm flex items-center">
+              <h2 className="font-semibold text-lg text-gray-800">{user?.name || "User"}</h2>
+              <p className="text-gray-500 text-sm flex items-center">
                 <MapPin className="h-3 w-3 mr-1" />
                 {user?.location || "Location"}
               </p>
             </div>
           </div>
-          <p className="text-blue-100">Welcome back! Keep making our roads safer.</p>
         </section>
 
         {/* Your Impact Card */}
