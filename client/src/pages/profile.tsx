@@ -273,29 +273,44 @@ export default function Profile() {
               <div className="space-y-3">
                 {achievements.map((achievement) => {
                   const Icon = achievement.icon;
+                  const isVerifiedContributor = achievement.id === 2;
+                  
+                  // Custom styling for Verified Contributor (bluish approach)
+                  const bgColor = achievement.earned 
+                    ? (isVerifiedContributor ? 'bg-blue-50 border-blue-200' : 'bg-green-50 border-green-200')
+                    : 'bg-gray-50 border-gray-200';
+                  
+                  const iconBg = achievement.earned 
+                    ? (isVerifiedContributor ? 'bg-[var(--police-blue)]' : 'bg-green-500')
+                    : 'bg-gray-400';
+                  
+                  const dateColor = achievement.earned 
+                    ? (isVerifiedContributor ? 'text-blue-600' : 'text-green-600')
+                    : '';
+                  
+                  const checkIconColor = achievement.earned 
+                    ? (isVerifiedContributor ? 'text-[var(--police-blue)]' : 'text-green-500')
+                    : '';
+                  
                   return (
                     <div 
                       key={achievement.id} 
-                      className={`flex items-center space-x-3 p-3 rounded-lg border ${
-                        achievement.earned ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'
-                      }`}
+                      className={`flex items-center space-x-3 p-3 rounded-lg border ${bgColor}`}
                     >
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                        achievement.earned ? 'bg-green-500' : 'bg-gray-400'
-                      }`}>
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${iconBg}`}>
                         <Icon className="h-5 w-5 text-white" />
                       </div>
                       <div className="flex-1">
                         <div className="font-medium text-gray-800">{achievement.title}</div>
                         <div className="text-xs text-gray-600">{achievement.description}</div>
                         {achievement.earned && achievement.date && (
-                          <div className="text-xs text-green-600 mt-1">
+                          <div className={`text-xs mt-1 ${dateColor}`}>
                             Earned on {new Date(achievement.date).toLocaleDateString()}
                           </div>
                         )}
                       </div>
                       {achievement.earned && (
-                        <CheckCircle className="h-5 w-5 text-green-500" />
+                        <CheckCircle className={`h-5 w-5 ${checkIconColor}`} />
                       )}
                     </div>
                   );
