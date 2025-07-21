@@ -205,18 +205,24 @@ export default function Profile() {
                 {/* Progress Stats */}
                 <div className="flex justify-between items-center text-xs">
                   <div className="flex items-center space-x-4">
-                    <div className="flex items-center space-x-1 text-[var(--police-blue)]">
-                      <Shield className="h-3 w-3" />
-                      <span className="font-medium">Level {user?.level || 1}</span>
+                    <div className="flex items-center space-x-1">
+                      <div className="w-5 h-5 rounded-full bg-[var(--police-blue)] flex items-center justify-center">
+                        <Shield className="h-3 w-3 text-white" />
+                      </div>
+                      <span className="font-medium text-gray-700">Level {user?.level || 1}</span>
                     </div>
-                    <div className="flex items-center space-x-1 text-gray-500">
-                      <Star className="h-3 w-3" />
-                      <span>{userStats?.points || 0} points</span>
+                    <div className="flex items-center space-x-1">
+                      <div className="w-5 h-5 rounded-full bg-amber-500 flex items-center justify-center">
+                        <Star className="h-3 w-3 text-white" />
+                      </div>
+                      <span className="text-gray-600">{userStats?.points || 0} points</span>
                     </div>
                   </div>
-                  <div className="flex items-center space-x-1 text-gray-500">
-                    <Trophy className="h-3 w-3 text-amber-500" />
-                    <span>{userStats?.pointsToNextLevel || 500} to next</span>
+                  <div className="flex items-center space-x-1">
+                    <div className="w-5 h-5 rounded-full bg-orange-500 flex items-center justify-center">
+                      <Trophy className="h-3 w-3 text-white" />
+                    </div>
+                    <span className="text-gray-600">{userStats?.pointsToNextLevel || 500} to next</span>
                   </div>
                 </div>
               </div>
