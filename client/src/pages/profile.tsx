@@ -80,10 +80,10 @@ export default function Profile() {
     {
       id: 2,
       title: "Verified Contributor",
-      description: "Had 10 reports verified",
+      description: "Had 2+ reports verified",
       icon: CheckCircle,
-      earned: (userStats?.verifiedReports ?? 0) >= 10,
-      date: (userStats?.verifiedReports ?? 0) >= 10 ? "2024-02-20" : null,
+      earned: (userStats?.verifiedReports ?? 0) >= 2,
+      date: (userStats?.verifiedReports ?? 0) >= 2 ? "2024-02-20" : null,
     },
     {
       id: 3,
