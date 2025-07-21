@@ -175,9 +175,7 @@ export default function Profile() {
           <Card className="border border-gray-200 shadow-sm bg-gradient-to-r from-white to-blue-50/30">
             <CardHeader className="pb-3">
               <CardTitle className="text-lg flex items-center text-gray-900">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[var(--police-blue)] to-[var(--police-light)] flex items-center justify-center mr-3">
-                  <TrendingUp className="h-4 w-4 text-white" />
-                </div>
+                <TrendingUp className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
                 Progress
               </CardTitle>
             </CardHeader>
@@ -186,14 +184,14 @@ export default function Profile() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
                     <div className="w-6 h-6 rounded-full bg-[var(--police-blue)] flex items-center justify-center">
-                      <span className="text-xs font-bold text-white">{user?.level || 1}</span>
+                      <Shield className="h-3 w-3 text-white" />
                     </div>
                     <span className="text-sm font-medium text-gray-700">Level {user?.level || 1}</span>
                   </div>
                   <div className="flex items-center space-x-2">
                     <span className="text-sm font-medium text-gray-700">Level {(user?.level || 1) + 1}</span>
                     <div className="w-6 h-6 rounded-full bg-gray-300 flex items-center justify-center">
-                      <span className="text-xs font-bold text-gray-600">{(user?.level || 1) + 1}</span>
+                      <Shield className="h-3 w-3 text-gray-600" />
                     </div>
                   </div>
                 </div>
