@@ -317,56 +317,80 @@ export default function Rewards() {
               ))}
             </div>
 
-            {/* Rewards Grid - Scrollable */}
+            {/* Rewards Grid - Modern Design */}
             <div className="max-h-96 overflow-y-auto scrollbar-hide">
               <div className="grid grid-cols-2 gap-4 pr-2">
                 {filteredRewards?.map((reward: any) => (
-                  <Card key={reward.id} className="border-0 reward-card-shadow transition-all duration-300 h-full flex flex-col bg-gray-50/50">
-                    <CardContent className="p-3 flex flex-col h-full">
-                      <div className="relative mb-3">
-                        <img
-                          src={reward.imageUrl || reward.image_url}
-                          alt={reward.name}
-                          className="w-full h-28 object-cover rounded-lg"
-                          onError={(e) => {
-                            e.currentTarget.src = 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=300&h=200&fit=crop&auto=format';
-                          }}
-                        />
+                  <div key={reward.id} className="group bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden border border-gray-100">
+                    {/* Image Section */}
+                    <div className="relative overflow-hidden">
+                      <img
+                        src={reward.imageUrl || reward.image_url}
+                        alt={reward.name}
+                        className="w-full h-32 object-cover transition-transform duration-300 group-hover:scale-105"
+                        onError={(e) => {
+                          e.currentTarget.src = 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=300&h=200&fit=crop&auto=format';
+                        }}
+                      />
+                      {/* Gradient Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                      
+                      {/* Category Badge - Floating */}
+                      <div className="absolute top-3 right-3">
+                        <Badge variant="secondary" className={`text-xs px-2 py-1 font-medium backdrop-blur-sm shadow-sm ${getCategoryColor(reward.category)}`}>
+                          {reward.category}
+                        </Badge>
                       </div>
-                      <div className="flex flex-col flex-grow space-y-2">
-                        <h3 className="font-medium text-gray-800 text-sm leading-tight line-clamp-2 min-h-[2.5rem]">
-                          {reward.name}
-                        </h3>
-                        <p className="text-xs text-gray-600 line-clamp-2 flex-grow">
-                          {reward.description}
-                        </p>
-                        <div className="mt-auto space-y-2">
-                          <div className="flex items-center justify-between">
-                            <div className="text-[var(--police-blue)] text-sm font-bold">
-                              {reward.pointsCost} pts
-                            </div>
-                            <Badge variant="secondary" className={`text-xs px-2 py-1 font-medium ${getCategoryColor(reward.category)}`}>
-                              {reward.category}
-                            </Badge>
+                    </div>
+                    
+                    {/* Content Section */}
+                    <div className="p-4 space-y-3">
+                      {/* Title */}
+                      <h3 className="font-semibold text-gray-900 text-sm leading-tight line-clamp-2 min-h-[2.5rem]">
+                        {reward.name}
+                      </h3>
+                      
+                      {/* Description */}
+                      <p className="text-xs text-gray-500 line-clamp-2">
+                        {reward.description}
+                      </p>
+                      
+                      {/* Points and Action */}
+                      <div className="space-y-3 pt-1">
+                        {/* Points Display */}
+                        <div className="flex items-center justify-center">
+                          <div className="flex items-center space-x-1 bg-blue-50 px-3 py-2 rounded-full">
+                            <Zap className="h-3 w-3 text-[var(--police-blue)]" />
+                            <span className="text-[var(--police-blue)] text-sm font-bold">
+                              {reward.pointsCost}
+                            </span>
+                            <span className="text-[var(--police-blue)] text-xs font-medium">
+                              pts
+                            </span>
                           </div>
-                          <Button 
-                            size="sm" 
-                            className="w-full h-8 text-xs bg-[var(--police-blue)] hover:bg-[var(--police-light)]"
-                            disabled={((userStats as any)?.points || 0) < reward.pointsCost}
-                          >
-                            {((userStats as any)?.points || 0) >= reward.pointsCost ? (
-                              <>
-                                <Zap className="h-3 w-3 mr-1" />
-                                Redeem
-                              </>
-                            ) : (
-                              "Need More Points"
-                            )}
-                          </Button>
                         </div>
+                        
+                        {/* Redeem Button */}
+                        <Button 
+                          size="sm" 
+                          className="w-full h-9 text-xs font-medium bg-gradient-to-r from-[var(--police-blue)] to-blue-600 hover:from-blue-600 hover:to-[var(--police-blue)] shadow-md hover:shadow-lg transition-all duration-300"
+                          disabled={((userStats as any)?.points || 0) < reward.pointsCost}
+                        >
+                          {((userStats as any)?.points || 0) >= reward.pointsCost ? (
+                            <>
+                              <Zap className="h-3 w-3 mr-1" />
+                              Redeem Now
+                            </>
+                          ) : (
+                            <>
+                              <Shield className="h-3 w-3 mr-1" />
+                              Need More Points
+                            </>
+                          )}
+                        </Button>
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
