@@ -21,7 +21,11 @@ import {
   Eye,
   Filter,
   BarChart3,
-  ChevronDown
+  ChevronDown,
+  X,
+  Phone,
+  User,
+  Hash
 } from "lucide-react";
 
 // Mock current user ID
@@ -205,32 +209,179 @@ export default function ViewReports() {
 
               {/* Expanded Content */}
               {isExpanded && (
-                <div className="mt-3 pt-3 border-t border-gray-100 space-y-2">
-                  <div className="text-sm text-gray-700">
-                    <p className="font-medium mb-1">Description:</p>
-                    <p className="text-xs leading-relaxed">{report.description}</p>
+                <div className="fixed inset-0 bg-white z-50 overflow-y-auto">
+                  {/* Header */}
+                  <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 flex items-center justify-between">
+                    <div>
+                      <h2 className="text-lg font-semibold">Report Details</h2>
+                      <div className="flex items-center space-x-2 mt-1">
+                        <Hash className="h-3 w-3" />
+                        <span className="text-sm opacity-90">ID: RPT-{String(report.id).padStart(6, '0')}</span>
+                      </div>
+                    </div>
+                    <button 
+                      onClick={() => setIsExpanded(false)}
+                      className="p-2 hover:bg-white/20 rounded-full transition-colors"
+                    >
+                      <X className="h-5 w-5" />
+                    </button>
                   </div>
-                  
-                  {report.status === "verified" && report.verifiedAt && (
-                    <div className="bg-green-50 p-2 rounded-lg">
-                      <p className="text-xs text-green-800">
-                        <strong>Verified:</strong> {new Date(report.verifiedAt).toLocaleDateString('en-IN', { 
-                          weekday: 'long', 
-                          month: 'long', 
-                          day: 'numeric',
-                          year: 'numeric'
-                        })}
-                      </p>
+
+                  <div className="p-4 space-y-6">
+                    {/* Reporter Info */}
+                    <div className="bg-orange-50 rounded-xl p-4">
+                      <h3 className="font-semibold text-gray-800 mb-3 flex items-center">
+                        <User className="h-4 w-4 mr-2 text-orange-600" />
+                        Reporter Information
+                      </h3>
+                      <div className="space-y-2">
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">Name:</span> Anonymous Citizen
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">Contact:</span> +91 ****-***-789
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <span className="font-medium">Reported:</span> {new Date(report.createdAt).toLocaleDateString('en-IN', { 
+                            weekday: 'long', 
+                            month: 'long', 
+                            day: 'numeric',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </div>
+                      </div>
                     </div>
-                  )}
-                  
-                  {report.mediaUrl && (
-                    <div className="bg-blue-50 p-2 rounded-lg">
-                      <p className="text-xs text-blue-800">
-                        <strong>Evidence:</strong> {report.mediaType === 'image' ? 'Photo' : 'Video'} attached
-                      </p>
+
+                    {/* Map Section */}
+                    <div className="bg-blue-50 rounded-xl p-4">
+                      <h3 className="font-semibold text-gray-800 mb-3 flex items-center">
+                        <MapPin className="h-4 w-4 mr-2 text-blue-600" />
+                        Location Details
+                      </h3>
+                      <div className="bg-gray-200 h-48 rounded-lg mb-3 flex items-center justify-center">
+                        <div className="text-center text-gray-500">
+                          <MapPin className="h-8 w-8 mx-auto mb-2" />
+                          <p className="text-sm">Interactive Map</p>
+                          <p className="text-xs">{report.location}</p>
+                        </div>
+                      </div>
+                      <div className="text-sm text-gray-700">
+                        <p><span className="font-medium">Address:</span> {report.location}</p>
+                        <p><span className="font-medium">Coordinates:</span> 12.9716° N, 77.5946° E</p>
+                      </div>
                     </div>
-                  )}
+
+                    {/* Violation Details */}
+                    <div className="bg-red-50 rounded-xl p-4">
+                      <h3 className="font-semibold text-gray-800 mb-3 flex items-center">
+                        <AlertTriangle className="h-4 w-4 mr-2 text-red-600" />
+                        Violation Details
+                      </h3>
+                      <div className="space-y-3">
+                        <div>
+                          <p className="text-sm font-medium text-gray-800">{report.title}</p>
+                          <p className="text-xs text-gray-600 mt-1 leading-relaxed">{report.description}</p>
+                        </div>
+                        <div className="text-sm text-gray-700">
+                          <p><span className="font-medium">Category:</span> {report.violationType.charAt(0).toUpperCase() + report.violationType.slice(1)} Violation</p>
+                          <p><span className="font-medium">Severity:</span> Medium Priority</p>
+                          <p><span className="font-medium">Fine Amount:</span> ₹{report.violationType === 'parking' ? '500' : '1000'}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Status Timeline */}
+                    <div className="bg-green-50 rounded-xl p-4">
+                      <h3 className="font-semibold text-gray-800 mb-3 flex items-center">
+                        <CheckCircle className="h-4 w-4 mr-2 text-green-600" />
+                        Processing Status
+                      </h3>
+                      <div className="space-y-3">
+                        <div className="flex items-center space-x-3">
+                          <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                          <div className="flex-1">
+                            <p className="text-sm font-medium text-gray-800">Report Submitted</p>
+                            <p className="text-xs text-gray-500">2 hours ago</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <div className={`w-3 h-3 rounded-full ${report.status !== 'pending' ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                          <div className="flex-1">
+                            <p className="text-sm font-medium text-gray-800">Under Review</p>
+                            <p className="text-xs text-gray-500">{report.status !== 'pending' ? '1.5 hours ago' : 'In progress'}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center space-x-3">
+                          <div className={`w-3 h-3 rounded-full ${report.status === 'verified' ? 'bg-green-500' : 'bg-gray-300'}`}></div>
+                          <div className="flex-1">
+                            <p className="text-sm font-medium text-gray-800">Verified & Processed</p>
+                            <p className="text-xs text-gray-500">
+                              {report.status === 'verified' && report.verifiedAt 
+                                ? new Date(report.verifiedAt).toLocaleDateString('en-IN', { 
+                                    month: 'short', 
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                  })
+                                : 'Pending verification'
+                              }
+                            </p>
+                          </div>
+                        </div>
+                        {report.status === 'verified' && (
+                          <div className="flex items-center space-x-3">
+                            <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                            <div className="flex-1">
+                              <p className="text-sm font-medium text-gray-800">Points Awarded</p>
+                              <p className="text-xs text-gray-500">+{report.points} community points earned</p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Evidence Section */}
+                    {report.mediaUrl && (
+                      <div className="bg-purple-50 rounded-xl p-4">
+                        <h3 className="font-semibold text-gray-800 mb-3 flex items-center">
+                          <Eye className="h-4 w-4 mr-2 text-purple-600" />
+                          Evidence Submitted
+                        </h3>
+                        <div className="bg-white rounded-lg p-3">
+                          {report.mediaType === 'image' ? (
+                            <img
+                              src={report.mediaUrl}
+                              alt="Evidence"
+                              className="w-full h-32 object-cover rounded-lg"
+                            />
+                          ) : (
+                            <div className="w-full h-32 bg-gray-800 rounded-lg flex items-center justify-center">
+                              <div className="text-center text-white">
+                                <FileText className="h-8 w-8 mx-auto mb-2" />
+                                <span className="text-sm">Video Evidence</span>
+                              </div>
+                            </div>
+                          )}
+                          <p className="text-xs text-gray-600 mt-2">
+                            File type: {report.mediaType === 'image' ? 'Image' : 'Video'} | 
+                            Uploaded: {new Date(report.createdAt).toLocaleDateString('en-IN')}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Action Buttons */}
+                    <div className="flex space-x-3 pt-4">
+                      <button 
+                        onClick={() => setIsExpanded(false)}
+                        className="flex-1 bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition-colors"
+                      >
+                        Close Details
+                      </button>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
