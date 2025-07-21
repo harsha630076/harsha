@@ -159,8 +159,14 @@ export default function ViewReports() {
             {/* Content Section */}
             <div className="flex-1 p-4 relative">
               {/* Top Status Badge */}
-              <div className="absolute top-2 right-2">
+              <div className="absolute top-2 right-2 flex flex-col items-end space-y-1">
                 {getStatusBadge(report.status)}
+                {report.status === "verified" && report.points > 0 && (
+                  <div className="text-xs text-gray-600 flex items-center space-x-1">
+                    <Star className="h-3 w-3 text-yellow-500" />
+                    <span className="font-medium">{report.points} pts</span>
+                  </div>
+                )}
               </div>
 
               <div className="pr-20 mb-3">
@@ -186,17 +192,8 @@ export default function ViewReports() {
                 </div>
               </div>
 
-              {/* Bottom Row - Points and View Details */}
-              <div className="flex items-center justify-between">
-                <div>
-                  {report.status === "verified" && report.points > 0 && (
-                    <div className="bg-gradient-to-r from-yellow-400 to-orange-400 text-white px-3 py-1 rounded-full text-sm font-bold flex items-center space-x-1">
-                      <Star className="h-4 w-4" />
-                      <span>{report.points} pts</span>
-                    </div>
-                  )}
-                </div>
-                
+              {/* Bottom Row - View Details */}
+              <div className="flex items-center justify-end">
                 <button 
                   onClick={() => setIsExpanded(!isExpanded)}
                   className="text-xs text-gray-400 hover:text-gray-600 transition-colors flex items-center space-x-1"
