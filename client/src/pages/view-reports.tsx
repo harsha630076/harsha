@@ -280,44 +280,68 @@ export default function ViewReports() {
                         <MapPin className="h-4 w-4 mr-2 text-blue-600" />
                         Location Details
                       </h3>
-                      <div className="bg-gradient-to-br from-blue-100 to-green-100 h-48 rounded-lg mb-3 relative overflow-hidden">
-                        {/* Simple map-like visualization */}
-                        <div className="absolute inset-0">
-                          {/* Grid pattern to simulate map */}
-                          <div className="absolute inset-0 opacity-20">
-                            <div className="grid grid-cols-8 grid-rows-6 h-full">
-                              {Array.from({ length: 48 }).map((_, i) => (
-                                <div key={i} className="border-gray-300 border-[0.5px]"></div>
-                              ))}
-                            </div>
-                          </div>
-                          
-                          {/* Roads simulation */}
-                          <div className="absolute top-16 left-0 right-0 h-4 bg-gray-400 opacity-40"></div>
-                          <div className="absolute top-0 bottom-0 left-20 w-3 bg-gray-400 opacity-40"></div>
-                          <div className="absolute top-28 left-0 right-0 h-2 bg-gray-300 opacity-30"></div>
-                          
-                          {/* Buildings */}
-                          <div className="absolute top-6 left-8 w-8 h-8 bg-blue-300 opacity-60 rounded"></div>
-                          <div className="absolute top-24 left-32 w-12 h-6 bg-green-300 opacity-60 rounded"></div>
-                          <div className="absolute top-32 left-6 w-6 h-10 bg-yellow-300 opacity-60 rounded"></div>
-                          
-                          {/* Location marker */}
-                          <div className="absolute top-20 left-16 transform -translate-x-1/2 -translate-y-1/2">
-                            <div className="relative">
-                              <div className="w-6 h-6 bg-red-500 rounded-full border-2 border-white shadow-lg flex items-center justify-center">
-                                <div className="w-2 h-2 bg-white rounded-full"></div>
+                      <div className="bg-gradient-to-br from-blue-50 to-green-50 h-48 rounded-lg mb-3 relative overflow-hidden border border-gray-200">
+                        {/* Enhanced Interactive Map */}
+                        <div className="absolute inset-0 bg-gradient-to-br from-blue-100 via-green-50 to-yellow-50">
+                          {/* Street Grid */}
+                          <div className="absolute inset-0">
+                            {/* Major Roads */}
+                            <div className="absolute top-12 left-0 right-0 h-6 bg-gray-600 opacity-70 rounded-sm"></div>
+                            <div className="absolute top-32 left-0 right-0 h-4 bg-gray-500 opacity-60 rounded-sm"></div>
+                            <div className="absolute top-0 bottom-0 left-16 w-5 bg-gray-600 opacity-70 rounded-sm"></div>
+                            <div className="absolute top-0 bottom-0 left-32 w-3 bg-gray-500 opacity-60 rounded-sm"></div>
+                            
+                            {/* Lane markings */}
+                            <div className="absolute top-14 left-0 right-0 h-0.5 bg-white opacity-80"></div>
+                            <div className="absolute top-34 left-0 right-0 h-0.5 bg-white opacity-80"></div>
+                            <div className="absolute top-0 bottom-0 left-18 w-0.5 bg-white opacity-80"></div>
+                            
+                            {/* Buildings and Landmarks */}
+                            <div className="absolute top-4 left-4 w-10 h-6 bg-blue-400 opacity-70 rounded shadow-sm"></div>
+                            <div className="absolute top-20 left-36 w-8 h-8 bg-red-300 opacity-70 rounded shadow-sm"></div>
+                            <div className="absolute top-36 left-8 w-6 h-12 bg-yellow-400 opacity-70 rounded shadow-sm"></div>
+                            <div className="absolute top-6 left-24 w-12 h-4 bg-green-400 opacity-70 rounded shadow-sm"></div>
+                            
+                            {/* Traffic elements */}
+                            <div className="absolute top-11 left-15 w-1 h-3 bg-gray-800 rounded-full"></div>
+                            <div className="absolute top-31 left-31 w-1 h-3 bg-gray-800 rounded-full"></div>
+                            
+                            {/* Violation location with pulsing effect */}
+                            <div className="absolute top-16 left-20 transform -translate-x-1/2 -translate-y-1/2">
+                              <div className="relative">
+                                <div className="w-4 h-4 bg-red-500 rounded-full animate-pulse absolute"></div>
+                                <div className="w-8 h-8 bg-red-500 rounded-full opacity-30 animate-ping absolute -top-2 -left-2"></div>
+                                <div className="w-6 h-6 bg-red-600 rounded-full border-2 border-white shadow-lg flex items-center justify-center relative z-10">
+                                  <div className="w-2 h-2 bg-white rounded-full"></div>
+                                </div>
+                                <div className="absolute top-8 left-1/2 transform -translate-x-1/2 bg-red-600 text-white text-xs px-2 py-1 rounded-md whitespace-nowrap shadow-lg z-20">
+                                  🚨 Violation Site
+                                  <div className="absolute -top-1 left-1/2 transform -translate-x-1/2 w-2 h-2 bg-red-600 rotate-45"></div>
+                                </div>
                               </div>
-                              <div className="absolute top-6 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-75 text-white text-xs px-2 py-1 rounded whitespace-nowrap">
-                                Violation Site
-                              </div>
                             </div>
-                          </div>
-                          
-                          {/* Zoom controls */}
-                          <div className="absolute top-4 right-4 flex flex-col space-y-1">
-                            <div className="w-8 h-8 bg-white bg-opacity-90 rounded shadow flex items-center justify-center text-sm font-bold">+</div>
-                            <div className="w-8 h-8 bg-white bg-opacity-90 rounded shadow flex items-center justify-center text-sm font-bold">-</div>
+                            
+                            {/* Interactive Elements */}
+                            <div className="absolute bottom-4 left-4 bg-white bg-opacity-90 rounded-lg px-2 py-1 text-xs text-gray-700 shadow">
+                              📍 Bengaluru, Karnataka
+                            </div>
+                            
+                            {/* Compass */}
+                            <div className="absolute top-4 left-4 w-8 h-8 bg-white bg-opacity-90 rounded-full shadow flex items-center justify-center text-xs font-bold">
+                              N
+                            </div>
+                            
+                            {/* Zoom controls */}
+                            <div className="absolute top-4 right-4 flex flex-col space-y-1">
+                              <button className="w-8 h-8 bg-white bg-opacity-90 rounded shadow flex items-center justify-center text-sm font-bold hover:bg-opacity-100 transition-all">+</button>
+                              <button className="w-8 h-8 bg-white bg-opacity-90 rounded shadow flex items-center justify-center text-sm font-bold hover:bg-opacity-100 transition-all">-</button>
+                            </div>
+                            
+                            {/* Scale */}
+                            <div className="absolute bottom-4 right-4 flex items-center space-x-2 bg-white bg-opacity-90 rounded px-2 py-1 text-xs">
+                              <div className="w-8 h-0.5 bg-gray-700"></div>
+                              <span>100m</span>
+                            </div>
                           </div>
                         </div>
                       </div>
