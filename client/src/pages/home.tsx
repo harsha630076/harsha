@@ -70,13 +70,9 @@ export default function Home() {
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
         {/* User Welcome Section with Arc Design */}
-        <section className="relative overflow-hidden">
-          {/* Arc Background */}
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800"></div>
-          <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 w-[120%] h-16 bg-white rounded-t-[50px]"></div>
-          
+        <section className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800">
           {/* Content */}
-          <div className="relative px-6 py-8 pb-12">
+          <div className="relative px-6 py-8 pb-16">
             <p className="text-blue-100 mb-4 text-sm">Welcome back! Keep making our roads safer.</p>
             <div className="flex items-center space-x-4">
               <div className="relative">
@@ -95,6 +91,20 @@ export default function Home() {
                 </p>
               </div>
             </div>
+          </div>
+          
+          {/* Arc Bottom using SVG */}
+          <div className="absolute bottom-0 left-0 w-full overflow-hidden">
+            <svg 
+              viewBox="0 0 400 50" 
+              className="w-full h-12"
+              preserveAspectRatio="none"
+            >
+              <path 
+                d="M0,50 Q200,0 400,50 L400,50 L0,50 Z" 
+                fill="white"
+              />
+            </svg>
           </div>
         </section>
 
