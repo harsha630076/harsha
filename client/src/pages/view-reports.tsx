@@ -131,7 +131,7 @@ export default function ViewReports() {
     };
 
     return (
-      <Card className="shadow-md hover:shadow-lg transition-all duration-200 mb-4 bg-white border border-gray-100 rounded-2xl overflow-hidden">
+      <Card className="shadow-md hover:shadow-lg transition-all duration-200 mb-3 bg-white border border-gray-100 rounded-2xl overflow-hidden">
         <CardContent className="p-0">
           <div className="flex relative">
             {/* Thumbnail Section - Full Height */}
@@ -296,7 +296,7 @@ export default function ViewReports() {
           </div>
         </div>
 
-        <div className="px-4 pb-20">{/* Filter Tabs Section - Extended bottom padding for nav */}
+        <div className="px-4 pb-6">{/* Filter Tabs Section */}
 
           <Tabs defaultValue="all" className="w-full">
             <TabsList className="grid w-full grid-cols-4 bg-gray-100 p-1 rounded-xl shadow-inner">
@@ -341,7 +341,7 @@ export default function ViewReports() {
                   </CardContent>
                 </Card>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-4 pb-16">
                   {allReports.map((report: Report) => (
                     <ReportCard key={report.id} report={report} />
                   ))}
@@ -361,7 +361,7 @@ export default function ViewReports() {
                   </CardContent>
                 </Card>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-4 pb-16">
                   {pendingReports.map((report: Report) => (
                     <ReportCard key={report.id} report={report} />
                   ))}
@@ -381,7 +381,7 @@ export default function ViewReports() {
                   </CardContent>
                 </Card>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-4 pb-16">
                   {verifiedReports.map((report: Report) => (
                     <ReportCard key={report.id} report={report} />
                   ))}
@@ -401,7 +401,7 @@ export default function ViewReports() {
                   </CardContent>
                 </Card>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-4 pb-16">
                   {rejectedReports.map((report: Report) => (
                     <ReportCard key={report.id} report={report} />
                   ))}
