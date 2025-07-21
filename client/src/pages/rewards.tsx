@@ -587,7 +587,7 @@ export default function Rewards() {
                   </div>
                   <div className="text-left">
                     <div className="text-sm font-bold text-yellow-600">🥇 Rajesh</div>
-                    <div className="text-xs text-gray-500">1,500 pts</div>
+                    <div className="text-xs text-gray-500">8,750 pts</div>
                   </div>
                 </div>
                 
@@ -605,7 +605,7 @@ export default function Rewards() {
                   </div>
                   <div className="text-left">
                     <div className="text-sm font-bold text-slate-600">🥈 Priya</div>
-                    <div className="text-xs text-gray-500">1,250 pts</div>
+                    <div className="text-xs text-gray-500">8,420 pts</div>
                   </div>
                 </div>
                 
@@ -623,7 +623,7 @@ export default function Rewards() {
                   </div>
                   <div className="text-left">
                     <div className="text-sm font-bold text-orange-600">🥉 Sneha</div>
-                    <div className="text-xs text-gray-500">1,100 pts</div>
+                    <div className="text-xs text-gray-500">7,980 pts</div>
                   </div>
                 </div>
               </div>
@@ -638,21 +638,36 @@ export default function Rewards() {
               <div className="max-h-96 overflow-y-auto">
                 {/* Complete ranking from 1st */}
                 {[
-                  { rank: 1, name: "Rajesh Kumar", area: "Whitefield", points: 1500, reports: 25, isTopRank: true },
-                  { rank: 2, name: "Priya Sharma", area: "Koramangala", points: 1250, reports: 20, isTopRank: true },
-                  { rank: 3, name: "Sneha Reddy", area: "Indiranagar", points: 1100, reports: 18, isTopRank: true },
-                  { rank: 4, name: "Karan Shetty", area: "Electronic City", points: 850, reports: 8, isCurrentUser: true },
-                  { rank: 5, name: "Arjun Nair", area: "HSR Layout", points: 800, reports: 12 },
-                  { rank: 6, name: "Deepika Singh", area: "Marathahalli", points: 750, reports: 10 },
-                  { rank: 7, name: "Vikram Patel", area: "Banashankari", points: 700, reports: 9 },
-                  { rank: 8, name: "Ananya Iyer", area: "Jayanagar", points: 650, reports: 8 },
-                  { rank: 9, name: "Rohit Krishnan", area: "Malleshwaram", points: 600, reports: 7 },
-                  { rank: 10, name: "Kavya Rao", area: "Rajajinagar", points: 550, reports: 6 },
-                  { rank: 11, name: "Suresh Gowda", area: "Basavanagudi", points: 500, reports: 7 },
-                  { rank: 12, name: "Meera Joshi", area: "BTM Layout", points: 450, reports: 5 },
-                  { rank: 13, name: "Ravi Shankar", area: "Yelahanka", points: 400, reports: 6 },
-                  { rank: 14, name: "Pooja Hegde", area: "Sarjapur", points: 350, reports: 4 },
-                  { rank: 15, name: "Kiran Kumar", area: "Hebbal", points: 300, reports: 5 },
+                  { rank: 1, name: "Rajesh Kumar", area: "Whitefield", points: 8750, reports: 185, isTopRank: true },
+                  { rank: 2, name: "Priya Sharma", area: "Koramangala", points: 8420, reports: 168, isTopRank: true },
+                  { rank: 3, name: "Sneha Reddy", area: "Indiranagar", points: 7980, reports: 159, isTopRank: true },
+                  { rank: 4, name: "Arjun Nair", area: "HSR Layout", points: 7650, reports: 153 },
+                  { rank: 5, name: "Deepika Singh", area: "Marathahalli", points: 7320, reports: 146 },
+                  { rank: 6, name: "Vikram Patel", area: "Banashankari", points: 6980, reports: 139 },
+                  { rank: 7, name: "Ananya Iyer", area: "Jayanagar", points: 6750, reports: 135 },
+                  { rank: 8, name: "Rohit Krishnan", area: "Malleshwaram", points: 6420, reports: 128 },
+                  { rank: 9, name: "Kavya Rao", area: "Rajajinagar", points: 6150, reports: 123 },
+                  { rank: 10, name: "Suresh Gowda", area: "Basavanagudi", points: 5850, reports: 117 },
+                  { rank: 11, name: "Meera Joshi", area: "BTM Layout", points: 5540, reports: 111 },
+                  { rank: 12, name: "Ravi Shankar", area: "Yelahanka", points: 5280, reports: 106 },
+                  { rank: 13, name: "Pooja Hegde", area: "Sarjapur", points: 4950, reports: 99 },
+                  { rank: 14, name: "Kiran Kumar", area: "Hebbal", points: 4680, reports: 94 },
+                  { rank: 15, name: "Lakshmi Nair", area: "JP Nagar", points: 4420, reports: 88 },
+                  { rank: 16, name: "Manoj Gowda", area: "Vijayanagar", points: 4180, reports: 84 },
+                  { rank: 17, name: "Divya Rao", area: "RT Nagar", points: 3950, reports: 79 },
+                  { rank: 18, name: "Sanjay Reddy", area: "Yeshwanthpur", points: 3720, reports: 74 },
+                  { rank: 19, name: "Neha Patel", area: "Banaswadi", points: 3480, reports: 70 },
+                  { rank: 20, name: "Ramesh Kumar", area: "Nagarbhavi", points: 3250, reports: 65 },
+                  { rank: 21, name: "Sowmya Iyer", area: "Chandapura", points: 3020, reports: 60 },
+                  { rank: 22, name: "Gopal Singh", area: "Bommanahalli", points: 2800, reports: 56 },
+                  { rank: 23, name: "Karan Shetty", area: "Electronic City", points: 1650, reports: 33, isCurrentUser: true },
+                  { rank: 24, name: "Rashid Ahmed", area: "Frazer Town", points: 1580, reports: 32 },
+                  { rank: 25, name: "Varsha Joshi", area: "Domlur", points: 1520, reports: 30 },
+                  { rank: 26, name: "Harish Gowda", area: "KR Puram", points: 1460, reports: 29 },
+                  { rank: 27, name: "Shweta Sharma", area: "Attiguppe", points: 1400, reports: 28 },
+                  { rank: 28, name: "Naveen Kumar", area: "Hongasandra", points: 1340, reports: 27 },
+                  { rank: 29, name: "Preethi Rao", area: "Kumaraswamy Layout", points: 1280, reports: 26 },
+                  { rank: 30, name: "Sunil Reddy", area: "Begur", points: 1220, reports: 24 },
                 ].map((contributor) => (
                   <div 
                     key={contributor.rank} 
@@ -732,17 +747,17 @@ export default function Rewards() {
             <div className="grid grid-cols-3 gap-3">
               <div className="bg-gradient-to-br from-green-400 to-green-600 rounded-lg p-3 text-center text-white">
                 <Shield className="h-6 w-6 mx-auto mb-1" />
-                <div className="text-lg font-bold">2,847</div>
+                <div className="text-lg font-bold">28,947</div>
                 <div className="text-xs">Total Reports</div>
               </div>
               <div className="bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg p-3 text-center text-white">
                 <Target className="h-6 w-6 mx-auto mb-1" />
-                <div className="text-lg font-bold">1,923</div>
+                <div className="text-lg font-bold">21,653</div>
                 <div className="text-xs">Resolved</div>
               </div>
               <div className="bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg p-3 text-center text-white">
                 <Trophy className="h-6 w-6 mx-auto mb-1" />
-                <div className="text-lg font-bold">15</div>
+                <div className="text-lg font-bold">2,847</div>
                 <div className="text-xs">Active Users</div>
               </div>
             </div>
