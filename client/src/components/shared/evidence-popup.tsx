@@ -8,7 +8,6 @@ interface EvidencePopupProps {
 }
 
 export default function EvidencePopup({ isOpen, onClose }: EvidencePopupProps) {
-  if (!isOpen) return null;
 
   const handleCameraClick = () => {
     onClose();
@@ -24,11 +23,16 @@ export default function EvidencePopup({ isOpen, onClose }: EvidencePopupProps) {
 
   return (
     <div 
-      className="fixed inset-0 bg-black bg-opacity-50 z-[60]"
+      className={`fixed inset-0 bg-black z-[60] transition-opacity duration-300 ${
+        isOpen ? 'bg-opacity-50' : 'bg-opacity-0 pointer-events-none'
+      }`}
       onClick={onClose}
     >
       <div 
-        className="absolute bottom-20 left-0 right-0 max-w-md mx-auto bg-white rounded-t-3xl shadow-2xl transform transition-transform duration-300 ease-out"
+        className={`absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-white rounded-t-3xl shadow-2xl transform transition-transform duration-300 ease-out ${
+          isOpen ? 'translate-y-0' : 'translate-y-full'
+        }`}
+        style={{ paddingBottom: '5rem' }}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Handle Bar */}
