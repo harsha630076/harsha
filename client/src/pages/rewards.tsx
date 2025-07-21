@@ -16,7 +16,9 @@ import {
   Shield,
   Target,
   Zap,
-  Filter
+  Filter,
+  Heart,
+  Lock
 } from "lucide-react";
 
 // Mock current user ID
@@ -336,12 +338,12 @@ export default function Rewards() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                       <div className="absolute top-3 right-3">
-                        <Badge variant="secondary" className="text-xs px-2 py-1 font-medium backdrop-blur-sm shadow-sm bg-blue-100 text-blue-800 border-blue-200">
-                          Electronics
+                        <Badge variant="secondary" className="text-xs px-2 py-1 font-medium backdrop-blur-sm shadow-sm bg-red-100 text-red-800 border-red-200">
+                          Favourites
                         </Badge>
                       </div>
                       <div className="absolute top-3 left-3">
-                        <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                        <Heart className="h-4 w-4 text-red-500 fill-red-500" />
                       </div>
                     </div>
                     
@@ -373,8 +375,8 @@ export default function Rewards() {
                             <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
                               50,000
                             </span>
-                            <Shield className="h-3 w-3" />
-                            <span>Need More</span>
+                            <Lock className="h-3 w-3" />
+                            <span>Locked</span>
                           </div>
                         )}
                       </Button>
@@ -392,11 +394,11 @@ export default function Rewards() {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                       <div className="absolute top-3 right-3">
                         <Badge variant="secondary" className="text-xs px-2 py-1 font-medium backdrop-blur-sm shadow-sm bg-red-100 text-red-800 border-red-200">
-                          Automotive
+                          Favourites
                         </Badge>
                       </div>
                       <div className="absolute top-3 left-3">
-                        <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                        <Heart className="h-4 w-4 text-red-500 fill-red-500" />
                       </div>
                     </div>
                     
@@ -428,8 +430,8 @@ export default function Rewards() {
                             <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
                               15,000
                             </span>
-                            <Shield className="h-3 w-3" />
-                            <span>Need More</span>
+                            <Lock className="h-3 w-3" />
+                            <span>Locked</span>
                           </div>
                         )}
                       </Button>
