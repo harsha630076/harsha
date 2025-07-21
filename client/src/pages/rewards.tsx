@@ -69,9 +69,19 @@ export default function Rewards() {
     }
   };
 
+  // Sort rewards to show recommended items first (iPhone 15 Pro and 4K Dash Cam)
+  const sortedRewards = rewards ? [...rewards].sort((a, b) => {
+    // iPhone 15 Pro (id: 1) and 4K Dash Cam (id: 2) first
+    if (a.id === 1) return -1;
+    if (b.id === 1) return 1;
+    if (a.id === 2) return -1;
+    if (b.id === 2) return 1;
+    return a.id - b.id;
+  }) : [];
+
   const filteredRewards = selectedCategory === "all" 
-    ? (rewards || []) 
-    : (rewards || []).filter((reward: any) => reward.category === selectedCategory);
+    ? sortedRewards 
+    : sortedRewards.filter((reward: any) => reward.category === selectedCategory);
 
   const categories = ["all", "Electronics", "Vouchers", "Education", "Home & Living", "Safety", "Automotive", "Tools", "Health"];
 
@@ -341,6 +351,16 @@ export default function Rewards() {
                           {reward.category}
                         </Badge>
                       </div>
+                      
+                      {/* Recommended Badge for iPhone 15 Pro and 4K Dash Cam */}
+                      {(reward.id === 1 || reward.id === 2) && (
+                        <div className="absolute top-3 left-3">
+                          <Badge className="text-xs px-2 py-1 bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-bold shadow-lg">
+                            <Star className="h-3 w-3 mr-1 fill-current" />
+                            Recommended
+                          </Badge>
+                        </div>
+                      )}
                     </div>
                     
                     {/* Content Section */}
