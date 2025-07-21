@@ -260,42 +260,39 @@ export default function Report() {
 
   // Render different steps
   const renderSelection = () => (
-    <div className="px-4 py-6">
-      <Card className="border border-gray-100 shadow-md">
-        <CardHeader className="bg-gradient-to-r from-red-500 to-red-600 text-white rounded-t-lg">
-          <CardTitle className="text-xl font-semibold flex items-center">
-            <AlertTriangle className="h-6 w-6 mr-2" />
-            Report Traffic Violation
-          </CardTitle>
-          <p className="text-red-100">Help make roads safer for everyone</p>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <Button
-            onClick={startCamera}
-            className="w-full h-16 text-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white flex items-center justify-center space-x-3 shadow-lg"
-          >
-            <Camera className="h-6 w-6" />
-            <span>Open Camera</span>
-          </Button>
-          
-          <Button
-            onClick={openGallery}
-            variant="outline"
-            className="w-full h-16 text-lg border-2 border-purple-300 bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 text-purple-800 flex items-center justify-center space-x-3"
-          >
-            <Image className="h-6 w-6 text-purple-600" />
-            <span>Open Gallery</span>
-          </Button>
-          
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*,video/*"
-            onChange={handleFileSelect}
-            className="hidden"
-          />
-        </CardContent>
-      </Card>
+    <div className="px-4 py-6 flex flex-col justify-between min-h-[calc(100vh-160px)]">
+      <div className="text-center py-8">
+        <AlertTriangle className="h-16 w-16 mx-auto text-red-500 mb-4" />
+        <p className="text-gray-600 text-lg">Help make roads safer for everyone</p>
+        <p className="text-gray-500 text-sm mt-2">Choose how to provide evidence</p>
+      </div>
+      
+      <div className="space-y-4 pb-4">
+        <Button
+          onClick={startCamera}
+          className="w-full h-16 text-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white flex items-center justify-center space-x-3 shadow-lg"
+        >
+          <Camera className="h-6 w-6" />
+          <span>Open Camera</span>
+        </Button>
+        
+        <Button
+          onClick={openGallery}
+          variant="outline"
+          className="w-full h-16 text-lg border-2 border-purple-300 bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 text-purple-800 flex items-center justify-center space-x-3"
+        >
+          <Image className="h-6 w-6 text-purple-600" />
+          <span>Open Gallery</span>
+        </Button>
+        
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*,video/*"
+          onChange={handleFileSelect}
+          className="hidden"
+        />
+      </div>
     </div>
   );
 
