@@ -165,31 +165,27 @@
   .sheen::before {
     content: '';
     position: absolute;
-    top: -100%;
-    left: -30%;
-    width: 60%;
-    height: 300%;
+    top: 0;
+    left: -100%;
+    width: 30%;
+    height: 100%;
     background: linear-gradient(
       45deg,
       transparent,
-      transparent 40%,
-      rgba(255, 255, 255, 0.4) 50%,
-      transparent 60%,
+      rgba(255, 255, 255, 0.4),
       transparent
     );
     animation: sheen 3s infinite;
     z-index: 1;
-    transform: rotate(45deg);
+    transform: skewX(-20deg);
   }
 
   @keyframes sheen {
     0% {
-      left: -60%;
-      top: -100%;
+      left: -100%;
     }
     100% {
-      left: 120%;
-      top: 100%;
+      left: 100%;
     }
   }
 }
