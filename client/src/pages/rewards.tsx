@@ -255,8 +255,8 @@ export default function Rewards() {
         {activeTab === "store" && (
           <div className="px-4 space-y-6">
             {/* User Profile Card - Compact */}
-            <Card className="bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 text-white border-0 shadow-xl">
-              <CardContent className="p-4">
+            <Card className="bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 text-white border-0 shadow-xl sheen">
+              <CardContent className="p-4 relative z-10">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center space-x-3">
                     <div className="relative">
