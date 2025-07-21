@@ -255,17 +255,13 @@ export default function Rewards() {
               </div>
             </div>
 
-            {/* How to Earn Points */}
+            {/* How to Earn Points - Compact */}
             <Card className="border border-green-100 bg-green-50">
-              <CardHeader>
-                <CardTitle className="text-sm text-green-800">How to Earn Points?</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ul className="text-xs text-green-700 space-y-1">
-                  <li>• Submit violation reports: +10 points</li>
-                  <li>• Verified reports: +25 points bonus</li>
-                  <li>• High-quality evidence: +5 bonus points</li>
-                  <li>• Regular reporting: Weekly bonus points</li>
+              <CardContent className="p-3">
+                <h4 className="text-sm font-medium text-green-800 mb-2">How to Earn Points?</h4>
+                <ul className="text-xs text-green-700 space-y-0.5">
+                  <li>• Submit reports: +10 pts • Verified: +25 pts bonus</li>
+                  <li>• Quality evidence: +5 pts • Regular use: Weekly bonus</li>
                 </ul>
               </CardContent>
             </Card>
