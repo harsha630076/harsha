@@ -93,18 +93,12 @@ export default function Home() {
             </div>
           </div>
           
-          {/* Outward Arc Bottom using SVG */}
-          <div className="absolute bottom-0 left-0 w-full overflow-hidden">
-            <svg 
-              viewBox="0 0 400 50" 
-              className="w-full h-12"
-              preserveAspectRatio="none"
-            >
-              <path 
-                d="M0,0 Q200,50 400,0 L400,50 L0,50 Z" 
-                fill="#2094f3"
-              />
-            </svg>
+          {/* Outward Arc Bottom */}
+          <div className="absolute bottom-0 left-0 w-full h-12 overflow-hidden">
+            <div 
+              className="w-full h-24 rounded-b-[100px]" 
+              style={{ backgroundColor: '#2094f3' }}
+            ></div>
           </div>
         </section>
 
