@@ -69,21 +69,9 @@ export default function Rewards() {
     }
   };
 
-  // Sort rewards to show recommended items first, then original order starting with reflective stickers
-  const sortedRewards = rewards ? [...rewards].sort((a, b) => {
-    // iPhone 15 Pro (id: 1) first
-    if (a.id === 1) return -1;
-    if (b.id === 1) return 1;
-    // 4K Dash Cam (id: 2) second
-    if (a.id === 2) return -1;
-    if (b.id === 2) return 1;
-    // Then continue with original order (reflective sticker id: 114, etc.)
-    return a.id - b.id;
-  }) : [];
-
   const filteredRewards = selectedCategory === "all" 
-    ? sortedRewards 
-    : sortedRewards.filter((reward: any) => reward.category === selectedCategory);
+    ? (rewards || []) 
+    : (rewards || []).filter((reward: any) => reward.category === selectedCategory);
 
   const categories = ["all", "Electronics", "Vouchers", "Education", "Home & Living", "Safety", "Automotive", "Tools", "Health"];
 
@@ -333,7 +321,7 @@ export default function Rewards() {
             <div className="max-h-96 overflow-y-auto scrollbar-hide">
               <div className="grid grid-cols-2 gap-4 pr-2">
                 {filteredRewards?.map((reward: any) => (
-                  <div key={reward.id} className="group bg-gradient-to-br from-white via-blue-50/30 to-indigo-50/50 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden border border-gray-100">
+                  <div key={reward.id} className="group bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden border border-gray-100">
                     {/* Image Section */}
                     <div className="relative overflow-hidden">
                       <img
@@ -353,16 +341,6 @@ export default function Rewards() {
                           {reward.category}
                         </Badge>
                       </div>
-                      
-                      {/* Recommended Badge for iPhone 15 Pro and 4K Dash Cam */}
-                      {(reward.id === 1 || reward.id === 2) && (
-                        <div className="absolute top-3 left-3">
-                          <Badge className="text-xs px-2 py-1 bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-bold shadow-lg">
-                            <Star className="h-3 w-3 mr-1 fill-current" />
-                            Recommended
-                          </Badge>
-                        </div>
-                      )}
                     </div>
                     
                     {/* Content Section */}
