@@ -20,7 +20,8 @@ import {
   Heart,
   Lock,
   Coins,
-  FileText
+  FileText,
+  Users
 } from "lucide-react";
 
 // Mock current user ID
@@ -557,16 +558,37 @@ export default function Rewards() {
 
         {activeTab === "leaderboard" && (
           <div className="px-4 space-y-6">
-            {/* Enhanced Header */}
-            <div className="text-center space-y-2">
+            {/* Enhanced Header with Stats */}
+            <div className="text-center space-y-3">
               <div className="relative bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-xl p-4 overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -skew-x-12 animate-shimmer"></div>
-                <div className="relative z-10 flex items-center justify-center space-x-2">
-                  <Trophy className="h-6 w-6 text-white animate-pulse" />
-                  <h2 className="text-xl font-black text-white">Bengaluru Champions</h2>
-                  <Crown className="h-6 w-6 text-white animate-pulse" />
+                <div className="relative z-10">
+                  <div className="flex items-center justify-center space-x-2 mb-2">
+                    <Trophy className="h-6 w-6 text-white animate-pulse" />
+                    <h2 className="text-xl font-black text-white">Bengaluru Champions</h2>
+                    <Crown className="h-6 w-6 text-white animate-pulse" />
+                  </div>
+                  <p className="text-white/90 text-sm mb-3">Community Safety Heroes</p>
+                  
+                  {/* Integrated Stats */}
+                  <div className="grid grid-cols-3 gap-2 mt-3">
+                    <div className="bg-white/20 backdrop-blur-sm rounded-lg p-2 text-center">
+                      <Shield className="h-4 w-4 mx-auto mb-1 text-white" />
+                      <div className="text-sm font-bold text-white">28,947</div>
+                      <div className="text-xs text-white/80">Reports</div>
+                    </div>
+                    <div className="bg-white/20 backdrop-blur-sm rounded-lg p-2 text-center">
+                      <Target className="h-4 w-4 mx-auto mb-1 text-white" />
+                      <div className="text-sm font-bold text-white">21,653</div>
+                      <div className="text-xs text-white/80">Resolved</div>
+                    </div>
+                    <div className="bg-white/20 backdrop-blur-sm rounded-lg p-2 text-center">
+                      <Users className="h-4 w-4 mx-auto mb-1 text-white" />
+                      <div className="text-sm font-bold text-white">2,847</div>
+                      <div className="text-xs text-white/80">Heroes</div>
+                    </div>
+                  </div>
                 </div>
-                <p className="text-white/90 text-sm mt-1">Community Safety Heroes</p>
               </div>
             </div>
 
@@ -576,7 +598,7 @@ export default function Rewards() {
                 <h3 className="text-white font-bold text-center">Leaderboard</h3>
               </div>
               
-              <div className="max-h-96 overflow-y-auto">
+              <div className="max-h-[600px] overflow-y-auto">
                 {/* Enhanced Top 3 rankings */}
                 {[
                   { rank: 1, name: "Rajesh Kumar", area: "Whitefield", points: 8750, reports: 185, isTopRank: true },
@@ -741,24 +763,7 @@ export default function Rewards() {
               </div>
             </div>
 
-            {/* Achievement Stats */}
-            <div className="grid grid-cols-3 gap-3">
-              <div className="bg-gradient-to-br from-green-400 to-green-600 rounded-lg p-3 text-center text-white">
-                <Shield className="h-6 w-6 mx-auto mb-1" />
-                <div className="text-lg font-bold">28,947</div>
-                <div className="text-xs">Total Reports</div>
-              </div>
-              <div className="bg-gradient-to-br from-blue-400 to-blue-600 rounded-lg p-3 text-center text-white">
-                <Target className="h-6 w-6 mx-auto mb-1" />
-                <div className="text-lg font-bold">21,653</div>
-                <div className="text-xs">Resolved</div>
-              </div>
-              <div className="bg-gradient-to-br from-purple-400 to-purple-600 rounded-lg p-3 text-center text-white">
-                <Trophy className="h-6 w-6 mx-auto mb-1" />
-                <div className="text-lg font-bold">2,847</div>
-                <div className="text-xs">Active Users</div>
-              </div>
-            </div>
+
           </div>
         )}
       </main>
