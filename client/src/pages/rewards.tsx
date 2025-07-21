@@ -636,11 +636,98 @@ export default function Rewards() {
               </div>
               
               <div className="max-h-96 overflow-y-auto">
-                {/* Complete ranking from 1st */}
+                {/* Top 3 rankings */}
                 {[
                   { rank: 1, name: "Rajesh Kumar", area: "Whitefield", points: 8750, reports: 185, isTopRank: true },
                   { rank: 2, name: "Priya Sharma", area: "Koramangala", points: 8420, reports: 168, isTopRank: true },
                   { rank: 3, name: "Sneha Reddy", area: "Indiranagar", points: 7980, reports: 159, isTopRank: true },
+                ].map((contributor) => (
+                  <div 
+                    key={contributor.rank} 
+                    className="p-3 border-b border-gray-100 hover:bg-gray-50 transition-colors bg-gradient-to-r from-yellow-50 to-orange-50"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="relative">
+                          <div className={`w-10 h-10 rounded-full p-0.5 ${
+                            contributor.rank === 1 ? 'bg-gradient-to-r from-yellow-300 to-yellow-500' :
+                            contributor.rank === 2 ? 'bg-gradient-to-r from-slate-300 to-slate-400' :
+                            'bg-gradient-to-r from-orange-300 to-orange-500'
+                          }`}>
+                            <img
+                              src={`https://images.unsplash.com/photo-15${contributor.rank.toString().padStart(2, '0')}003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100`}
+                              alt={contributor.name}
+                              className="w-full h-full rounded-full object-cover"
+                            />
+                          </div>
+                          <div className={`absolute -top-1 -right-1 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold ${
+                            contributor.rank === 1 ? 'bg-yellow-500 text-white' :
+                            contributor.rank === 2 ? 'bg-slate-400 text-white' :
+                            'bg-orange-500 text-white'
+                          }`}>
+                            {contributor.rank}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="font-medium text-gray-800 flex items-center space-x-2">
+                            <span>{contributor.name}</span>
+                            <span className="text-lg">
+                              {contributor.rank === 1 ? '👑' : contributor.rank === 2 ? '🥈' : '🥉'}
+                            </span>
+                          </div>
+                          <div className="text-sm text-gray-600">{contributor.area}</div>
+                          <div className="text-xs text-gray-500">{contributor.reports} reports</div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className={`font-bold text-lg ${
+                          contributor.rank === 1 ? 'text-yellow-600' :
+                          contributor.rank === 2 ? 'text-slate-600' :
+                          'text-orange-600'
+                        }`}>
+                          {contributor.points}
+                        </div>
+                        <div className="text-xs text-gray-500">points</div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                {/* User's position pinned after top 3 */}
+                <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 border-l-4 border-blue-500 sticky top-0 z-10">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="relative">
+                        <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-400 to-purple-500 p-0.5">
+                          <img
+                            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"
+                            alt="Karan Shetty"
+                            className="w-full h-full rounded-full object-cover"
+                          />
+                        </div>
+                        <div className="absolute -top-1 -right-1 bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold">23</div>
+                        <div className="absolute -bottom-1 -left-1 bg-green-500 rounded-full w-4 h-4 flex items-center justify-center">
+                          <span className="text-white text-xs">👤</span>
+                        </div>
+                      </div>
+                      <div>
+                        <div className="font-bold text-gray-800 flex items-center space-x-2">
+                          <span>Karan Shetty</span>
+                          <span className="bg-blue-500 text-white px-2 py-0.5 rounded-full text-xs font-bold">YOU</span>
+                        </div>
+                        <div className="text-sm text-gray-600">Electronic City</div>
+                        <div className="text-xs text-gray-500">33 reports • Platinum | Star Contributor</div>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-bold text-blue-600 text-lg">1,650</div>
+                      <div className="text-xs text-gray-500">points</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Rest of the rankings */}
+                {[
                   { rank: 4, name: "Arjun Nair", area: "HSR Layout", points: 7650, reports: 153 },
                   { rank: 5, name: "Deepika Singh", area: "Marathahalli", points: 7320, reports: 146 },
                   { rank: 6, name: "Vikram Patel", area: "Banashankari", points: 6980, reports: 139 },
@@ -660,7 +747,6 @@ export default function Rewards() {
                   { rank: 20, name: "Ramesh Kumar", area: "Nagarbhavi", points: 3250, reports: 65 },
                   { rank: 21, name: "Sowmya Iyer", area: "Chandapura", points: 3020, reports: 60 },
                   { rank: 22, name: "Gopal Singh", area: "Bommanahalli", points: 2800, reports: 56 },
-                  { rank: 23, name: "Karan Shetty", area: "Electronic City", points: 1650, reports: 33, isCurrentUser: true },
                   { rank: 24, name: "Rashid Ahmed", area: "Frazer Town", points: 1580, reports: 32 },
                   { rank: 25, name: "Varsha Joshi", area: "Domlur", points: 1520, reports: 30 },
                   { rank: 26, name: "Harish Gowda", area: "KR Puram", points: 1460, reports: 29 },
@@ -671,68 +757,32 @@ export default function Rewards() {
                 ].map((contributor) => (
                   <div 
                     key={contributor.rank} 
-                    className={`p-3 border-b border-gray-100 hover:bg-gray-50 transition-colors ${
-                      contributor.isCurrentUser ? 'bg-gradient-to-r from-blue-50 to-purple-50 border-l-4 border-blue-500 sticky top-0 z-10' : ''
-                    } ${contributor.isTopRank ? 'bg-gradient-to-r from-yellow-50 to-orange-50' : ''}`}
+                    className="p-3 border-b border-gray-100 hover:bg-gray-50 transition-colors"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
                         <div className="relative">
-                          <div className={`w-10 h-10 rounded-full p-0.5 ${
-                            contributor.rank === 1 ? 'bg-gradient-to-r from-yellow-300 to-yellow-500' :
-                            contributor.rank === 2 ? 'bg-gradient-to-r from-slate-300 to-slate-400' :
-                            contributor.rank === 3 ? 'bg-gradient-to-r from-orange-300 to-orange-500' :
-                            contributor.isCurrentUser ? 'bg-gradient-to-r from-blue-400 to-purple-500' :
-                            'bg-gray-200'
-                          }`}>
+                          <div className="w-10 h-10 rounded-full p-0.5 bg-gray-200">
                             <img
                               src={`https://images.unsplash.com/photo-15${contributor.rank.toString().padStart(2, '0')}003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100`}
                               alt={contributor.name}
                               className="w-full h-full rounded-full object-cover"
                             />
                           </div>
-                          <div className={`absolute -top-1 -right-1 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold ${
-                            contributor.rank === 1 ? 'bg-yellow-500 text-white' :
-                            contributor.rank === 2 ? 'bg-slate-400 text-white' :
-                            contributor.rank === 3 ? 'bg-orange-500 text-white' :
-                            contributor.isCurrentUser ? 'bg-blue-500 text-white' :
-                            'bg-gray-500 text-white'
-                          }`}>
+                          <div className="absolute -top-1 -right-1 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold bg-gray-500 text-white">
                             {contributor.rank}
                           </div>
-                          {contributor.isCurrentUser && (
-                            <div className="absolute -bottom-1 -left-1 bg-green-500 rounded-full w-4 h-4 flex items-center justify-center">
-                              <span className="text-white text-xs">👤</span>
-                            </div>
-                          )}
                         </div>
                         <div>
                           <div className="font-medium text-gray-800 flex items-center space-x-2">
                             <span>{contributor.name}</span>
-                            {contributor.rank <= 3 && (
-                              <span className="text-lg">
-                                {contributor.rank === 1 ? '👑' : contributor.rank === 2 ? '🥈' : '🥉'}
-                              </span>
-                            )}
-                            {contributor.isCurrentUser && (
-                              <span className="bg-blue-500 text-white px-2 py-0.5 rounded-full text-xs font-bold">YOU</span>
-                            )}
                           </div>
                           <div className="text-sm text-gray-600">{contributor.area}</div>
-                          <div className="text-xs text-gray-500">
-                            {contributor.reports} reports
-                            {contributor.isCurrentUser && ' • Platinum | Star Contributor'}
-                          </div>
+                          <div className="text-xs text-gray-500">{contributor.reports} reports</div>
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className={`font-bold text-lg ${
-                          contributor.rank === 1 ? 'text-yellow-600' :
-                          contributor.rank === 2 ? 'text-slate-600' :
-                          contributor.rank === 3 ? 'text-orange-600' :
-                          contributor.isCurrentUser ? 'text-blue-600' :
-                          'text-gray-700'
-                        }`}>
+                        <div className="font-bold text-lg text-gray-700">
                           {contributor.points}
                         </div>
                         <div className="text-xs text-gray-500">points</div>
