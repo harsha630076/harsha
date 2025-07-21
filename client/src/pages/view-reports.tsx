@@ -228,31 +228,41 @@ export default function ViewReports() {
                   </div>
 
                   <div className="p-4 space-y-6">
-                    {/* Reporter Info */}
-                    <div className="bg-orange-50 rounded-xl p-4">
-                      <h3 className="font-semibold text-gray-800 mb-3 flex items-center">
-                        <User className="h-4 w-4 mr-2 text-orange-600" />
-                        Reporter Information
-                      </h3>
-                      <div className="space-y-2">
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">Name:</span> Rajesh Kumar
-                        </div>
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">Contact:</span> +91 9876-543-210
-                        </div>
-                        <div className="text-sm text-gray-700">
-                          <span className="font-medium">Reported:</span> {new Date(report.createdAt).toLocaleDateString('en-IN', { 
-                            weekday: 'long', 
-                            month: 'long', 
-                            day: 'numeric',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })}
+                    {/* Evidence Section - Moved to top */}
+                    {report.mediaUrl && (
+                      <div className="bg-purple-50 rounded-xl p-4">
+                        <h3 className="font-semibold text-gray-800 mb-3 flex items-center">
+                          <Eye className="h-4 w-4 mr-2 text-purple-600" />
+                          Evidence ({report.mediaType === 'image' ? 'Image' : 'Video'})
+                        </h3>
+                        <div className="bg-white rounded-lg p-3">
+                          {report.mediaType === 'image' ? (
+                            <img
+                              src={report.mediaUrl}
+                              alt="Evidence"
+                              className="w-full h-40 object-cover rounded-lg"
+                            />
+                          ) : (
+                            <div className="w-full h-40 bg-gray-800 rounded-lg flex items-center justify-center">
+                              <div className="text-center text-white">
+                                <FileText className="h-8 w-8 mx-auto mb-2" />
+                                <span className="text-sm">Video Evidence</span>
+                              </div>
+                            </div>
+                          )}
+                          <div className="mt-3 text-sm text-gray-700">
+                            <p><span className="font-medium">Captured:</span> {new Date(report.createdAt).toLocaleDateString('en-IN', { 
+                              weekday: 'short', 
+                              month: 'short', 
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}</p>
+                            <p><span className="font-medium">Quality:</span> High Resolution</p>
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    )}
 
                     {/* Map Section */}
                     <div className="bg-blue-50 rounded-xl p-4">
@@ -376,35 +386,7 @@ export default function ViewReports() {
                       </div>
                     </div>
 
-                    {/* Evidence Section */}
-                    {report.mediaUrl && (
-                      <div className="bg-purple-50 rounded-xl p-4">
-                        <h3 className="font-semibold text-gray-800 mb-3 flex items-center">
-                          <Eye className="h-4 w-4 mr-2 text-purple-600" />
-                          Evidence Submitted
-                        </h3>
-                        <div className="bg-white rounded-lg p-3">
-                          {report.mediaType === 'image' ? (
-                            <img
-                              src={report.mediaUrl}
-                              alt="Evidence"
-                              className="w-full h-32 object-cover rounded-lg"
-                            />
-                          ) : (
-                            <div className="w-full h-32 bg-gray-800 rounded-lg flex items-center justify-center">
-                              <div className="text-center text-white">
-                                <FileText className="h-8 w-8 mx-auto mb-2" />
-                                <span className="text-sm">Video Evidence</span>
-                              </div>
-                            </div>
-                          )}
-                          <p className="text-xs text-gray-600 mt-2">
-                            File type: {report.mediaType === 'image' ? 'Image' : 'Video'} | 
-                            Uploaded: {new Date(report.createdAt).toLocaleDateString('en-IN')}
-                          </p>
-                        </div>
-                      </div>
-                    )}
+
 
                     {/* Action Buttons */}
                     <div className="flex space-x-3 pt-4">
