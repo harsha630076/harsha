@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import TopHUD from "@/components/layout/top-hud";
 import BottomNavigation from "@/components/layout/bottom-navigation";
+import EvidencePopup from "@/components/shared/evidence-popup";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -47,6 +48,7 @@ export default function Profile() {
   const { toast } = useToast();
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [showEvidencePopup, setShowEvidencePopup] = useState(false);
   
   const { data: user, isLoading: isLoadingUser } = useQuery<UserType>({
     queryKey: ["/api/users", CURRENT_USER_ID],
@@ -115,7 +117,7 @@ export default function Profile() {
             <div className="h-32 bg-gray-200 rounded-lg"></div>
           </div>
         </div>
-        <BottomNavigation />
+        <BottomNavigation onEvidenceClick={() => setShowEvidencePopup(true)} />
       </div>
     );
   }
@@ -666,7 +668,12 @@ export default function Profile() {
         </div>
       </main>
 
-      <BottomNavigation />
+      <BottomNavigation onEvidenceClick={() => setShowEvidencePopup(true)} />
+      
+      <EvidencePopup 
+        isOpen={showEvidencePopup} 
+        onClose={() => setShowEvidencePopup(false)} 
+      />
     </div>
   );
 }

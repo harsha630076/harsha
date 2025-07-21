@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import TopHUD from "@/components/layout/top-hud";
 import BottomNavigation from "@/components/layout/bottom-navigation";
+import EvidencePopup from "@/components/shared/evidence-popup";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +32,7 @@ const CURRENT_USER_ID = 1;
 export default function Rewards() {
   const [activeTab, setActiveTab] = useState("store");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [showEvidencePopup, setShowEvidencePopup] = useState(false);
 
   const { data: rewards, isLoading: isLoadingRewards } = useQuery<any[]>({
     queryKey: ["/api/rewards"],
@@ -204,7 +206,7 @@ export default function Rewards() {
             </div>
           </div>
         </div>
-        <BottomNavigation />
+        <BottomNavigation onEvidenceClick={() => setShowEvidencePopup(true)} />
       </div>
     );
   }
@@ -803,7 +805,12 @@ export default function Rewards() {
         </div>
       )}
 
-      <BottomNavigation />
+      <BottomNavigation onEvidenceClick={() => setShowEvidencePopup(true)} />
+      
+      <EvidencePopup 
+        isOpen={showEvidencePopup} 
+        onClose={() => setShowEvidencePopup(false)} 
+      />
     </div>
   );
 }

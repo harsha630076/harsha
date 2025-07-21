@@ -1,15 +1,13 @@
 import { Home, FileText, Camera, Gift, User } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { useState } from "react";
-import EvidencePopup from "@/components/shared/evidence-popup";
 
 interface BottomNavigationProps {
   onReportClick?: () => void;
+  onEvidenceClick?: () => void;
 }
 
-export default function BottomNavigation({ onReportClick }: BottomNavigationProps) {
+export default function BottomNavigation({ onReportClick, onEvidenceClick }: BottomNavigationProps) {
   const [location] = useLocation();
-  const [showEvidencePopup, setShowEvidencePopup] = useState(false);
 
   const navItems = [
     { path: "/", icon: Home, label: "Home" },
@@ -30,8 +28,8 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
             const handleCameraClick = () => {
               if (onReportClick) {
                 onReportClick();
-              } else {
-                setShowEvidencePopup(true);
+              } else if (onEvidenceClick) {
+                onEvidenceClick();
               }
             };
 
@@ -95,11 +93,6 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
           </div>
         </div>
       </div>
-      
-      <EvidencePopup 
-        isOpen={showEvidencePopup} 
-        onClose={() => setShowEvidencePopup(false)} 
-      />
     </nav>
   );
 }
