@@ -195,16 +195,16 @@ export default function Profile() {
       <TopHUD />
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
-        {/* Enhanced Profile Header with Rich Gradient */}
-        <section className="bg-gradient-to-br from-[var(--police-blue)] via-blue-600 to-blue-800 text-white px-4 py-6 pb-8 relative overflow-hidden">
-          {/* Rich gradient overlay for depth */}
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/30 via-transparent to-indigo-900/40"></div>
-          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-white/5"></div>
-          {/* Subtle light reflection */}
-          <div className="absolute top-0 left-0 right-0 h-20 bg-gradient-to-b from-white/10 to-transparent"></div>
+        {/* Modern Profile Header with Stylish Gradient */}
+        <section className="bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 text-white px-4 py-6 pb-8 relative overflow-hidden">
+          {/* Modern mesh gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-tr from-blue-600/20 via-purple-500/10 to-cyan-400/20"></div>
+          <div className="absolute inset-0 bg-gradient-to-bl from-transparent via-blue-800/30 to-slate-900/50"></div>
+          {/* Subtle glass effect */}
+          <div className="absolute inset-0 backdrop-blur-[0.5px] bg-gradient-to-t from-black/10 via-transparent to-white/[0.02]"></div>
           
           <div className="text-center relative z-10">
-            <div className="relative inline-block mb-3">
+            <div className="relative inline-block mb-3 profile-header-animate">
               <div className="relative w-20 h-20">
                 <div className="absolute inset-0 rounded-full bg-gradient-to-br from-white via-white to-gray-200 p-1">
                   <div className="w-full h-full rounded-full bg-gradient-to-br from-gray-100 to-white p-0.5">

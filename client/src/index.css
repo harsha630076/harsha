@@ -279,4 +279,14 @@
   .scrollbar-hide::-webkit-scrollbar { 
     display: none;  /* Safari and Chrome */
   }
+
+  /* Modern profile header animations */
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+  }
+
+  .profile-header-animate {
+    animation: float 4s ease-in-out infinite;
+  }
 }
