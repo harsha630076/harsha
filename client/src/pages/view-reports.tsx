@@ -299,7 +299,7 @@ export default function ViewReports() {
           </div>
         </div>
 
-        <div className="px-4 pb-6">{/* Filter Tabs Section */}
+        <div className="px-4 pb-20">{/* Filter Tabs Section - Extended bottom padding for nav */}
 
           <Tabs defaultValue="all" className="w-full">
             <TabsList className="grid w-full grid-cols-4 bg-gray-100 p-1 rounded-xl shadow-inner">
@@ -344,7 +344,7 @@ export default function ViewReports() {
                   </CardContent>
                 </Card>
               ) : (
-                <div className="max-h-96 overflow-y-auto space-y-4 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 pr-2">
+                <div className="space-y-4">
                   {allReports.map((report: Report) => (
                     <ReportCard key={report.id} report={report} />
                   ))}
@@ -364,7 +364,7 @@ export default function ViewReports() {
                   </CardContent>
                 </Card>
               ) : (
-                <div className="max-h-96 overflow-y-auto space-y-4 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 pr-2">
+                <div className="space-y-4">
                   {pendingReports.map((report: Report) => (
                     <ReportCard key={report.id} report={report} />
                   ))}
@@ -384,7 +384,7 @@ export default function ViewReports() {
                   </CardContent>
                 </Card>
               ) : (
-                <div className="max-h-96 overflow-y-auto space-y-4 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 pr-2">
+                <div className="space-y-4">
                   {verifiedReports.map((report: Report) => (
                     <ReportCard key={report.id} report={report} />
                   ))}
@@ -404,7 +404,7 @@ export default function ViewReports() {
                   </CardContent>
                 </Card>
               ) : (
-                <div className="max-h-96 overflow-y-auto space-y-4 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 pr-2">
+                <div className="space-y-4">
                   {rejectedReports.map((report: Report) => (
                     <ReportCard key={report.id} report={report} />
                   ))}
