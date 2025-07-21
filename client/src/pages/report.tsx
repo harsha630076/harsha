@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { MapPin, Send } from "lucide-react";
+import { MapPin, Send, Camera, Image, RotateCcw, Check, X } from "lucide-react";
 import { useLocation } from "wouter";
 
 const reportSchema = z.object({
@@ -28,9 +28,18 @@ type ReportFormData = z.infer<typeof reportSchema>;
 // Mock current user ID
 const CURRENT_USER_ID = 1;
 
+type ReportStep = 'selection' | 'camera' | 'preview' | 'form';
+
 export default function Report() {
   const [, setLocation] = useLocation();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [currentStep, setCurrentStep] = useState<ReportStep>('selection');
+  const [capturedImage, setCapturedImage] = useState<string | null>(null);
+  const [userLocation, setUserLocation] = useState<string>('');
+  const [currentTime, setCurrentTime] = useState<string>('');
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -39,10 +48,127 @@ export default function Report() {
     defaultValues: {
       title: "",
       description: "",
-      location: "",
+      location: userLocation,
       violationType: "",
     },
   });
+
+  // Get current location and time
+  useEffect(() => {
+    const getCurrentTime = () => {
+      const now = new Date();
+      setCurrentTime(now.toLocaleString());
+    };
+
+    const getCurrentLocation = () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            // For demo, we'll use a mock location service
+            setUserLocation(`${latitude.toFixed(6)}, ${longitude.toFixed(6)}`);
+          },
+          (error) => {
+            console.error('Error getting location:', error);
+            setUserLocation('Location not available');
+          }
+        );
+      } else {
+        setUserLocation('Geolocation not supported');
+      }
+    };
+
+    getCurrentTime();
+    getCurrentLocation();
+  }, []);
+
+  // Update form location when userLocation changes
+  useEffect(() => {
+    if (userLocation) {
+      form.setValue('location', userLocation);
+    }
+  }, [userLocation, form]);
+
+  const startCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { facingMode: 'environment' }, 
+        audio: false 
+      });
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        setCurrentStep('camera');
+      }
+    } catch (error) {
+      console.error('Error accessing camera:', error);
+      toast({
+        title: "Camera Error",
+        description: "Unable to access camera. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const capturePhoto = () => {
+    if (videoRef.current && canvasRef.current) {
+      const canvas = canvasRef.current;
+      const video = videoRef.current;
+      const context = canvas.getContext('2d');
+      
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      
+      if (context) {
+        context.drawImage(video, 0, 0);
+        const imageDataUrl = canvas.toDataURL('image/jpeg');
+        setCapturedImage(imageDataUrl);
+        setCurrentStep('preview');
+        
+        // Stop camera stream
+        const stream = video.srcObject as MediaStream;
+        stream?.getTracks().forEach(track => track.stop());
+      }
+    }
+  };
+
+  const retakePhoto = () => {
+    setCapturedImage(null);
+    startCamera();
+  };
+
+  const usePhoto = async () => {
+    if (capturedImage) {
+      // Convert base64 to file
+      const response = await fetch(capturedImage);
+      const blob = await response.blob();
+      const file = new File([blob], `violation-${Date.now()}.jpg`, { type: 'image/jpeg' });
+      setSelectedFile(file);
+      setCurrentStep('form');
+    }
+  };
+
+  const openGallery = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      setCurrentStep('form');
+    }
+  };
+
+  const goBack = () => {
+    if (currentStep === 'camera') {
+      // Stop camera stream
+      const stream = videoRef.current?.srcObject as MediaStream;
+      stream?.getTracks().forEach(track => track.stop());
+    }
+    setCurrentStep('selection');
+    setCapturedImage(null);
+    setSelectedFile(null);
+  };
 
   const createReportMutation = useMutation({
     mutationFn: async (data: ReportFormData) => {
@@ -108,149 +234,246 @@ export default function Report() {
     { value: "other", label: "Other" },
   ];
 
+  // Render different steps
+  const renderSelection = () => (
+    <div className="px-4 py-6">
+      <Card className="border border-gray-100 shadow-md">
+        <CardHeader>
+          <CardTitle className="text-xl font-semibold text-gray-800 flex items-center">
+            <Camera className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
+            Report Traffic Violation
+          </CardTitle>
+          <p className="text-sm text-gray-600">Choose how to add evidence</p>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Button
+            onClick={startCamera}
+            className="w-full h-16 text-lg bg-[#115cc5] hover:bg-[#0d4a9f] text-white flex items-center justify-center space-x-3"
+          >
+            <Camera className="h-6 w-6" />
+            <span>Open Camera</span>
+          </Button>
+          
+          <Button
+            onClick={openGallery}
+            variant="outline"
+            className="w-full h-16 text-lg border-[#115cc5] text-[#115cc5] hover:bg-[#115cc5] hover:text-white flex items-center justify-center space-x-3"
+          >
+            <Image className="h-6 w-6" />
+            <span>Open Gallery</span>
+          </Button>
+          
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*,video/*"
+            onChange={handleFileSelect}
+            className="hidden"
+          />
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  const renderCamera = () => (
+    <div className="relative h-screen">
+      <video
+        ref={videoRef}
+        autoPlay
+        playsInline
+        className="w-full h-full object-cover"
+      />
+      <canvas ref={canvasRef} className="hidden" />
+      
+      {/* Camera Controls */}
+      <div className="absolute bottom-8 left-0 right-0 flex justify-center items-center space-x-6">
+        <Button
+          onClick={goBack}
+          variant="outline"
+          size="lg"
+          className="bg-white/90 border-white text-gray-800 hover:bg-white"
+        >
+          <X className="h-5 w-5" />
+        </Button>
+        
+        <Button
+          onClick={capturePhoto}
+          size="lg"
+          className="w-16 h-16 rounded-full bg-white border-4 border-gray-300 hover:bg-gray-100"
+        >
+          <div className="w-12 h-12 rounded-full bg-white border-2 border-gray-400"></div>
+        </Button>
+      </div>
+    </div>
+  );
+
+  const renderPreview = () => (
+    <div className="relative h-screen">
+      {capturedImage && (
+        <img
+          src={capturedImage}
+          alt="Captured"
+          className="w-full h-full object-cover"
+        />
+      )}
+      
+      {/* Preview Controls */}
+      <div className="absolute bottom-8 left-0 right-0 flex justify-center items-center space-x-6">
+        <Button
+          onClick={retakePhoto}
+          variant="outline"
+          size="lg"
+          className="bg-white/90 border-white text-gray-800 hover:bg-white flex items-center space-x-2"
+        >
+          <RotateCcw className="h-5 w-5" />
+          <span>Retake</span>
+        </Button>
+        
+        <Button
+          onClick={usePhoto}
+          size="lg"
+          className="bg-[#115cc5] hover:bg-[#0d4a9f] text-white flex items-center space-x-2"
+        >
+          <Check className="h-5 w-5" />
+          <span>Use Photo</span>
+        </Button>
+      </div>
+    </div>
+  );
+
+  const renderForm = () => (
+    <div className="px-4 py-6">
+      <Card className="border border-gray-100 shadow-md">
+        <CardHeader>
+          <CardTitle className="text-xl font-semibold text-gray-800 flex items-center">
+            <MapPin className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
+            Report Details
+          </CardTitle>
+          {currentTime && (
+            <p className="text-sm text-gray-600">Time: {currentTime}</p>
+          )}
+        </CardHeader>
+        <CardContent>
+          {selectedFile && (
+            <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+              <p className="text-sm text-green-800">✓ Evidence uploaded successfully</p>
+            </div>
+          )}
+          
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              {/* Violation Type */}
+              <FormField
+                control={form.control}
+                name="violationType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Violation Type</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select violation type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {violationTypes.map((type) => (
+                          <SelectItem key={type.value} value={type.value}>
+                            {type.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Title */}
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Report Title</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="Brief title of the violation"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Description */}
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea 
+                        placeholder="Describe what happened in detail"
+                        className="min-h-[100px]"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Location */}
+              <FormField
+                control={form.control}
+                name="location"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Location</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="Enter location (e.g., Bandra West, Mumbai)"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              {/* Submit Button */}
+              <Button 
+                type="submit" 
+                className="w-full bg-[var(--police-blue)] hover:bg-[var(--police-light)]"
+                disabled={createReportMutation.isPending}
+              >
+                {createReportMutation.isPending ? (
+                  "Submitting..."
+                ) : (
+                  <>
+                    <Send className="h-4 w-4 mr-2" />
+                    Submit Report
+                  </>
+                )}
+              </Button>
+            </form>
+          </Form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-gray-50">
       <TopHUD />
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
-        <div className="px-4 py-6">
-          <Card className="border border-gray-100 shadow-md">
-            <CardHeader>
-              <CardTitle className="text-xl font-semibold text-gray-800 flex items-center">
-                <MapPin className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
-                Report Traffic Violation
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                  {/* File Upload */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">
-                      Evidence (Photo/Video)
-                    </label>
-                    <FileUpload
-                      onFileSelect={setSelectedFile}
-                      accept="image/*,video/*"
-                      maxSize={10}
-                    />
-                  </div>
-
-                  {/* Violation Type */}
-                  <FormField
-                    control={form.control}
-                    name="violationType"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Violation Type</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select violation type" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {violationTypes.map((type) => (
-                              <SelectItem key={type.value} value={type.value}>
-                                {type.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* Title */}
-                  <FormField
-                    control={form.control}
-                    name="title"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Report Title</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="Brief title of the violation"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* Description */}
-                  <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Description</FormLabel>
-                        <FormControl>
-                          <Textarea 
-                            placeholder="Describe what happened in detail"
-                            className="min-h-[100px]"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* Location */}
-                  <FormField
-                    control={form.control}
-                    name="location"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Location</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="Enter location (e.g., Bandra West, Mumbai)"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* Submit Button */}
-                  <Button 
-                    type="submit" 
-                    className="w-full bg-[var(--police-blue)] hover:bg-[var(--police-light)]"
-                    disabled={createReportMutation.isPending}
-                  >
-                    {createReportMutation.isPending ? (
-                      "Submitting..."
-                    ) : (
-                      <>
-                        <Send className="h-4 w-4 mr-2" />
-                        Submit Report
-                      </>
-                    )}
-                  </Button>
-                </form>
-              </Form>
-            </CardContent>
-          </Card>
-
-          {/* Guidelines */}
-          <Card className="mt-6 border border-blue-100 bg-blue-50">
-            <CardContent className="p-4">
-              <h3 className="font-medium text-[var(--police-blue)] mb-2">Reporting Guidelines</h3>
-              <ul className="text-sm text-gray-600 space-y-1">
-                <li>• Ensure evidence clearly shows the violation</li>
-                <li>• Provide accurate location information</li>
-                <li>• Include relevant details in description</li>
-                <li>• Reports are reviewed within 24-48 hours</li>
-                <li>• Verified reports earn reward points</li>
-              </ul>
-            </CardContent>
-          </Card>
-        </div>
+        {currentStep === 'selection' && renderSelection()}
+        {currentStep === 'camera' && renderCamera()}
+        {currentStep === 'preview' && renderPreview()}
+        {currentStep === 'form' && renderForm()}
       </main>
 
       <BottomNavigation />
