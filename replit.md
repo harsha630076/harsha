@@ -33,7 +33,7 @@ The application follows a modern full-stack architecture with clear separation b
 - **File Storage**: Local file storage in `uploads/` directory for media files
 - **Error Handling**: Centralized error handling middleware
 - **Request Logging**: Custom middleware for API request logging
-- **Data Access**: Repository pattern with in-memory storage implementation
+- **Data Access**: Repository pattern with PostgreSQL database implementation using Drizzle ORM
 
 ### Database Schema
 The application uses PostgreSQL with the following main entities:
@@ -90,3 +90,11 @@ The application is configured for deployment with:
 3. Database schema managed via `npm run db:push`
 
 The application is structured to run on platforms that support Node.js with file system access for media storage. The current setup assumes a single-server deployment model.
+
+## Recent Changes
+
+Latest modifications with dates:
+- **Database Integration** (January 21, 2025): Replaced in-memory storage with PostgreSQL database using Drizzle ORM for persistent data storage
+- **User Interface Polish**: Updated user welcome section styling with police blue background and white text
+- **Data Seeding**: Added sample users, reports, rewards, and activities to populate the database with realistic content
+- **Complete Feature Set**: All core features implemented - reporting, viewing reports, rewards store with leaderboard, and user profile
