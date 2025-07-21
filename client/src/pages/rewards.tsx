@@ -560,37 +560,37 @@ export default function Rewards() {
           <div className="px-4 pb-0">
             {/* Compact Stats Header */}
             <div className="mb-4">
-              <div className="bg-gradient-to-r from-emerald-100 to-teal-100 rounded-lg p-3 border border-emerald-200/50">
+              <div className="bg-gradient-to-r from-green-400 to-green-500 rounded-lg p-3 shadow-md">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-base font-bold text-emerald-800 flex items-center space-x-1">
-                    <Trophy className="h-4 w-4 text-emerald-600" />
+                  <h2 className="text-base font-bold text-white flex items-center space-x-1">
+                    <Trophy className="h-4 w-4 text-white" />
                     <span>Bengaluru Champions</span>
                   </h2>
-                  <span className="text-xs text-emerald-600 font-medium">Safety Heroes</span>
+                  <span className="text-xs text-white/90 font-medium">Safety Heroes</span>
                 </div>
                 
                 {/* Compact Stats Row */}
                 <div className="flex justify-between gap-2">
-                  <div className="bg-white/80 rounded-md px-2 py-1.5 text-center flex-1">
+                  <div className="bg-white/20 backdrop-blur-sm rounded-md px-2 py-1.5 text-center flex-1">
                     <div className="flex items-center justify-center space-x-1">
-                      <Shield className="h-3 w-3 text-green-600" />
-                      <span className="text-sm font-bold text-slate-700">28.9k</span>
+                      <Shield className="h-3 w-3 text-white" />
+                      <span className="text-sm font-bold text-white">28.9k</span>
                     </div>
-                    <div className="text-xs text-slate-500">Reports</div>
+                    <div className="text-xs text-white/80">Reports</div>
                   </div>
-                  <div className="bg-white/80 rounded-md px-2 py-1.5 text-center flex-1">
+                  <div className="bg-white/20 backdrop-blur-sm rounded-md px-2 py-1.5 text-center flex-1">
                     <div className="flex items-center justify-center space-x-1">
-                      <Target className="h-3 w-3 text-blue-600" />
-                      <span className="text-sm font-bold text-slate-700">21.7k</span>
+                      <Target className="h-3 w-3 text-white" />
+                      <span className="text-sm font-bold text-white">21.7k</span>
                     </div>
-                    <div className="text-xs text-slate-500">Resolved</div>
+                    <div className="text-xs text-white/80">Resolved</div>
                   </div>
-                  <div className="bg-white/80 rounded-md px-2 py-1.5 text-center flex-1">
+                  <div className="bg-white/20 backdrop-blur-sm rounded-md px-2 py-1.5 text-center flex-1">
                     <div className="flex items-center justify-center space-x-1">
-                      <Users className="h-3 w-3 text-purple-600" />
-                      <span className="text-sm font-bold text-slate-700">2.8k</span>
+                      <Users className="h-3 w-3 text-white" />
+                      <span className="text-sm font-bold text-white">2.8k</span>
                     </div>
-                    <div className="text-xs text-slate-500">Heroes</div>
+                    <div className="text-xs text-white/80">Heroes</div>
                   </div>
                 </div>
               </div>
