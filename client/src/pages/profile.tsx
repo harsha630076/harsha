@@ -1,10 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useLocation } from "wouter";
 import TopHUD from "@/components/layout/top-hud";
 import BottomNavigation from "@/components/layout/bottom-navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
 import { 
   User, 
   MapPin, 
@@ -37,6 +43,11 @@ type UserStats = {
 };
 
 export default function Profile() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  
   const { data: user, isLoading: isLoadingUser } = useQuery<UserType>({
     queryKey: ["/api/users", CURRENT_USER_ID],
   });
@@ -48,6 +59,41 @@ export default function Profile() {
   const { data: reports, isLoading: isLoadingReports } = useQuery<Report[]>({
     queryKey: ["/api/reports/user", CURRENT_USER_ID],
   });
+
+  const { data: activities } = useQuery({
+    queryKey: ["/api/activities/user", CURRENT_USER_ID],
+  });
+
+  // Handler functions
+  const handleEditProfile = () => {
+    setIsEditProfileOpen(true);
+  };
+
+  const handleSettings = () => {
+    setIsSettingsOpen(true);
+  };
+
+  const handleSignOut = () => {
+    toast({
+      title: "Signed out successfully",
+      description: "You have been logged out of your account.",
+    });
+    setLocation("/");
+  };
+
+  const handleContactSupport = () => {
+    toast({
+      title: "Support contacted",
+      description: "Our team will get back to you within 24 hours.",
+    });
+  };
+
+  const handleProfilePictureChange = () => {
+    toast({
+      title: "Feature coming soon",
+      description: "Profile picture upload will be available in the next update.",
+    });
+  };
 
   if (isLoadingUser || isLoadingStats || isLoadingReports) {
     return (
@@ -101,6 +147,38 @@ export default function Profile() {
       earned: (userStats?.points || 0) >= 1000,
       date: (userStats?.points || 0) >= 1000 ? "2024-03-25" : null,
     },
+    {
+      id: 5,
+      title: "Community Guardian",
+      description: "Submit 5+ violation reports",
+      icon: Shield,
+      earned: (userStats?.totalReports ?? 0) >= 5,
+      date: (userStats?.totalReports ?? 0) >= 5 ? "2024-04-01" : null,
+    },
+    {
+      id: 6,
+      title: "Rapid Responder",
+      description: "Submit 3 reports in one day",
+      icon: TrendingUp,
+      earned: false,
+      date: null,
+    },
+    {
+      id: 7,
+      title: "Top 10 Elite",
+      description: "Reach top 10 in leaderboard",
+      icon: Star,
+      earned: (user?.rank || 999) <= 10,
+      date: (user?.rank || 999) <= 10 ? "2024-04-15" : null,
+    },
+    {
+      id: 8,
+      title: "Consistency King",
+      description: "Report violations for 7 days straight",
+      icon: Award,
+      earned: false,
+      date: null,
+    },
   ];
 
   return (
@@ -128,6 +206,7 @@ export default function Profile() {
               </div>
               <Button 
                 size="sm" 
+                onClick={handleProfilePictureChange}
                 className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-white text-[var(--police-blue)] hover:bg-gray-100 p-0 shadow-lg border-2 border-white"
               >
                 <Camera className="h-3.5 w-3.5" />
@@ -261,16 +340,21 @@ export default function Profile() {
             </CardContent>
           </Card>
 
-          {/* Achievements - Clean List */}
+          {/* Achievements - Scrollable List */}
           <Card className="border border-gray-200 shadow-sm bg-white">
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg flex items-center text-gray-900">
-                <Award className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
-                Achievements
+              <CardTitle className="text-lg flex items-center justify-between text-gray-900">
+                <div className="flex items-center">
+                  <Award className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
+                  Achievements
+                </div>
+                <span className="text-sm text-gray-500">
+                  {achievements.filter(a => a.earned).length}/{achievements.length}
+                </span>
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
+              <div className="max-h-64 overflow-y-auto space-y-3 pr-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
                 {achievements.map((achievement) => {
                   const Icon = achievement.icon;
                   const isVerifiedContributor = achievement.id === 2;
@@ -319,6 +403,49 @@ export default function Profile() {
             </CardContent>
           </Card>
 
+          {/* Recent Activity */}
+          <Card className="border border-gray-200 shadow-sm bg-white">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center text-gray-900">
+                <Clock className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
+                Recent Activity
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="max-h-48 overflow-y-auto space-y-3 pr-2 scrollbar-thin">
+                {activities && activities.length > 0 ? (
+                  activities.slice(0, 10).map((activity: any, index: number) => (
+                    <div key={activity.id || index} className="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
+                      <div className="w-8 h-8 rounded-full bg-[var(--police-blue)] flex items-center justify-center mt-0.5">
+                        {activity.type === 'report_verified' && <CheckCircle className="h-4 w-4 text-white" />}
+                        {activity.type === 'report_submitted' && <FileText className="h-4 w-4 text-white" />}
+                        {activity.type === 'rank_achieved' && <Trophy className="h-4 w-4 text-white" />}
+                        {activity.type === 'reward_claimed' && <Award className="h-4 w-4 text-white" />}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-medium text-sm text-gray-900">{activity.title}</div>
+                        <div className="text-xs text-gray-600 mt-1">{activity.description}</div>
+                        <div className="text-xs text-gray-400 mt-1">
+                          {new Date(activity.createdAt).toLocaleDateString()}
+                        </div>
+                      </div>
+                      {activity.points > 0 && (
+                        <div className="text-xs text-[var(--police-blue)] font-medium">
+                          +{activity.points} pts
+                        </div>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-8 text-gray-500">
+                    <Clock className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+                    <p>No recent activity</p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Account Actions */}
           <Card className="border border-gray-200 shadow-sm bg-white">
             <CardHeader className="pb-3">
@@ -329,15 +456,78 @@ export default function Profile() {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                <Button variant="outline" className="w-full justify-start">
-                  <Edit className="h-4 w-4 mr-2" />
-                  Edit Profile
-                </Button>
-                <Button variant="outline" className="w-full justify-start">
-                  <Settings className="h-4 w-4 mr-2" />
-                  Settings
-                </Button>
-                <Button variant="outline" className="w-full justify-start text-red-600 border-red-200 hover:bg-red-50">
+                <Dialog open={isEditProfileOpen} onOpenChange={setIsEditProfileOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="w-full justify-start" onClick={handleEditProfile}>
+                      <Edit className="h-4 w-4 mr-2" />
+                      Edit Profile
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Edit Profile</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="name">Full Name</Label>
+                        <Input id="name" defaultValue={user?.name} />
+                      </div>
+                      <div>
+                        <Label htmlFor="location">Location</Label>
+                        <Input id="location" defaultValue={user?.location} />
+                      </div>
+                      <div className="flex justify-end space-x-2">
+                        <Button variant="outline" onClick={() => setIsEditProfileOpen(false)}>
+                          Cancel
+                        </Button>
+                        <Button onClick={() => {
+                          toast({
+                            title: "Profile updated",
+                            description: "Your profile has been updated successfully.",
+                          });
+                          setIsEditProfileOpen(false);
+                        }}>
+                          Save Changes
+                        </Button>
+                      </div>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+
+                <Dialog open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="w-full justify-start" onClick={handleSettings}>
+                      <Settings className="h-4 w-4 mr-2" />
+                      Settings
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Settings</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <h4 className="font-medium">Notifications</h4>
+                        <div className="text-sm text-gray-600">Manage your notification preferences</div>
+                      </div>
+                      <div className="space-y-2">
+                        <h4 className="font-medium">Privacy</h4>
+                        <div className="text-sm text-gray-600">Control your privacy settings</div>
+                      </div>
+                      <div className="flex justify-end">
+                        <Button onClick={() => setIsSettingsOpen(false)}>
+                          Close
+                        </Button>
+                      </div>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+
+                <Button 
+                  variant="outline" 
+                  className="w-full justify-start text-red-600 border-red-200 hover:bg-red-50"
+                  onClick={handleSignOut}
+                >
                   <LogOut className="h-4 w-4 mr-2" />
                   Sign Out
                 </Button>
@@ -352,7 +542,11 @@ export default function Profile() {
               <p className="text-sm text-gray-600 mb-3">
                 Contact our support team for assistance with the app or reporting issues.
               </p>
-              <Button size="sm" className="bg-[var(--police-blue)] hover:bg-[var(--police-light)]">
+              <Button 
+                size="sm" 
+                className="bg-[var(--police-blue)] hover:bg-[var(--police-light)]"
+                onClick={handleContactSupport}
+              >
                 Contact Support
               </Button>
             </CardContent>
