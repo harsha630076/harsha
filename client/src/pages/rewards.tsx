@@ -345,50 +345,39 @@ export default function Rewards() {
                     
                     {/* Content Section */}
                     <div className="p-4 space-y-3">
-                      {/* Title */}
-                      <h3 className="font-semibold text-gray-900 text-sm leading-tight line-clamp-2 min-h-[2.5rem]">
+                      {/* Title - One liner, bolder */}
+                      <h3 className="font-bold text-gray-900 text-sm leading-tight line-clamp-1">
                         {reward.name}
                       </h3>
                       
-                      {/* Description */}
-                      <p className="text-xs text-gray-500 line-clamp-2">
-                        {reward.description}
-                      </p>
-                      
-                      {/* Points and Action */}
-                      <div className="space-y-3 pt-1">
-                        {/* Points Display */}
-                        <div className="flex items-center justify-center">
-                          <div className="flex items-center space-x-1 bg-blue-50 px-3 py-2 rounded-full">
-                            <Zap className="h-3 w-3 text-[var(--police-blue)]" />
-                            <span className="text-[var(--police-blue)] text-sm font-bold">
-                              {reward.pointsCost}
-                            </span>
-                            <span className="text-[var(--police-blue)] text-xs font-medium">
-                              pts
-                            </span>
-                          </div>
-                        </div>
-                        
-                        {/* Redeem Button */}
-                        <Button 
-                          size="sm" 
-                          className="w-full h-9 text-xs font-medium bg-gradient-to-r from-[var(--police-blue)] to-blue-600 hover:from-blue-600 hover:to-[var(--police-blue)] shadow-md hover:shadow-lg transition-all duration-300"
-                          disabled={((userStats as any)?.points || 0) < reward.pointsCost}
-                        >
-                          {((userStats as any)?.points || 0) >= reward.pointsCost ? (
-                            <>
+                      {/* Redeem Button with Points */}
+                      <Button 
+                        size="sm" 
+                        className="w-full h-10 text-sm font-medium bg-gradient-to-r from-[var(--police-blue)] to-blue-600 hover:from-blue-600 hover:to-[var(--police-blue)] shadow-md hover:shadow-lg transition-all duration-300"
+                        disabled={((userStats as any)?.points || 0) < reward.pointsCost}
+                      >
+                        {((userStats as any)?.points || 0) >= reward.pointsCost ? (
+                          <div className="flex items-center justify-between w-full">
+                            <div className="flex items-center">
                               <Zap className="h-3 w-3 mr-1" />
                               Redeem Now
-                            </>
-                          ) : (
-                            <>
+                            </div>
+                            <div className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
+                              {reward.pointsCost} pts
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-between w-full">
+                            <div className="flex items-center">
                               <Shield className="h-3 w-3 mr-1" />
                               Need More Points
-                            </>
-                          )}
-                        </Button>
-                      </div>
+                            </div>
+                            <div className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
+                              {reward.pointsCost} pts
+                            </div>
+                          </div>
+                        )}
+                      </Button>
                     </div>
                   </div>
                 ))}
