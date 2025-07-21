@@ -57,6 +57,7 @@ export default function Home() {
   const [userLocation, setUserLocation] = useState<string>('');
   const [userCoordinates, setUserCoordinates] = useState<string>('');
   const [currentTime, setCurrentTime] = useState<string>('');
+  const [showAllActivities, setShowAllActivities] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -94,8 +95,8 @@ export default function Home() {
   });
 
   const { data: activities, isLoading: isLoadingActivities } = useQuery({
-    queryKey: ["/api/activities/user", CURRENT_USER_ID],
-    queryFn: () => fetch(`/api/activities/user/${CURRENT_USER_ID}?limit=3`).then(res => res.json()),
+    queryKey: ["/api/activities/user", CURRENT_USER_ID, showAllActivities ? 'all' : 'limited'],
+    queryFn: () => fetch(`/api/activities/user/${CURRENT_USER_ID}?limit=${showAllActivities ? 10 : 3}`).then(res => res.json()),
   });
 
   if (isLoadingUser || isLoadingStats) {
@@ -265,20 +266,24 @@ export default function Home() {
         {/* Top Contributors */}
         <section className="px-4 pb-6">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-base font-semibold text-gray-800">Community Leaders</h3>
+            <h3 className="text-base font-semibold text-gray-800">Top Contributors</h3>
             <Link href="/rewards">
               <Button variant="ghost" size="sm" className="text-[var(--police-blue)] p-0 text-sm">
-                View All
+                Leaderboard
               </Button>
             </Link>
           </div>
           
           <Card className="border border-gray-100 shadow-sm">
-            <CardContent className="p-3">
+            <CardContent className="p-0">
               {isLoadingLeaderboard ? (
-                <div className="space-y-3">
-                  {[1, 2, 3].map((i) => (
-                    <div key={i} className="animate-pulse flex items-center space-x-3 py-3">
+                <div className="h-56 overflow-hidden">
+                  {[1, 2, 3, 4].map((i) => (
+                    <div 
+                      key={i} 
+                      className="animate-pulse flex items-center space-x-3 p-3 border-b border-gray-100"
+                      style={{ opacity: i === 4 ? 0.5 : 1 }}
+                    >
                       <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
                       <div className="flex-1">
                         <div className="h-4 bg-gray-200 rounded w-3/4 mb-1"></div>
@@ -289,9 +294,13 @@ export default function Home() {
                   ))}
                 </div>
               ) : (
-                <div className="space-y-3">
-                  {leaderboard?.slice(0, 3).map((contributor: any, index: number) => (
-                    <div key={contributor.id} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0">
+                <div className="h-56 overflow-y-auto">
+                  {leaderboard?.slice(0, 7).map((contributor: any, index: number) => (
+                    <div 
+                      key={contributor.id} 
+                      className="flex items-center justify-between p-3 border-b border-gray-100 last:border-b-0"
+                      style={{ opacity: index >= 3 ? (index === 3 ? 0.6 : 0.4) : 1 }}
+                    >
                       <div className="flex items-center space-x-3">
                         <div className="relative">
                           <img
@@ -307,12 +316,12 @@ export default function Home() {
                           </div>
                         </div>
                         <div>
-                          <div className="font-medium text-gray-800">{contributor.name}</div>
+                          <div className="font-medium text-gray-800 text-sm">{contributor.name}</div>
                           <div className="text-xs text-gray-500">{contributor.location}</div>
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="font-semibold text-[var(--police-blue)]">{contributor.points}</div>
+                        <div className="font-semibold text-[var(--police-blue)] text-sm">{contributor.points}</div>
                         <div className="text-xs text-gray-500">{contributor.reportCount || 0} reports</div>
                       </div>
                     </div>
@@ -334,23 +343,31 @@ export default function Home() {
             </Link>
           </div>
           
-          <div className="flex space-x-3 overflow-x-auto pb-2">
+          <div className="flex space-x-3 overflow-x-auto pb-2 pr-4">
             {isLoadingRewards ? (
               [1, 2, 3, 4].map((i) => (
-                <div key={i} className="flex-shrink-0 w-32 animate-pulse">
+                <div 
+                  key={i} 
+                  className="flex-shrink-0 w-28 animate-pulse"
+                  style={{ opacity: i === 4 ? 0.5 : 1 }}
+                >
                   <div className="bg-gray-200 rounded-xl h-32"></div>
                 </div>
               ))
             ) : (
-              (rewards as any)?.slice(0, 4).map((reward: any) => (
-                <Card key={reward.id} className="flex-shrink-0 w-32 shadow-md border border-gray-100 hover:shadow-lg transition-all cursor-pointer">
-                  <CardContent className="p-3">
+              (rewards as any)?.slice(0, 5).map((reward: any, index: number) => (
+                <Card 
+                  key={reward.id} 
+                  className="flex-shrink-0 w-28 shadow-md border border-gray-100 hover:shadow-lg transition-all cursor-pointer"
+                  style={{ opacity: index >= 3 ? (index === 3 ? 0.7 : 0.4) : 1 }}
+                >
+                  <CardContent className="p-2">
                     <img
                       src={reward.imageUrl}
                       alt={reward.name}
-                      className="w-full h-16 object-cover rounded-lg mb-2"
+                      className="w-full h-14 object-cover rounded-lg mb-2"
                     />
-                    <div className="text-xs font-medium text-gray-800">{reward.name}</div>
+                    <div className="text-xs font-medium text-gray-800 line-clamp-1">{reward.name}</div>
                     <div className="text-xs text-[var(--police-blue)] font-semibold">
                       {reward.pointsCost} pts
                     </div>
@@ -363,19 +380,29 @@ export default function Home() {
 
         {/* Recent Activity */}
         <section className="px-4 pb-6">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">Recent Activity</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-base font-semibold text-gray-800">Recent Activity</h3>
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="text-[var(--police-blue)] p-0 text-sm"
+              onClick={() => setShowAllActivities(!showAllActivities)}
+            >
+              {showAllActivities ? 'Show Less' : 'View All Activity'}
+            </Button>
+          </div>
           
-          <div className="space-y-3">
+          <div className={`space-y-3 transition-all duration-300 ${showAllActivities ? 'max-h-96 overflow-y-auto' : ''}`}>
             {isLoadingActivities ? (
-              [1, 2, 3].map((i) => (
+              Array.from({ length: showAllActivities ? 6 : 3 }, (_, i) => (
                 <Card key={i} className="shadow-sm border border-gray-100">
-                  <CardContent className="p-4">
+                  <CardContent className="p-3">
                     <div className="animate-pulse flex space-x-3">
-                      <div className="w-10 h-10 bg-gray-200 rounded-lg"></div>
+                      <div className="w-8 h-8 bg-gray-200 rounded-lg"></div>
                       <div className="flex-1">
-                        <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                        <div className="h-3 bg-gray-200 rounded w-full mb-2"></div>
-                        <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                        <div className="h-3 bg-gray-200 rounded w-3/4 mb-2"></div>
+                        <div className="h-3 bg-gray-200 rounded w-full mb-1"></div>
+                        <div className="h-2 bg-gray-200 rounded w-1/2"></div>
                       </div>
                     </div>
                   </CardContent>
@@ -401,10 +428,10 @@ export default function Home() {
 
                 return (
                   <Card key={activity.id} className="shadow-sm border border-gray-100">
-                    <CardContent className="p-4">
+                    <CardContent className="p-3">
                       <div className="flex items-start space-x-3">
-                        <div className={`w-10 h-10 ${color} rounded-lg flex items-center justify-center flex-shrink-0`}>
-                          <Icon className="h-4 w-4 text-white" />
+                        <div className={`w-8 h-8 ${color} rounded-lg flex items-center justify-center flex-shrink-0`}>
+                          <Icon className="h-3 w-3 text-white" />
                         </div>
                         <div className="flex-1">
                           <div className="flex items-center justify-between mb-1">
@@ -427,11 +454,6 @@ export default function Home() {
                 );
               })
             )}
-            
-            <Button variant="outline" className="w-full border-[var(--police-blue)] text-[var(--police-blue)] hover:bg-[var(--police-bg)]">
-              <ArrowRight className="h-4 w-4 mr-2" />
-              View All Activity
-            </Button>
           </div>
         </section>
       </main>
