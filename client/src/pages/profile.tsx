@@ -115,7 +115,7 @@ export default function Profile() {
           
           <div className="text-center relative z-10">
             <div className="relative inline-block mb-3">
-              <div className="relative w-18 h-18">
+              <div className="relative w-20 h-20">
                 <div className="absolute inset-0 rounded-full bg-gradient-to-br from-white via-white to-gray-200 p-1">
                   <div className="w-full h-full rounded-full bg-gradient-to-br from-gray-100 to-white p-0.5">
                     <img
@@ -133,7 +133,7 @@ export default function Profile() {
                 <Camera className="h-3.5 w-3.5" />
               </Button>
             </div>
-            <h1 className="text-xl font-semibold mb-1">{user?.name}</h1>
+            <h1 className="text-xl font-semibold mb-1">{user?.name || "Loading..."}</h1>
             <p className="text-white/80 text-sm flex items-center justify-center mb-4">
               <MapPin className="h-4 w-4 mr-1" />
               {user?.location}
