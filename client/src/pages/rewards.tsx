@@ -558,35 +558,33 @@ export default function Rewards() {
 
         {activeTab === "leaderboard" && (
           <div className="px-4 pb-0">
-            {/* Enhanced Header with Stats */}
+            {/* Subtle Stats Header */}
             <div className="text-center space-y-3 mb-6">
-              <div className="relative bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-xl p-4 overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -skew-x-12 animate-shimmer"></div>
-                <div className="relative z-10">
-                  <div className="flex items-center justify-center space-x-2 mb-2">
-                    <Trophy className="h-6 w-6 text-white animate-pulse" />
-                    <h2 className="text-xl font-black text-white">Bengaluru Champions</h2>
-                    <Crown className="h-6 w-6 text-white animate-pulse" />
+              <div className="bg-gradient-to-br from-slate-50 to-blue-50 rounded-xl p-4 border border-slate-200/50">
+                <div className="mb-3">
+                  <h2 className="text-lg font-semibold text-slate-700 flex items-center justify-center space-x-2">
+                    <Trophy className="h-5 w-5 text-slate-600" />
+                    <span>Community Impact</span>
+                  </h2>
+                  <p className="text-slate-500 text-sm mt-1">Bengaluru Safety Statistics</p>
+                </div>
+                
+                {/* Integrated Stats */}
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="bg-white/70 backdrop-blur-sm rounded-lg p-3 text-center border border-slate-100">
+                    <Shield className="h-5 w-5 mx-auto mb-1 text-green-600" />
+                    <div className="text-base font-bold text-slate-700">28,947</div>
+                    <div className="text-xs text-slate-500">Reports</div>
                   </div>
-                  <p className="text-white/90 text-sm mb-3">Community Safety Heroes</p>
-                  
-                  {/* Integrated Stats */}
-                  <div className="grid grid-cols-3 gap-2 mt-3">
-                    <div className="bg-white/20 backdrop-blur-sm rounded-lg p-2 text-center">
-                      <Shield className="h-4 w-4 mx-auto mb-1 text-white" />
-                      <div className="text-sm font-bold text-white">28,947</div>
-                      <div className="text-xs text-white/80">Reports</div>
-                    </div>
-                    <div className="bg-white/20 backdrop-blur-sm rounded-lg p-2 text-center">
-                      <Target className="h-4 w-4 mx-auto mb-1 text-white" />
-                      <div className="text-sm font-bold text-white">21,653</div>
-                      <div className="text-xs text-white/80">Resolved</div>
-                    </div>
-                    <div className="bg-white/20 backdrop-blur-sm rounded-lg p-2 text-center">
-                      <Users className="h-4 w-4 mx-auto mb-1 text-white" />
-                      <div className="text-sm font-bold text-white">2,847</div>
-                      <div className="text-xs text-white/80">Heroes</div>
-                    </div>
+                  <div className="bg-white/70 backdrop-blur-sm rounded-lg p-3 text-center border border-slate-100">
+                    <Target className="h-5 w-5 mx-auto mb-1 text-blue-600" />
+                    <div className="text-base font-bold text-slate-700">21,653</div>
+                    <div className="text-xs text-slate-500">Resolved</div>
+                  </div>
+                  <div className="bg-white/70 backdrop-blur-sm rounded-lg p-3 text-center border border-slate-100">
+                    <Users className="h-5 w-5 mx-auto mb-1 text-purple-600" />
+                    <div className="text-base font-bold text-slate-700">2,847</div>
+                    <div className="text-xs text-slate-500">Heroes</div>
                   </div>
                 </div>
               </div>
