@@ -325,7 +325,7 @@ export default function Rewards() {
                     <CardContent className="p-3 flex flex-col h-full">
                       <div className="relative mb-3">
                         <img
-                          src={getRewardImage(reward.category, reward.name)}
+                          src={reward.imageUrl || reward.image_url}
                           alt={reward.name}
                           className="w-full h-20 object-cover rounded-lg"
                           onError={(e) => {
