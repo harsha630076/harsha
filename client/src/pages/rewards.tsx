@@ -327,21 +327,11 @@ export default function Rewards() {
                         <img
                           src={reward.imageUrl || reward.image_url}
                           alt={reward.name}
-                          className="w-full h-20 object-cover rounded-lg"
+                          className="w-full h-28 object-cover rounded-lg"
                           onError={(e) => {
                             e.currentTarget.src = 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=300&h=200&fit=crop&auto=format';
                           }}
                         />
-                        <div className="absolute top-1 left-1">
-                          <div className="bg-[var(--police-blue)] text-white text-xs px-2 py-1 rounded-full font-medium">
-                            {reward.pointsCost} pts
-                          </div>
-                        </div>
-                        <div className="absolute top-1 right-1">
-                          <Badge variant="secondary" className={`text-xs px-2 py-1 font-medium ${getCategoryColor(reward.category)}`}>
-                            {reward.category}
-                          </Badge>
-                        </div>
                       </div>
                       <div className="flex flex-col flex-grow space-y-2">
                         <h3 className="font-medium text-gray-800 text-sm leading-tight line-clamp-2 min-h-[2.5rem]">
@@ -350,7 +340,15 @@ export default function Rewards() {
                         <p className="text-xs text-gray-600 line-clamp-2 flex-grow">
                           {reward.description}
                         </p>
-                        <div className="mt-auto">
+                        <div className="mt-auto space-y-2">
+                          <div className="flex items-center justify-between">
+                            <div className="bg-[var(--police-blue)] text-white text-xs px-2 py-1 rounded-full font-medium">
+                              {reward.pointsCost} pts
+                            </div>
+                            <Badge variant="secondary" className={`text-xs px-2 py-1 font-medium ${getCategoryColor(reward.category)}`}>
+                              {reward.category}
+                            </Badge>
+                          </div>
                           <Button 
                             size="sm" 
                             className="w-full h-8 text-xs bg-[var(--police-blue)] hover:bg-[var(--police-light)]"
