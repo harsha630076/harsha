@@ -33,7 +33,7 @@ interface Report {
 }
 
 export default function ViewReports() {
-  const { data: reports, isLoading } = useQuery({
+  const { data: reports, isLoading } = useQuery<Report[]>({
     queryKey: ["/api/reports/user", CURRENT_USER_ID],
   });
 
@@ -91,7 +91,7 @@ export default function ViewReports() {
     );
   }
 
-  const allReports = reports || [];
+  const allReports: Report[] = reports || [];
   const pendingReports = filterReports(allReports, "pending");
   const verifiedReports = filterReports(allReports, "verified");
   const rejectedReports = filterReports(allReports, "rejected");

@@ -26,20 +26,20 @@ export default function Rewards() {
   const [activeTab, setActiveTab] = useState("store");
   const [selectedCategory, setSelectedCategory] = useState("all");
 
-  const { data: rewards, isLoading: isLoadingRewards } = useQuery({
+  const { data: rewards, isLoading: isLoadingRewards } = useQuery<any[]>({
     queryKey: ["/api/rewards"],
   });
 
-  const { data: leaderboard, isLoading: isLoadingLeaderboard } = useQuery({
+  const { data: leaderboard, isLoading: isLoadingLeaderboard } = useQuery<any[]>({
     queryKey: ["/api/leaderboard"],
     queryFn: () => fetch("/api/leaderboard?limit=10").then(res => res.json()),
   });
 
-  const { data: user, isLoading: isLoadingUser } = useQuery({
+  const { data: user, isLoading: isLoadingUser } = useQuery<any>({
     queryKey: ["/api/users", CURRENT_USER_ID],
   });
 
-  const { data: userStats, isLoading: isLoadingStats } = useQuery({
+  const { data: userStats, isLoading: isLoadingStats } = useQuery<any>({
     queryKey: ["/api/users", CURRENT_USER_ID, "stats"],
   });
 
@@ -70,8 +70,8 @@ export default function Rewards() {
   };
 
   const filteredRewards = selectedCategory === "all" 
-    ? rewards 
-    : (rewards as any)?.filter((reward: any) => reward.category === selectedCategory);
+    ? (rewards || []) 
+    : (rewards || []).filter((reward: any) => reward.category === selectedCategory);
 
   const categories = ["all", "Electronics", "Vouchers", "Education", "Home & Living"];
 
@@ -279,7 +279,7 @@ export default function Rewards() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {(leaderboard as any)?.map((contributor: any, index: number) => (
+                  {(leaderboard || []).map((contributor: any, index: number) => (
                     <div key={contributor.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                       <div className="flex items-center space-x-3">
                         <div className="relative">
@@ -314,7 +314,7 @@ export default function Rewards() {
             </Card>
 
             {/* User's Position */}
-            {user && (
+            {user && userStats && (
               <Card className="border border-blue-100 bg-blue-50">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
@@ -330,8 +330,8 @@ export default function Rewards() {
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-bold text-[var(--police-blue)]">#{(user as any).rank}</div>
-                      <div className="text-xs text-gray-600">{(user as any).points} pts</div>
+                      <div className="font-bold text-[var(--police-blue)]">#{userStats.rank}</div>
+                      <div className="text-xs text-gray-600">{userStats.points} pts</div>
                     </div>
                   </div>
                 </CardContent>
