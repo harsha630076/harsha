@@ -599,7 +599,11 @@ export default function Rewards() {
             {/* Enhanced Leaderboard with Top Contributors - Fluid to Bottom */}
             <div className="bg-white shadow-lg overflow-hidden border-2 border-yellow-200/50 rounded-t-xl -mx-4">
               <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-3">
-                <h3 className="text-white font-bold text-center">Leaderboard</h3>
+                <h3 className="text-white font-bold text-center flex items-center justify-center space-x-2">
+                  <Trophy className="h-5 w-5 text-yellow-300" />
+                  <span>Leaderboard</span>
+                  <Crown className="h-5 w-5 text-yellow-300" />
+                </h3>
               </div>
               
               <div className="h-[calc(100vh-380px)] overflow-y-auto pb-20">
