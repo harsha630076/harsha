@@ -162,7 +162,7 @@ export default function ViewReports() {
               <div className="absolute top-2 right-2 flex flex-col items-end space-y-1">
                 {getStatusBadge(report.status)}
                 {report.status === "verified" && report.points > 0 && (
-                  <div className="text-xs text-gray-700 flex items-center space-x-1">
+                  <div className="text-xs text-gray-700 flex items-center justify-end space-x-1">
                     <Star className="h-3 w-3 text-yellow-500 fill-yellow-500" />
                     <span className="font-bold">{report.points} pts</span>
                   </div>
