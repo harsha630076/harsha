@@ -115,7 +115,7 @@ export default function Profile() {
           
           <div className="text-center relative z-10">
             <div className="relative inline-block mb-3">
-              <div className="relative">
+              <div className="relative w-18 h-18">
                 <div className="absolute inset-0 rounded-full bg-gradient-to-br from-white via-white to-gray-200 p-1">
                   <div className="w-full h-full rounded-full bg-gradient-to-br from-gray-100 to-white p-0.5">
                     <img
@@ -125,7 +125,6 @@ export default function Profile() {
                     />
                   </div>
                 </div>
-                <div className="w-18 h-18"></div>
               </div>
               <Button 
                 size="sm" 
