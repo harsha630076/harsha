@@ -572,26 +572,26 @@ export default function Rewards() {
                 
                 {/* Compact Stats Row */}
                 <div className="flex justify-between gap-2">
-                  <div className="bg-white/20 backdrop-blur-sm rounded-md px-2 py-1.5 text-center flex-1">
+                  <div className="bg-white/60 backdrop-blur-sm rounded-md px-2 py-1.5 text-center flex-1">
                     <div className="flex items-center justify-center space-x-1">
-                      <Shield className="h-3 w-3 text-white" />
-                      <span className="text-sm font-bold text-white">28.9k</span>
+                      <Shield className="h-3 w-3 text-blue-700" />
+                      <span className="text-sm font-bold text-blue-900">28.9k</span>
                     </div>
-                    <div className="text-xs text-white/80">Reports</div>
+                    <div className="text-xs text-blue-700">Reports</div>
                   </div>
-                  <div className="bg-white/20 backdrop-blur-sm rounded-md px-2 py-1.5 text-center flex-1">
+                  <div className="bg-white/60 backdrop-blur-sm rounded-md px-2 py-1.5 text-center flex-1">
                     <div className="flex items-center justify-center space-x-1">
-                      <Target className="h-3 w-3 text-white" />
-                      <span className="text-sm font-bold text-white">21.7k</span>
+                      <Target className="h-3 w-3 text-blue-700" />
+                      <span className="text-sm font-bold text-blue-900">21.7k</span>
                     </div>
-                    <div className="text-xs text-white/80">Resolved</div>
+                    <div className="text-xs text-blue-700">Resolved</div>
                   </div>
-                  <div className="bg-white/20 backdrop-blur-sm rounded-md px-2 py-1.5 text-center flex-1">
+                  <div className="bg-white/60 backdrop-blur-sm rounded-md px-2 py-1.5 text-center flex-1">
                     <div className="flex items-center justify-center space-x-1">
-                      <Users className="h-3 w-3 text-white" />
-                      <span className="text-sm font-bold text-white">2.8k</span>
+                      <Users className="h-3 w-3 text-blue-700" />
+                      <span className="text-sm font-bold text-blue-900">2.8k</span>
                     </div>
-                    <div className="text-xs text-white/80">Heroes</div>
+                    <div className="text-xs text-blue-700">Heroes</div>
                   </div>
                 </div>
               </div>
