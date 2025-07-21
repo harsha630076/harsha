@@ -294,12 +294,12 @@ export default function Home() {
                   ))}
                 </div>
               ) : (
-                <div className="max-h-56 overflow-y-auto scroll-smooth">
+                <div className="max-h-56 overflow-y-scroll scroll-smooth scrollbar-hide">
                   {leaderboard?.slice(0, 8).map((contributor: any, index: number) => (
                     <div 
                       key={contributor.id} 
                       className="flex items-center justify-between p-3 border-b border-gray-100 last:border-b-0"
-                      style={{ opacity: index >= 3 ? (index === 3 ? 0.6 : 0.4) : 1 }}
+                      style={{ opacity: index === 3 ? 0.7 : 1 }}
                     >
                       <div className="flex items-center space-x-3">
                         <div className="relative">
@@ -343,7 +343,7 @@ export default function Home() {
             </Link>
           </div>
           
-          <div className="flex space-x-3 overflow-x-auto pb-2 pr-4">
+          <div className="flex space-x-3 overflow-x-auto pb-2 pr-4 scrollbar-hide">
             {isLoadingRewards ? (
               [1, 2, 3, 4].map((i) => (
                 <div 
