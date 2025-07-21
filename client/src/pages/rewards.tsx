@@ -109,6 +109,22 @@ export default function Rewards() {
     return categoryImages[category] || 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=300&h=200&fit=crop&auto=format';
   };
 
+  // Function to get colorful category badge colors
+  const getCategoryColor = (category: string) => {
+    switch (category) {
+      case 'Electronics':
+        return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'Vouchers':
+        return 'bg-green-100 text-green-800 border-green-200';
+      case 'Education':
+        return 'bg-purple-100 text-purple-800 border-purple-200';
+      case 'Home & Living':
+        return 'bg-orange-100 text-orange-800 border-orange-200';
+      default:
+        return 'bg-gray-100 text-gray-800 border-gray-200';
+    }
+  };
+
   if (isLoadingRewards || isLoadingLeaderboard || isLoadingUser || isLoadingStats) {
     return (
       <div className="min-h-screen bg-gray-50">
@@ -258,8 +274,13 @@ export default function Rewards() {
                             e.currentTarget.src = 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=300&h=200&fit=crop&auto=format';
                           }}
                         />
+                        <div className="absolute top-1 left-1">
+                          <div className="bg-[var(--police-blue)] text-white text-xs px-2 py-1 rounded-full font-medium">
+                            {reward.pointsCost} pts
+                          </div>
+                        </div>
                         <div className="absolute top-1 right-1">
-                          <Badge variant="secondary" className="text-xs px-1.5 py-0.5 bg-white/90 backdrop-blur-sm">
+                          <Badge variant="secondary" className={`text-xs px-2 py-1 font-medium ${getCategoryColor(reward.category)}`}>
                             {reward.category}
                           </Badge>
                         </div>
@@ -271,13 +292,7 @@ export default function Rewards() {
                         <p className="text-xs text-gray-600 line-clamp-2 flex-grow">
                           {reward.description}
                         </p>
-                        <div className="mt-auto space-y-2">
-                          <div className="flex items-center justify-center">
-                            <span className="font-bold text-[var(--police-blue)] text-lg">
-                              {reward.pointsCost}
-                            </span>
-                            <span className="text-xs text-gray-500 ml-1">points</span>
-                          </div>
+                        <div className="mt-auto">
                           <Button 
                             size="sm" 
                             className="w-full h-8 text-xs bg-[var(--police-blue)] hover:bg-[var(--police-light)]"
