@@ -282,12 +282,11 @@ export default function Rewards() {
                       <h2 className="text-lg font-black text-white">
                         Karan Shetty
                       </h2>
-                      <div className="flex flex-col space-y-1">
-                        <div className="flex items-center space-x-1">
-                          <Crown className="h-3 w-3 text-yellow-300" />
-                          <span className="text-xs font-bold text-yellow-200">Platinum Tier</span>
-                        </div>
-                        <span className="text-xs text-blue-100">Platinum | Star Contributor</span>
+                      <div className="flex items-center space-x-2">
+                        <Crown className="h-3 w-3 text-yellow-300" />
+                        <span className="text-xs text-blue-100">Platinum</span>
+                        <Star className="h-3 w-3 text-yellow-300 fill-yellow-300" />
+                        <span className="text-xs text-blue-100">Star Contributor</span>
                       </div>
                     </div>
                   </div>
