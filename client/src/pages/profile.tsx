@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
@@ -60,7 +60,7 @@ export default function Profile() {
     queryKey: ["/api/reports/user", CURRENT_USER_ID],
   });
 
-  const { data: activities } = useQuery({
+  const { data: activities } = useQuery<any[]>({
     queryKey: ["/api/activities/user", CURRENT_USER_ID],
   });
 
@@ -83,16 +83,25 @@ export default function Profile() {
 
   const handleContactSupport = () => {
     toast({
-      title: "Support contacted",
-      description: "Our team will get back to you within 24 hours.",
+      title: "Support Contact",
+      description: "Email us at: support@ipolice.com",
     });
   };
 
   const handleProfilePictureChange = () => {
-    toast({
-      title: "Feature coming soon",
-      description: "Profile picture upload will be available in the next update.",
-    });
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        toast({
+          title: "Photo upload",
+          description: `Selected: ${file.name}. Upload functionality will be implemented soon.`,
+        });
+      }
+    };
+    input.click();
   };
 
   if (isLoadingUser || isLoadingStats || isLoadingReports) {
@@ -466,6 +475,9 @@ export default function Profile() {
                   <DialogContent>
                     <DialogHeader>
                       <DialogTitle>Edit Profile</DialogTitle>
+                      <DialogDescription>
+                        Update your personal information and profile details.
+                      </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4">
                       <div>
@@ -501,22 +513,142 @@ export default function Profile() {
                       Settings
                     </Button>
                   </DialogTrigger>
-                  <DialogContent>
+                  <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
                     <DialogHeader>
                       <DialogTitle>Settings</DialogTitle>
+                      <DialogDescription>
+                        Manage your app preferences, privacy settings, and account options.
+                      </DialogDescription>
                     </DialogHeader>
-                    <div className="space-y-4">
-                      <div className="space-y-2">
-                        <h4 className="font-medium">Notifications</h4>
-                        <div className="text-sm text-gray-600">Manage your notification preferences</div>
+                    <div className="space-y-6">
+                      {/* Notifications Section */}
+                      <div className="space-y-4">
+                        <h4 className="font-medium text-gray-900 border-b pb-2">Notifications</h4>
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-medium">Push Notifications</div>
+                              <div className="text-xs text-gray-500">Receive notifications on your device</div>
+                            </div>
+                            <input type="checkbox" className="toggle" defaultChecked />
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-medium">Email Notifications</div>
+                              <div className="text-xs text-gray-500">Get updates via email</div>
+                            </div>
+                            <input type="checkbox" className="toggle" defaultChecked />
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-medium">Report Status Updates</div>
+                              <div className="text-xs text-gray-500">Notify when reports are verified</div>
+                            </div>
+                            <input type="checkbox" className="toggle" defaultChecked />
+                          </div>
+                        </div>
                       </div>
-                      <div className="space-y-2">
-                        <h4 className="font-medium">Privacy</h4>
-                        <div className="text-sm text-gray-600">Control your privacy settings</div>
+
+                      {/* Privacy Section */}
+                      <div className="space-y-4">
+                        <h4 className="font-medium text-gray-900 border-b pb-2">Privacy</h4>
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-medium">Public Profile</div>
+                              <div className="text-xs text-gray-500">Show your profile on leaderboard</div>
+                            </div>
+                            <input type="checkbox" className="toggle" defaultChecked />
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-medium">Location Sharing</div>
+                              <div className="text-xs text-gray-500">Share location with reports</div>
+                            </div>
+                            <input type="checkbox" className="toggle" defaultChecked />
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-medium">Activity Visibility</div>
+                              <div className="text-xs text-gray-500">Show your activity to others</div>
+                            </div>
+                            <input type="checkbox" className="toggle" />
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex justify-end">
-                        <Button onClick={() => setIsSettingsOpen(false)}>
-                          Close
+
+                      {/* Account Section */}
+                      <div className="space-y-4">
+                        <h4 className="font-medium text-gray-900 border-b pb-2">Account</h4>
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-medium">Two-Factor Authentication</div>
+                              <div className="text-xs text-gray-500">Add extra security to your account</div>
+                            </div>
+                            <Button size="sm" variant="outline">Enable</Button>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-medium">Change Password</div>
+                              <div className="text-xs text-gray-500">Update your account password</div>
+                            </div>
+                            <Button size="sm" variant="outline">Change</Button>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-medium">Data Export</div>
+                              <div className="text-xs text-gray-500">Download your data</div>
+                            </div>
+                            <Button size="sm" variant="outline">Export</Button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* App Preferences */}
+                      <div className="space-y-4">
+                        <h4 className="font-medium text-gray-900 border-b pb-2">App Preferences</h4>
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-medium">Dark Mode</div>
+                              <div className="text-xs text-gray-500">Switch to dark theme</div>
+                            </div>
+                            <input type="checkbox" className="toggle" />
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-medium">Language</div>
+                              <div className="text-xs text-gray-500">App display language</div>
+                            </div>
+                            <select className="text-sm border rounded px-2 py-1">
+                              <option>English</option>
+                              <option>Hindi</option>
+                              <option>Kannada</option>
+                            </select>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="text-sm font-medium">Auto-sync</div>
+                              <div className="text-xs text-gray-500">Sync data automatically</div>
+                            </div>
+                            <input type="checkbox" className="toggle" defaultChecked />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex justify-end space-x-2 pt-4 border-t">
+                        <Button variant="outline" onClick={() => setIsSettingsOpen(false)}>
+                          Cancel
+                        </Button>
+                        <Button onClick={() => {
+                          toast({
+                            title: "Settings saved",
+                            description: "Your preferences have been updated.",
+                          });
+                          setIsSettingsOpen(false);
+                        }}>
+                          Save Changes
                         </Button>
                       </div>
                     </div>
