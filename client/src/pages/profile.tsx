@@ -97,15 +97,9 @@ export default function Profile() {
       <TopHUD />
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
-        {/* Profile Header - Professional with Arc Design */}
-        <section className="bg-[var(--police-blue)] text-white px-4 py-6 relative overflow-hidden">
-          {/* Subtle Arc Background */}
-          <div className="absolute inset-0">
-            <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 w-96 h-96 rounded-full bg-white/5"></div>
-            <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 w-80 h-80 rounded-full bg-white/3"></div>
-          </div>
-          
-          <div className="text-center relative z-10">
+        {/* Profile Header - Modern with Curved Bottom */}
+        <section className="bg-[var(--police-blue)] text-white px-4 py-6 pb-12 relative">
+          <div className="text-center">
             <div className="relative inline-block mb-4">
               <img
                 src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
@@ -128,31 +122,28 @@ export default function Profile() {
             {/* Stats Row with Icons */}
             <div className="flex justify-center space-x-8 mt-4">
               <div className="text-center">
-                <div className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center mb-2 mx-auto">
-                  <Star className="h-5 w-5 text-white" />
-                </div>
+                <Star className="h-5 w-5 text-white mx-auto mb-2" />
                 <div className="text-xl font-bold text-white">{userStats?.points || 0}</div>
                 <div className="text-xs text-white/70">Points</div>
               </div>
               <div className="text-center">
-                <div className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center mb-2 mx-auto">
-                  <Trophy className="h-5 w-5 text-white" />
-                </div>
+                <Trophy className="h-5 w-5 text-white mx-auto mb-2" />
                 <div className="text-xl font-bold text-white">#{user?.rank || 0}</div>
                 <div className="text-xs text-white/70">Rank</div>
               </div>
               <div className="text-center">
-                <div className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center mb-2 mx-auto">
-                  <Shield className="h-5 w-5 text-white" />
-                </div>
+                <Shield className="h-5 w-5 text-white mx-auto mb-2" />
                 <div className="text-xl font-bold text-white">{user?.level || 1}</div>
                 <div className="text-xs text-white/70">Level</div>
               </div>
             </div>
           </div>
+          
+          {/* Curved Bottom Edge */}
+          <div className="absolute bottom-0 left-0 right-0 h-6 bg-white" style={{ borderRadius: '50% 50% 0 0 / 100% 100% 0 0' }}></div>
         </section>
 
-        <div className="px-4 py-6 space-y-6">
+        <div className="px-4 pt-2 pb-6 space-y-6">
           {/* Progress Card - Clean and Professional */}
           <Card className="border border-gray-200 shadow-sm bg-white">
             <CardHeader className="pb-3">
