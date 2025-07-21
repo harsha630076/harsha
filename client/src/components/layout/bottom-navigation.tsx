@@ -64,15 +64,20 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
             }}
           ></div>
           
-          <div className="flex items-center justify-around px-4 py-2 pt-4">
-            {navItems.filter(item => !item.isCenter).map((item) => {
+          <div className="flex items-center justify-between px-8 py-2 pt-4">
+            {navItems.filter(item => !item.isCenter).map((item, index) => {
               const Icon = item.icon;
               const isActive = location === item.path;
+              
+              // Add extra margin for items adjacent to center button (Reports and Rewards)
+              const isAdjacentToCenter = index === 1 || index === 2; // Reports and Rewards positions
               
               return (
                 <Link key={item.path} href={item.path}>
                   <button
-                    className={`flex flex-col items-center transition-all transform active:scale-95 px-3 py-2 rounded-xl ${
+                    className={`flex flex-col items-center transition-all transform active:scale-95 py-2 rounded-xl ${
+                      isAdjacentToCenter ? 'mx-4' : 'mx-2'
+                    } ${
                       isActive 
                         ? "text-blue-600" 
                         : "text-gray-400 hover:text-gray-600"
