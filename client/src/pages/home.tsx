@@ -68,7 +68,7 @@ export default function Home() {
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
         {/* User Welcome Section */}
-        <section className="bg-gradient-to-r from-[var(--police-blue)] to-[var(--police-light)] text-white px-4 py-6">
+        <section className="from-[var(--police-blue)] to-[var(--police-light)] text-white px-4 py-6 bg-[#004182]">
           <div className="flex items-center space-x-3 mb-3">
             <img
               src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
@@ -76,7 +76,7 @@ export default function Home() {
               className="w-12 h-12 rounded-full border-2 border-white shadow-lg"
             />
             <div>
-              <h2 className="font-semibold text-lg">{user?.name || "User"}</h2>
+              <h2 className="font-semibold text-lg text-white">{user?.name || "User"}</h2>
               <p className="text-blue-100 text-sm flex items-center">
                 <MapPin className="h-3 w-3 mr-1" />
                 {user?.location || "Location"}
