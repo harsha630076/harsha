@@ -561,13 +561,13 @@ export default function Rewards() {
           <div className="px-4 pb-0">
             {/* Compact Stats Header */}
             <div className="mb-4">
-              <div className="bg-gradient-to-r from-slate-600 to-slate-700 rounded-lg p-3 shadow-md">
+              <div className="bg-gradient-to-r from-slate-200 to-slate-300 rounded-lg p-3 shadow-md">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-base font-bold text-white flex items-center space-x-1">
-                    <Trophy className="h-4 w-4 text-white" />
+                  <h2 className="text-base font-bold text-slate-700 flex items-center space-x-1">
+                    <Trophy className="h-4 w-4 text-slate-600" />
                     <span>Bengaluru Champions</span>
                   </h2>
-                  <span className="text-xs text-white/90 font-medium">Safety Heroes</span>
+                  <span className="text-xs text-slate-600 font-medium">Safety Heroes</span>
                 </div>
                 
                 {/* Compact Stats Row */}
