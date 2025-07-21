@@ -78,6 +78,37 @@ export default function Rewards() {
   const progressPercentage = userStats ? 
     (((userStats as any).points % 500) / 500) * 100 : 0;
 
+  // Function to get proper image for reward items
+  const getRewardImage = (category: string, name: string) => {
+    const categoryImages: Record<string, string> = {
+      'Electronics': 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=300&h=200&fit=crop&auto=format',
+      'Vouchers': 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=300&h=200&fit=crop&auto=format',
+      'Education': 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=300&h=200&fit=crop&auto=format',
+      'Home & Living': 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&h=200&fit=crop&auto=format',
+    };
+
+    // Specific items with custom images
+    if (name.toLowerCase().includes('headphone')) return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('laptop')) return 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('phone')) return 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('watch')) return 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('tablet')) return 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('camera')) return 'https://images.unsplash.com/photo-1606983340126-99ab4feaa64a?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('speaker')) return 'https://images.unsplash.com/photo-1589492477829-5e65395b66cc?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('keyboard')) return 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('mouse')) return 'https://images.unsplash.com/photo-1527814050087-3793815479db?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('charger')) return 'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('book') || name.toLowerCase().includes('course')) return 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('amazon') || name.toLowerCase().includes('flipkart')) return 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('coffee') || name.toLowerCase().includes('starbucks')) return 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('food') || name.toLowerCase().includes('zomato') || name.toLowerCase().includes('swiggy')) return 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('travel') || name.toLowerCase().includes('uber') || name.toLowerCase().includes('ola')) return 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('movie') || name.toLowerCase().includes('netflix')) return 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=300&h=200&fit=crop&auto=format';
+    if (name.toLowerCase().includes('gift')) return 'https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=300&h=200&fit=crop&auto=format';
+
+    return categoryImages[category] || 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=300&h=200&fit=crop&auto=format';
+  };
+
   if (isLoadingRewards || isLoadingLeaderboard || isLoadingUser || isLoadingStats) {
     return (
       <div className="min-h-screen bg-gray-50">
@@ -216,38 +247,52 @@ export default function Rewards() {
             <div className="max-h-96 overflow-y-auto scrollbar-hide">
               <div className="grid grid-cols-2 gap-4 pr-2">
                 {filteredRewards?.map((reward: any) => (
-                  <Card key={reward.id} className="border border-gray-100 shadow-sm hover:shadow-md transition-all">
-                    <CardContent className="p-4">
-                      <img
-                        src={reward.imageUrl}
-                        alt={reward.name}
-                        className="w-full h-24 object-cover rounded-lg mb-3"
-                      />
-                      <div className="space-y-2">
-                        <h3 className="font-medium text-gray-800 text-sm">{reward.name}</h3>
-                        <p className="text-xs text-gray-600 line-clamp-2">{reward.description}</p>
-                        <div className="flex items-center justify-between">
-                          <span className="font-bold text-[var(--police-blue)]">
-                            {reward.pointsCost} pts
-                          </span>
-                          <Badge variant="outline" className="text-xs">
+                  <Card key={reward.id} className="border border-gray-100 shadow-sm hover:shadow-md transition-all h-full flex flex-col">
+                    <CardContent className="p-3 flex flex-col h-full">
+                      <div className="relative mb-3">
+                        <img
+                          src={getRewardImage(reward.category, reward.name)}
+                          alt={reward.name}
+                          className="w-full h-20 object-cover rounded-lg"
+                          onError={(e) => {
+                            e.currentTarget.src = 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=300&h=200&fit=crop&auto=format';
+                          }}
+                        />
+                        <div className="absolute top-1 right-1">
+                          <Badge variant="secondary" className="text-xs px-1.5 py-0.5 bg-white/90 backdrop-blur-sm">
                             {reward.category}
                           </Badge>
                         </div>
-                        <Button 
-                          size="sm" 
-                          className="w-full bg-[var(--police-blue)] hover:bg-[var(--police-light)]"
-                          disabled={((user as any)?.points || 0) < reward.pointsCost}
-                        >
-                          {((user as any)?.points || 0) >= reward.pointsCost ? (
-                            <>
-                              <Zap className="h-3 w-3 mr-1" />
-                              Redeem
-                            </>
-                          ) : (
-                            "Insufficient Points"
-                          )}
-                        </Button>
+                      </div>
+                      <div className="flex flex-col flex-grow space-y-2">
+                        <h3 className="font-medium text-gray-800 text-sm leading-tight line-clamp-2 min-h-[2.5rem]">
+                          {reward.name}
+                        </h3>
+                        <p className="text-xs text-gray-600 line-clamp-2 flex-grow">
+                          {reward.description}
+                        </p>
+                        <div className="mt-auto space-y-2">
+                          <div className="flex items-center justify-center">
+                            <span className="font-bold text-[var(--police-blue)] text-lg">
+                              {reward.pointsCost}
+                            </span>
+                            <span className="text-xs text-gray-500 ml-1">points</span>
+                          </div>
+                          <Button 
+                            size="sm" 
+                            className="w-full h-8 text-xs bg-[var(--police-blue)] hover:bg-[var(--police-light)]"
+                            disabled={((userStats as any)?.points || 0) < reward.pointsCost}
+                          >
+                            {((userStats as any)?.points || 0) >= reward.pointsCost ? (
+                              <>
+                                <Zap className="h-3 w-3 mr-1" />
+                                Redeem
+                              </>
+                            ) : (
+                              "Need More Points"
+                            )}
+                          </Button>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
