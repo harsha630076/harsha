@@ -54,7 +54,12 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
         </div>
         
         {/* Main navigation bar with smooth curve that encompasses camera button */}
-        <div className="bg-white/95 backdrop-blur-sm shadow-lg relative">
+        <div 
+          className="bg-white/95 backdrop-blur-sm relative"
+          style={{
+            boxShadow: '0 -8px 32px rgba(0, 0, 0, 0.1), 0 -4px 16px rgba(0, 0, 0, 0.06), 0 -2px 8px rgba(0, 0, 0, 0.04)'
+          }}
+        >
           {/* Large semi-circular cutout that covers upper half of camera button */}
           <div 
             className="absolute -top-8 left-1/2 transform -translate-x-1/2 w-20 h-16 bg-white/95 border-l border-r border-t border-gray-200/50"
