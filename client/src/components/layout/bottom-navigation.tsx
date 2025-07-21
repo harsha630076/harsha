@@ -29,7 +29,7 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
                 <button 
                   key={item.path}
                   onClick={onReportClick}
-                  className="flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 border-4 border-white"
+                  className="flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95"
                   style={{
                     boxShadow: '0 4px 20px rgba(99, 102, 241, 0.3), 0 8px 32px rgba(99, 102, 241, 0.15)'
                   }}
@@ -41,7 +41,7 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
             return (
               <Link key={item.path} href={item.path}>
                 <button 
-                  className="flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95 border-4 border-white"
+                  className="flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all transform hover:scale-105 active:scale-95"
                   style={{
                     boxShadow: '0 4px 20px rgba(99, 102, 241, 0.3), 0 8px 32px rgba(99, 102, 241, 0.15)'
                   }}
@@ -62,7 +62,7 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
         >
           {/* Large semi-circular cutout that covers upper half of camera button */}
           <div 
-            className="absolute -top-8 left-1/2 transform -translate-x-1/2 w-20 h-16 bg-white/95 border-l border-r border-t border-gray-200/50"
+            className="absolute -top-8 left-1/2 transform -translate-x-1/2 w-20 h-16 bg-white/95 border-l-2 border-r-2 border-t-2 border-gray-300/60"
             style={{
               borderRadius: '40px 40px 0 0',
               borderBottom: 'none'
