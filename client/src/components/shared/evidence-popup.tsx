@@ -24,11 +24,11 @@ export default function EvidencePopup({ isOpen, onClose }: EvidencePopupProps) {
 
   return (
     <div 
-      className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-end justify-center"
+      className="fixed inset-0 bg-black bg-opacity-50 z-[60] flex items-end justify-center"
       onClick={onClose}
     >
       <div 
-        className="w-full max-w-md mx-4 bg-white rounded-t-3xl shadow-2xl animate-in slide-in-from-bottom duration-300 ease-out"
+        className="w-full max-w-md mx-auto bg-white rounded-t-3xl shadow-2xl animate-in slide-in-from-bottom duration-300 ease-out"
         style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom))' }}
         onClick={(e) => e.stopPropagation()}
       >
