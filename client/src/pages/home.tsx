@@ -123,25 +123,42 @@ export default function Home() {
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
         {/* User Welcome Section with Arc Design */}
-        <section className="relative overflow-hidden bg-[#115cc5]">
+        <section className="relative overflow-hidden bg-gradient-to-br from-[var(--police-blue)] via-blue-600 to-indigo-700">
           {/* Content */}
-          <div className="relative px-6 py-8 pb-16">
-            <p className="text-blue-100 mb-4 text-sm">Welcome back! Keep making our roads safer.</p>
-            <div className="flex items-center space-x-4">
-              <div className="relative">
-                <img
-                  src={(user as any)?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
-                  alt="User profile"
-                  className="w-16 h-16 rounded-full border-3 border-white shadow-xl"
-                />
-                <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-400 rounded-full border-2 border-white"></div>
+          <div className="relative px-4 py-6 pb-12">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center space-x-3">
+                <div className="relative">
+                  <img
+                    src={(user as any)?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
+                    alt="User profile"
+                    className="w-12 h-12 rounded-full border-2 border-white shadow-lg"
+                  />
+                  <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-400 rounded-full border-2 border-white"></div>
+                </div>
+                <div>
+                  <h2 className="font-bold text-lg text-white">{(user as any)?.name || "User"}</h2>
+                  <p className="text-blue-100 text-sm">Level {(userStats as any)?.level || 1} Contributor</p>
+                </div>
               </div>
-              <div className="flex-1">
-                <h2 className="font-bold text-xl text-white mb-1">{(user as any)?.name || "User"}</h2>
-                <p className="text-blue-100 text-sm flex items-center">
-                  <MapPin className="h-4 w-4 mr-1" />
-                  {(user as any)?.location || "Location"}
-                </p>
+              <div className="bg-white/15 backdrop-blur-sm rounded-xl p-2 text-center">
+                <div className="text-lg font-bold text-white">#{(userStats as any)?.rank || 0}</div>
+                <div className="text-xs text-blue-200">Rank</div>
+              </div>
+            </div>
+            
+            <div className="grid grid-cols-3 gap-3">
+              <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 text-center">
+                <div className="text-xl font-bold text-white">{(userStats as any)?.points || 0}</div>
+                <div className="text-xs text-blue-200">Points</div>
+              </div>
+              <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 text-center">
+                <div className="text-xl font-bold text-white">{(userStats as any)?.verifiedReports || 0}</div>
+                <div className="text-xs text-blue-200">Verified</div>
+              </div>
+              <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 text-center">
+                <div className="text-xl font-bold text-white">{(userStats as any)?.totalReports || 0}</div>
+                <div className="text-xs text-blue-200">Reports</div>
               </div>
             </div>
           </div>
@@ -150,155 +167,114 @@ export default function Home() {
           <div className="absolute bottom-0 left-0 w-full overflow-hidden">
             <svg 
               viewBox="0 0 400 50" 
-              className="w-full h-12"
+              className="w-full h-8"
               preserveAspectRatio="none"
             >
               <path 
-                d="M0,0 Q200,50 400,0 L400,50 L0,50 Z" 
+                d="M0,0 Q200,40 400,0 L400,50 L0,50 Z" 
                 fill="white"
               />
             </svg>
           </div>
         </section>
 
-        {/* Your Impact Card */}
-        <section className="px-4 py-6">
-          <Card className="border border-gray-100 shadow-md">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-800">Your Impact</h3>
-                <Badge className="bg-[var(--police-bg)] text-[var(--police-blue)] hover:bg-[var(--police-bg)]">
-                  Rank #{(userStats as any)?.rank || 0}
-                </Badge>
+        {/* Compact Progress Section */}
+        <section className="px-4 py-4">
+          <Card className="border border-gray-100 shadow-sm bg-gradient-to-r from-blue-50 to-indigo-50">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-base font-semibold text-gray-800">Progress to Level {((userStats as any)?.level || 1) + 1}</h3>
+                <span className="text-sm text-[var(--police-blue)] font-medium">
+                  {(userStats as any)?.points || 0} / {(((userStats as any)?.level || 1) + 1) * 500}
+                </span>
               </div>
-              
-              <div className="grid grid-cols-2 gap-4 mb-5">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-[var(--police-blue)]">
-                    {(userStats as any)?.points || 0}
-                  </div>
-                  <div className="text-xs text-gray-500">Reward Points</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-gray-700">
-                    {(userStats as any)?.totalReports || 0}
-                  </div>
-                  <div className="text-xs text-gray-500">Reports Submitted</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-xl font-bold text-[var(--success)]">
-                    {(userStats as any)?.verifiedReports || 0}
-                  </div>
-                  <div className="text-xs text-gray-500">Verified</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-xl font-bold text-[var(--warning)]">
-                    {(userStats as any)?.pendingReports || 0}
-                  </div>
-                  <div className="text-xs text-gray-500">Pending</div>
-                </div>
-              </div>
-
-              <div className="bg-gray-50 rounded-lg p-3">
-                <div className="flex justify-between text-sm mb-2">
-                  <span className="text-gray-600">Progress to Level {((userStats as any)?.level || 1) + 1}</span>
-                  <span className="text-[var(--police-blue)] font-medium">
-                    {(userStats as any)?.points || 0} / {(((userStats as any)?.level || 1) + 1) * 500}
-                  </span>
-                </div>
-                <Progress value={progressPercentage} className="h-2" />
-                <p className="text-xs text-gray-500 mt-2">
-                  {(userStats as any)?.pointsToNextLevel || 500} points to next level
-                </p>
-              </div>
+              <Progress value={progressPercentage} className="h-3 mb-2" />
+              <p className="text-xs text-gray-600">
+                {(userStats as any)?.pointsToNextLevel || 500} points to next level
+              </p>
             </CardContent>
           </Card>
         </section>
 
         {/* Quick Actions */}
         <section className="px-4 pb-6">
-          <h3 className="text-lg font-semibold text-gray-800 mb-3">Quick Actions</h3>
-          <div className="grid grid-cols-2 gap-3">
+          <h3 className="text-base font-semibold text-gray-800 mb-4">Quick Actions</h3>
+          <div className="space-y-3">
+            {/* Primary Action - Report */}
             <Card 
-              className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 hover:shadow-md transition-all cursor-pointer"
+              className="bg-gradient-to-r from-blue-500 to-indigo-600 border-0 hover:shadow-lg transition-all cursor-pointer transform hover:scale-[1.02] active:scale-95"
               onClick={() => setShowReportOverlay(true)}
             >
               <CardContent className="p-4">
-                <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-[var(--police-blue)] rounded-lg flex items-center justify-center">
-                    <Camera className="h-5 w-5 text-white" />
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                      <Camera className="h-6 w-6 text-white" />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-white text-lg">Report Violation</div>
+                      <div className="text-blue-100 text-sm">Capture evidence now</div>
+                    </div>
                   </div>
-                  <div>
-                    <div className="font-medium text-gray-800">Report Now</div>
-                    <div className="text-xs text-gray-600">Capture violation</div>
-                  </div>
+                  <ArrowRight className="h-5 w-5 text-white/70" />
                 </div>
               </CardContent>
             </Card>
             
-            <Link href="/view-reports">
-              <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200 hover:shadow-md transition-all cursor-pointer">
-                <CardContent className="p-4">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-[var(--success)] rounded-lg flex items-center justify-center">
-                      <FileText className="h-5 w-5 text-white" />
+            {/* Secondary Actions Grid */}
+            <div className="grid grid-cols-3 gap-3">
+              <Link href="/view-reports">
+                <Card className="bg-white border border-gray-200 hover:shadow-md transition-all cursor-pointer hover:border-blue-300">
+                  <CardContent className="p-3 text-center">
+                    <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                      <FileText className="h-5 w-5 text-green-600" />
                     </div>
-                    <div>
-                      <div className="font-medium text-gray-800">My Reports</div>
-                      <div className="text-xs text-gray-600">Track status</div>
+                    <div className="font-medium text-gray-800 text-sm">Reports</div>
+                    <div className="text-xs text-gray-500">{(userStats as any)?.totalReports || 0} total</div>
+                  </CardContent>
+                </Card>
+              </Link>
+              
+              <Link href="/rewards">
+                <Card className="bg-white border border-gray-200 hover:shadow-md transition-all cursor-pointer hover:border-purple-300">
+                  <CardContent className="p-3 text-center">
+                    <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                      <Gift className="h-5 w-5 text-purple-600" />
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            
-            <Link href="/rewards">
-              <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200 hover:shadow-md transition-all cursor-pointer">
-                <CardContent className="p-4">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-purple-600 rounded-lg flex items-center justify-center">
-                      <Gift className="h-5 w-5 text-white" />
+                    <div className="font-medium text-gray-800 text-sm">Rewards</div>
+                    <div className="text-xs text-gray-500">{(userStats as any)?.points || 0} pts</div>
+                  </CardContent>
+                </Card>
+              </Link>
+              
+              <Link href="/rewards">
+                <Card className="bg-white border border-gray-200 hover:shadow-md transition-all cursor-pointer hover:border-orange-300">
+                  <CardContent className="p-3 text-center">
+                    <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                      <Trophy className="h-5 w-5 text-orange-600" />
                     </div>
-                    <div>
-                      <div className="font-medium text-gray-800">Rewards</div>
-                      <div className="text-xs text-gray-600">Redeem points</div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            
-            <Link href="/rewards">
-              <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 hover:shadow-md transition-all cursor-pointer">
-                <CardContent className="p-4">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-[var(--warning)] rounded-lg flex items-center justify-center">
-                      <Trophy className="h-5 w-5 text-white" />
-                    </div>
-                    <div>
-                      <div className="font-medium text-gray-800">Leaderboard</div>
-                      <div className="text-xs text-gray-600">Top contributors</div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
+                    <div className="font-medium text-gray-800 text-sm">Rank</div>
+                    <div className="text-xs text-gray-500">#{(userStats as any)?.rank || 0}</div>
+                  </CardContent>
+                </Card>
+              </Link>
+            </div>
           </div>
         </section>
 
         {/* Top Contributors */}
         <section className="px-4 pb-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-800">Top Contributors</h3>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-base font-semibold text-gray-800">Community Leaders</h3>
             <Link href="/rewards">
-              <Button variant="ghost" size="sm" className="text-[var(--police-blue)] p-0">
+              <Button variant="ghost" size="sm" className="text-[var(--police-blue)] p-0 text-sm">
                 View All
               </Button>
             </Link>
           </div>
           
-          <Card className="border border-gray-100 shadow-md">
-            <CardContent className="p-4">
+          <Card className="border border-gray-100 shadow-sm">
+            <CardContent className="p-3">
               {isLoadingLeaderboard ? (
                 <div className="space-y-3">
                   {[1, 2, 3].map((i) => (
@@ -315,7 +291,7 @@ export default function Home() {
               ) : (
                 <div className="space-y-3">
                   {leaderboard?.slice(0, 3).map((contributor: any, index: number) => (
-                    <div key={contributor.id} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-b-0">
+                    <div key={contributor.id} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-b-0">
                       <div className="flex items-center space-x-3">
                         <div className="relative">
                           <img
