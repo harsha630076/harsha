@@ -777,7 +777,7 @@ export default function Rewards() {
 
       {/* Refer a Friend Bar - Only on Leaderboard Tab */}
       {activeTab === "leaderboard" && (
-        <div className="fixed bottom-16 left-4 right-4 z-40 max-w-sm mx-auto">
+        <div className="fixed bottom-20 left-4 right-4 z-40 max-w-sm mx-auto">
           <div className="bg-gradient-to-r from-emerald-500 to-green-500 rounded-xl p-3 shadow-lg border-2 border-white/20 backdrop-blur-sm hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
