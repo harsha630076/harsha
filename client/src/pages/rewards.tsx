@@ -775,31 +775,33 @@ export default function Rewards() {
         )}
       </main>
 
-      {/* Refer a Friend Bar - Hovering at Bottom */}
-      <div className="fixed bottom-16 left-0 right-0 mx-4 z-40">
-        <div className="bg-gradient-to-r from-emerald-500 to-green-500 rounded-xl p-4 shadow-lg border-2 border-white/20 backdrop-blur-sm hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="bg-white/20 rounded-full p-2">
-                <UserPlus className="h-5 w-5 text-white" />
+      {/* Refer a Friend Bar - Only on Leaderboard Tab */}
+      {activeTab === "leaderboard" && (
+        <div className="fixed bottom-16 left-4 right-4 z-40 max-w-sm mx-auto">
+          <div className="bg-gradient-to-r from-emerald-500 to-green-500 rounded-xl p-3 shadow-lg border-2 border-white/20 backdrop-blur-sm hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <div className="bg-white/20 rounded-full p-1.5">
+                  <UserPlus className="h-4 w-4 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-white font-bold text-xs">Refer a Friend</h3>
+                  <p className="text-white/90 text-xs">Get 500 bonus points each!</p>
+                </div>
               </div>
-              <div>
-                <h3 className="text-white font-bold text-sm">Refer a Friend</h3>
-                <p className="text-white/90 text-xs">Get 500 bonus points each!</p>
+              <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-1 bg-white/20 rounded-full px-2 py-1">
+                  <Coins className="h-3 w-3 text-yellow-300" />
+                  <span className="text-white text-xs font-bold">+500</span>
+                </div>
+                <Button size="sm" className="bg-white text-emerald-600 hover:bg-white/90 font-bold px-3 py-1.5 rounded-full text-xs">
+                  Refer
+                </Button>
               </div>
-            </div>
-            <div className="flex items-center space-x-3">
-              <div className="flex items-center space-x-1 bg-white/20 rounded-full px-2 py-1">
-                <Coins className="h-3 w-3 text-yellow-300" />
-                <span className="text-white text-xs font-bold">+500</span>
-              </div>
-              <Button size="sm" className="bg-white text-emerald-600 hover:bg-white/90 font-bold px-4 py-2 rounded-full">
-                Refer
-              </Button>
             </div>
           </div>
         </div>
-      </div>
+      )}
 
       <BottomNavigation />
     </div>
