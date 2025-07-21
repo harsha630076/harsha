@@ -221,24 +221,22 @@ export default function Rewards() {
                   onClick={() => setActiveTab("store")}
                   className={`flex-1 py-4 px-4 rounded-lg font-bold transition-all duration-300 transform ${
                     activeTab === "store"
-                      ? "bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 text-white shadow-xl scale-105 hover:scale-110"
+                      ? "bg-white text-gray-800 shadow-xl scale-105 hover:scale-110 border-2 border-gray-300"
                       : "bg-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:scale-105"
                   }`}
                   variant="ghost"
                 >
-                  <Gift className={`h-5 w-5 mr-2 ${activeTab === "store" ? "animate-bounce" : ""}`} />
                   <span className="text-sm">🎁 Reward Store</span>
                 </Button>
                 <Button
                   onClick={() => setActiveTab("leaderboard")}
                   className={`flex-1 py-4 px-4 rounded-lg font-bold transition-all duration-300 transform ${
                     activeTab === "leaderboard"
-                      ? "bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 text-white shadow-xl scale-105 hover:scale-110"
+                      ? "bg-white text-gray-800 shadow-xl scale-105 hover:scale-110 border-2 border-gray-300"
                       : "bg-transparent text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:scale-105"
                   }`}
                   variant="ghost"
                 >
-                  <Trophy className={`h-5 w-5 mr-2 ${activeTab === "leaderboard" ? "animate-bounce" : ""}`} />
                   <span className="text-sm">🏆 Leaderboard</span>
                 </Button>
               </div>
