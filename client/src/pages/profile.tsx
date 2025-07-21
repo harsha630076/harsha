@@ -472,7 +472,7 @@ export default function Profile() {
                       Edit Profile
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-[95vw] w-full mx-4 max-h-[90vh] overflow-y-auto">
+                  <DialogContent className="max-w-sm w-[90vw] mx-auto max-h-[80vh] overflow-y-auto">
                     <DialogHeader>
                       <DialogTitle>Edit Profile</DialogTitle>
                       <DialogDescription>
@@ -513,7 +513,7 @@ export default function Profile() {
                       Settings
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-[95vw] w-full mx-4 max-h-[90vh] overflow-y-auto">
+                  <DialogContent className="max-w-sm w-[90vw] mx-auto max-h-[80vh] overflow-y-auto">
                     <DialogHeader>
                       <DialogTitle>Settings</DialogTitle>
                       <DialogDescription>
