@@ -1,7 +1,11 @@
 import { Home, FileText, Camera, Gift, User } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
-export default function BottomNavigation() {
+interface BottomNavigationProps {
+  onReportClick?: () => void;
+}
+
+export default function BottomNavigation({ onReportClick }: BottomNavigationProps) {
   const [location] = useLocation();
 
   const navItems = [
@@ -21,6 +25,18 @@ export default function BottomNavigation() {
             const isActive = location === item.path;
             
             if (item.isCenter) {
+              if (item.path === "/report" && onReportClick) {
+                return (
+                  <button 
+                    key={item.path}
+                    onClick={onReportClick}
+                    className="flex flex-col items-center p-3 -mt-3 bg-police-blue text-white rounded-full shadow-lg hover:bg-police-light transition-all transform hover:scale-105"
+                  >
+                    <Icon className="h-5 w-5 mb-1" />
+                    <span className="text-xs font-medium">{item.label}</span>
+                  </button>
+                );
+              }
               return (
                 <Link key={item.path} href={item.path}>
                   <button className="flex flex-col items-center p-3 -mt-3 bg-police-blue text-white rounded-full shadow-lg hover:bg-police-light transition-all transform hover:scale-105">

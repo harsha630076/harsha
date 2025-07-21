@@ -1,10 +1,20 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState, useRef, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import TopHUD from "@/components/layout/top-hud";
 import BottomNavigation from "@/components/layout/bottom-navigation";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
 import { 
   Camera, 
   FileText, 
@@ -13,14 +23,57 @@ import {
   MapPin, 
   CheckCircle, 
   Clock,
-  ArrowRight
+  ArrowRight,
+  Image,
+  RotateCcw,
+  Check,
+  X,
+  AlertTriangle,
+  Navigation,
+  Send
 } from "lucide-react";
 import { Link } from "wouter";
 
 // Mock current user ID for demo
 const CURRENT_USER_ID = 1;
 
+// Report form schema
+const reportSchema = z.object({
+  description: z.string().min(10, "Description must be at least 10 characters"),
+  location: z.string().min(3, "Location is required"),
+  coordinates: z.string().optional(),
+  violationType: z.string().min(1, "Violation type is required"),
+});
+
+type ReportFormData = z.infer<typeof reportSchema>;
+type ReportStep = 'selection' | 'camera' | 'preview' | 'form';
+
 export default function Home() {
+  // Report overlay states
+  const [showReportOverlay, setShowReportOverlay] = useState<boolean>(false);
+  const [currentStep, setCurrentStep] = useState<ReportStep>('selection');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [capturedImage, setCapturedImage] = useState<string | null>(null);
+  const [userLocation, setUserLocation] = useState<string>('');
+  const [userCoordinates, setUserCoordinates] = useState<string>('');
+  const [currentTime, setCurrentTime] = useState<string>('');
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Report form
+  const form = useForm<ReportFormData>({
+    resolver: zodResolver(reportSchema),
+    defaultValues: {
+      description: "",
+      location: userLocation,
+      coordinates: userCoordinates,
+      violationType: "",
+    },
+  });
+
   const { data: userStats, isLoading: isLoadingStats } = useQuery({
     queryKey: ["/api/users", CURRENT_USER_ID, "stats"],
   });
@@ -62,7 +115,7 @@ export default function Home() {
   }
 
   const progressPercentage = userStats ? 
-    ((userStats.points % 500) / 500) * 100 : 0;
+    (((userStats as any).points % 500) / 500) * 100 : 0;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -77,17 +130,17 @@ export default function Home() {
             <div className="flex items-center space-x-4">
               <div className="relative">
                 <img
-                  src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
+                  src={(user as any)?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
                   alt="User profile"
                   className="w-16 h-16 rounded-full border-3 border-white shadow-xl"
                 />
                 <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-400 rounded-full border-2 border-white"></div>
               </div>
               <div className="flex-1">
-                <h2 className="font-bold text-xl text-white mb-1">{user?.name || "User"}</h2>
+                <h2 className="font-bold text-xl text-white mb-1">{(user as any)?.name || "User"}</h2>
                 <p className="text-blue-100 text-sm flex items-center">
                   <MapPin className="h-4 w-4 mr-1" />
-                  {user?.location || "Location"}
+                  {(user as any)?.location || "Location"}
                 </p>
               </div>
             </div>
@@ -115,32 +168,32 @@ export default function Home() {
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-gray-800">Your Impact</h3>
                 <Badge className="bg-[var(--police-bg)] text-[var(--police-blue)] hover:bg-[var(--police-bg)]">
-                  Rank #{userStats?.rank || 0}
+                  Rank #{(userStats as any)?.rank || 0}
                 </Badge>
               </div>
               
               <div className="grid grid-cols-2 gap-4 mb-5">
                 <div className="text-center">
                   <div className="text-2xl font-bold text-[var(--police-blue)]">
-                    {userStats?.points || 0}
+                    {(userStats as any)?.points || 0}
                   </div>
                   <div className="text-xs text-gray-500">Reward Points</div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-gray-700">
-                    {userStats?.totalReports || 0}
+                    {(userStats as any)?.totalReports || 0}
                   </div>
                   <div className="text-xs text-gray-500">Reports Submitted</div>
                 </div>
                 <div className="text-center">
                   <div className="text-xl font-bold text-[var(--success)]">
-                    {userStats?.verifiedReports || 0}
+                    {(userStats as any)?.verifiedReports || 0}
                   </div>
                   <div className="text-xs text-gray-500">Verified</div>
                 </div>
                 <div className="text-center">
                   <div className="text-xl font-bold text-[var(--warning)]">
-                    {userStats?.pendingReports || 0}
+                    {(userStats as any)?.pendingReports || 0}
                   </div>
                   <div className="text-xs text-gray-500">Pending</div>
                 </div>
@@ -148,14 +201,14 @@ export default function Home() {
 
               <div className="bg-gray-50 rounded-lg p-3">
                 <div className="flex justify-between text-sm mb-2">
-                  <span className="text-gray-600">Progress to Level {(userStats?.level || 1) + 1}</span>
+                  <span className="text-gray-600">Progress to Level {((userStats as any)?.level || 1) + 1}</span>
                   <span className="text-[var(--police-blue)] font-medium">
-                    {userStats?.points || 0} / {((userStats?.level || 1) + 1) * 500}
+                    {(userStats as any)?.points || 0} / {(((userStats as any)?.level || 1) + 1) * 500}
                   </span>
                 </div>
                 <Progress value={progressPercentage} className="h-2" />
                 <p className="text-xs text-gray-500 mt-2">
-                  {userStats?.pointsToNextLevel || 500} points to next level
+                  {(userStats as any)?.pointsToNextLevel || 500} points to next level
                 </p>
               </div>
             </CardContent>
@@ -312,7 +365,7 @@ export default function Home() {
                 </div>
               ))
             ) : (
-              rewards?.slice(0, 4).map((reward: any) => (
+              (rewards as any)?.slice(0, 4).map((reward: any) => (
                 <Card key={reward.id} className="flex-shrink-0 w-32 shadow-md border border-gray-100 hover:shadow-lg transition-all cursor-pointer">
                   <CardContent className="p-3">
                     <img
@@ -406,7 +459,48 @@ export default function Home() {
         </section>
       </main>
 
-      <BottomNavigation />
+      {/* Report Overlay */}
+      <Dialog open={showReportOverlay} onOpenChange={setShowReportOverlay}>
+        <DialogContent className="max-w-sm mx-auto bottom-24 fixed translate-x-0 translate-y-0">
+          <DialogHeader>
+            <DialogTitle className="text-center text-lg font-semibold text-gray-800">
+              Add Evidence
+            </DialogTitle>
+            <DialogDescription className="text-center text-sm text-gray-600">
+              Choose how to provide evidence for your report
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 mt-4">
+            <Button
+              onClick={() => {
+                setShowReportOverlay(false);
+                // Navigate to camera functionality
+                window.location.href = '/report';
+              }}
+              className="w-full h-14 text-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white flex items-center justify-center space-x-3 shadow-lg"
+            >
+              <Camera className="h-6 w-6" />
+              <span>Open Camera</span>
+            </Button>
+            
+            <Button
+              onClick={() => {
+                setShowReportOverlay(false);
+                // Navigate to gallery functionality
+                window.location.href = '/report';
+              }}
+              variant="outline"
+              className="w-full h-14 text-lg border-2 border-purple-300 bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 text-purple-800 flex items-center justify-center space-x-3"
+            >
+              <Image className="h-6 w-6 text-purple-600" />
+              <span>Open Gallery</span>
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <BottomNavigation onReportClick={() => setShowReportOverlay(true)} />
     </div>
   );
 }
