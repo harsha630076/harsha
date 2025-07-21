@@ -467,8 +467,8 @@ export default function Home() {
           onClick={() => setShowReportOverlay(false)}
         >
           <div 
-            className="w-full max-w-md mx-4 bg-white rounded-t-3xl shadow-2xl animate-in slide-in-from-bottom duration-300 ease-out mb-24"
-            style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+            className="w-full max-w-md mx-4 bg-white rounded-t-3xl shadow-2xl animate-in slide-in-from-bottom duration-300 ease-out"
+            style={{ paddingBottom: 'calc(6rem + env(safe-area-inset-bottom))' }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Handle Bar */}
