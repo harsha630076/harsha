@@ -104,107 +104,89 @@ export default function ViewReports() {
   const rejectedReports = filterReports(allReports, "rejected");
 
   const ReportCard = ({ report }: { report: Report }) => {
-    const getGradientClass = (status: string) => {
+    const getStatusColor = (status: string) => {
       switch (status) {
-        case "verified":
-          return "bg-gradient-to-r from-green-50 to-emerald-50 border-green-200";
-        case "rejected":
-          return "bg-gradient-to-r from-red-50 to-rose-50 border-red-200";
-        default:
-          return "bg-gradient-to-r from-yellow-50 to-amber-50 border-yellow-200";
+        case "verified": return "text-green-600 bg-green-100";
+        case "rejected": return "text-red-600 bg-red-100";
+        default: return "text-yellow-600 bg-yellow-100";
+      }
+    };
+
+    const getStatusIcon = (status: string) => {
+      switch (status) {
+        case "verified": return "🟢";
+        case "rejected": return "🔴";
+        default: return "🟡";
       }
     };
 
     return (
-      <Card className={`shadow-lg hover:shadow-xl transition-all duration-300 mb-4 ${getGradientClass(report.status)} border-l-4`}>
-        <CardContent className="p-5">
-          {/* Header Section */}
-          <div className="flex items-start justify-between mb-4">
+      <Card className="shadow-md hover:shadow-lg transition-all duration-200 mb-3 bg-white border border-gray-200">
+        <CardContent className="p-4">
+          {/* Compact Header */}
+          <div className="flex items-center justify-between mb-3">
             <div className="flex-1">
-              <div className="flex items-center space-x-2 mb-2">
-                <div className={`w-2 h-2 rounded-full ${
-                  report.status === 'verified' ? 'bg-green-500' : 
-                  report.status === 'rejected' ? 'bg-red-500' : 'bg-yellow-500'
-                }`}></div>
-                <h3 className="font-bold text-gray-800 text-lg">{report.title}</h3>
-              </div>
-              <p className="text-sm text-gray-600 line-clamp-2 leading-relaxed">{report.description}</p>
+              <h3 className="font-semibold text-gray-800 text-base line-clamp-1">{report.title}</h3>
+              <p className="text-sm text-gray-500 line-clamp-1">{report.description}</p>
             </div>
-            <Badge className={`ml-3 ${getStatusColor(report.status)} flex items-center space-x-1 px-3 py-1 shadow-sm`}>
-              {getStatusIcon(report.status)}
-              <span className="capitalize font-medium">{report.status}</span>
-            </Badge>
-          </div>
-
-          {/* Info Grid */}
-          <div className="grid grid-cols-1 gap-3 text-sm">
-            <div className="flex items-center space-x-3 p-2 bg-white/70 rounded-lg">
-              <div className="bg-blue-100 p-1.5 rounded-lg">
-                <MapPin className="h-4 w-4 text-blue-600" />
-              </div>
-              <span className="text-gray-700 font-medium">{report.location}</span>
-            </div>
-            
-            <div className="flex items-center space-x-3 p-2 bg-white/70 rounded-lg">
-              <div className="bg-purple-100 p-1.5 rounded-lg">
-                <Calendar className="h-4 w-4 text-purple-600" />
-              </div>
-              <span className="text-gray-700">{formatDate(report.createdAt)}</span>
-            </div>
-
-            <div className="flex items-center justify-between p-2 bg-white/70 rounded-lg">
-              <div className="flex items-center space-x-3">
-                <div className="bg-orange-100 p-1.5 rounded-lg">
-                  <AlertTriangle className="h-4 w-4 text-orange-600" />
-                </div>
-                <span className="capitalize text-gray-700 font-medium">{report.violationType} Violation</span>
-              </div>
-              
+            <div className="flex items-center space-x-2 ml-3">
+              <span className="text-lg">{getStatusIcon(report.status)}</span>
               {report.status === "verified" && report.points > 0 && (
-                <div className="flex items-center space-x-1 bg-green-100 px-2 py-1 rounded-full">
-                  <Award className="h-4 w-4 text-green-600" />
-                  <span className="font-bold text-green-700">+{report.points} pts</span>
+                <div className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs font-bold">
+                  +{report.points}
                 </div>
               )}
             </div>
           </div>
 
-          {/* Media Section */}
+          {/* Compact Info Row */}
+          <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-1">
+                <MapPin className="h-3 w-3" />
+                <span className="truncate max-w-20">{report.location}</span>
+              </div>
+              <div className="flex items-center space-x-1">
+                <AlertTriangle className="h-3 w-3" />
+                <span className="capitalize">{report.violationType}</span>
+              </div>
+            </div>
+            <span>{new Date(report.createdAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' })}</span>
+          </div>
+
+          {/* Media Preview */}
           {report.mediaUrl && (
-            <div className="mt-4">
+            <div className="relative mb-3">
               {report.mediaType === "image" ? (
-                <div className="relative">
-                  <img
-                    src={report.mediaUrl}
-                    alt="Evidence"
-                    className="w-full h-32 object-cover rounded-xl border-2 border-white shadow-md"
-                  />
-                  <div className="absolute top-2 right-2 bg-black/50 text-white px-2 py-1 rounded-lg text-xs font-medium">
-                    Evidence
-                  </div>
-                </div>
+                <img
+                  src={report.mediaUrl}
+                  alt="Evidence"
+                  className="w-full h-20 object-cover rounded-lg"
+                />
               ) : (
-                <div className="w-full h-32 bg-gradient-to-r from-gray-100 to-gray-200 rounded-xl border-2 border-white shadow-md flex items-center justify-center">
+                <div className="w-full h-20 bg-gray-100 rounded-lg flex items-center justify-center">
                   <div className="text-center">
-                    <FileText className="h-8 w-8 text-gray-500 mx-auto mb-1" />
-                    <span className="text-sm text-gray-600 font-medium">Video Evidence</span>
+                    <FileText className="h-5 w-5 text-gray-400 mx-auto mb-1" />
+                    <span className="text-xs text-gray-500">Video</span>
                   </div>
                 </div>
               )}
             </div>
           )}
 
-          {/* Verification Badge */}
-          {report.status === "verified" && report.verifiedAt && (
-            <div className="mt-4 p-3 bg-gradient-to-r from-green-100 to-emerald-100 rounded-xl border border-green-200">
-              <div className="flex items-center space-x-2">
-                <CheckCircle className="h-4 w-4 text-green-600" />
-                <p className="text-sm text-green-800 font-medium">
-                  Verified on {formatDate(report.verifiedAt)}
-                </p>
+          {/* Status Bar */}
+          <div className="flex items-center justify-between">
+            <Badge className={`${getStatusColor(report.status)} text-xs px-2 py-1 rounded-full font-medium`}>
+              {report.status}
+            </Badge>
+            
+            {report.status === "verified" && report.verifiedAt && (
+              <div className="flex items-center space-x-1 text-green-600">
+                <CheckCircle className="h-3 w-3" />
+                <span className="text-xs">Verified</span>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </CardContent>
       </Card>
     );
@@ -228,80 +210,32 @@ export default function ViewReports() {
           </div>
         </div>
 
-        {/* Summary Cards Section */}
+        {/* Summary Stats Section */}
         <div className="px-4 -mt-6 mb-6">
-          <div className="grid grid-cols-2 gap-3 mb-4">
-            {/* Total Reports Card */}
-            <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 shadow-lg">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-blue-600 text-sm font-medium">Total Reports</p>
-                    <p className="text-2xl font-bold text-blue-700">{allReports.length}</p>
-                  </div>
-                  <div className="bg-blue-200 p-2 rounded-xl">
-                    <FileText className="h-5 w-5 text-blue-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Success Rate Card */}
-            <Card className="bg-gradient-to-br from-green-50 to-emerald-100 border-green-200 shadow-lg">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-green-600 text-sm font-medium">Success Rate</p>
-                    <p className="text-2xl font-bold text-green-700">
-                      {allReports.length > 0 ? Math.round((verifiedReports.length / allReports.length) * 100) : 0}%
-                    </p>
-                  </div>
-                  <div className="bg-green-200 p-2 rounded-xl">
-                    <TrendingUp className="h-5 w-5 text-green-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Detailed Stats Card */}
           <Card className="bg-gradient-to-br from-white to-gray-50 border-gray-200 shadow-lg">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-gray-700">Reports Breakdown</h3>
-                <Eye className="h-4 w-4 text-gray-500" />
-              </div>
-              
-              <div className="space-y-3">
-                {/* Verified Progress */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                    <span className="text-sm text-gray-600">Verified</span>
+            <CardContent className="p-5">
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div>
+                  <div className="bg-blue-100 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-2">
+                    <FileText className="h-6 w-6 text-blue-600" />
                   </div>
-                  <span className="text-sm font-semibold text-gray-700">{verifiedReports.length}</span>
+                  <p className="text-2xl font-bold text-gray-800">{allReports.length}</p>
+                  <p className="text-sm text-gray-600">Total</p>
                 </div>
-                <Progress value={allReports.length > 0 ? (verifiedReports.length / allReports.length) * 100 : 0} className="h-2 bg-gray-200" />
-
-                {/* Pending Progress */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
-                    <span className="text-sm text-gray-600">Pending</span>
+                <div>
+                  <div className="bg-green-100 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-2">
+                    <CheckCircle className="h-6 w-6 text-green-600" />
                   </div>
-                  <span className="text-sm font-semibold text-gray-700">{pendingReports.length}</span>
+                  <p className="text-2xl font-bold text-gray-800">{verifiedReports.length}</p>
+                  <p className="text-sm text-gray-600">Verified</p>
                 </div>
-                <Progress value={allReports.length > 0 ? (pendingReports.length / allReports.length) * 100 : 0} className="h-2 bg-gray-200" />
-
-                {/* Rejected Progress */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                    <span className="text-sm text-gray-600">Rejected</span>
+                <div>
+                  <div className="bg-yellow-100 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-2">
+                    <Clock className="h-6 w-6 text-yellow-600" />
                   </div>
-                  <span className="text-sm font-semibold text-gray-700">{rejectedReports.length}</span>
+                  <p className="text-2xl font-bold text-gray-800">{pendingReports.length}</p>
+                  <p className="text-sm text-gray-600">Pending</p>
                 </div>
-                <Progress value={allReports.length > 0 ? (rejectedReports.length / allReports.length) * 100 : 0} className="h-2 bg-gray-200" />
               </div>
             </CardContent>
           </Card>
@@ -310,50 +244,30 @@ export default function ViewReports() {
         <div className="px-4 pb-6">{/* Filter Tabs Section */}
 
           <Tabs defaultValue="all" className="w-full">
-            {/* Modern Filter Tabs */}
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-gray-800 flex items-center">
-                <Filter className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
-                Filter Reports
-              </h2>
-            </div>
-            
             <TabsList className="grid w-full grid-cols-4 bg-gray-100 p-1 rounded-xl shadow-inner">
               <TabsTrigger 
                 value="all" 
                 className="data-[state=active]:bg-white data-[state=active]:shadow-md data-[state=active]:text-[var(--police-blue)] rounded-lg font-medium transition-all"
               >
                 All
-                <Badge variant="secondary" className="ml-1 bg-gray-200 text-gray-600 text-xs">
-                  {allReports.length}
-                </Badge>
               </TabsTrigger>
               <TabsTrigger 
                 value="pending" 
                 className="data-[state=active]:bg-white data-[state=active]:shadow-md data-[state=active]:text-yellow-600 rounded-lg font-medium transition-all"
               >
                 Pending
-                <Badge variant="secondary" className="ml-1 bg-yellow-100 text-yellow-600 text-xs">
-                  {pendingReports.length}
-                </Badge>
               </TabsTrigger>
               <TabsTrigger 
                 value="verified" 
                 className="data-[state=active]:bg-white data-[state=active]:shadow-md data-[state=active]:text-green-600 rounded-lg font-medium transition-all"
               >
                 Verified
-                <Badge variant="secondary" className="ml-1 bg-green-100 text-green-600 text-xs">
-                  {verifiedReports.length}
-                </Badge>
               </TabsTrigger>
               <TabsTrigger 
                 value="rejected" 
                 className="data-[state=active]:bg-white data-[state=active]:shadow-md data-[state=active]:text-red-600 rounded-lg font-medium transition-all"
               >
                 Rejected
-                <Badge variant="secondary" className="ml-1 bg-red-100 text-red-600 text-xs">
-                  {rejectedReports.length}
-                </Badge>
               </TabsTrigger>
             </TabsList>
 
