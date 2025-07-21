@@ -461,7 +461,7 @@ export default function Home() {
 
       {/* Report Overlay */}
       <Dialog open={showReportOverlay} onOpenChange={setShowReportOverlay}>
-        <DialogContent className="max-w-sm mx-auto bottom-24 fixed translate-x-0 translate-y-0">
+        <DialogContent className="max-w-sm mx-auto">
           <DialogHeader>
             <DialogTitle className="text-center text-lg font-semibold text-gray-800">
               Add Evidence
