@@ -257,17 +257,20 @@ export default function Rewards() {
         {activeTab === "store" && (
           <div className="px-4 space-y-6">
             {/* Compact Enhanced User Profile Card */}
-            <Card className="relative bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-700 text-white border-0 shadow-2xl sheen overflow-hidden">
-              {/* Background decorative elements */}
-              <div className="absolute top-0 right-0 w-20 h-20 bg-white/5 rounded-full -translate-y-10 translate-x-10"></div>
-              <div className="absolute bottom-0 left-0 w-16 h-16 bg-white/5 rounded-full translate-y-8 -translate-x-8"></div>
+            <Card className="relative bg-gradient-to-br from-slate-600 via-slate-700 to-slate-900 text-white border-2 border-slate-300/30 shadow-2xl sheen overflow-hidden">
+              {/* Platinum decorative elements */}
+              <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-slate-300/10 to-slate-500/5 rounded-full -translate-y-10 translate-x-10"></div>
+              <div className="absolute bottom-0 left-0 w-16 h-16 bg-gradient-to-br from-slate-200/10 to-slate-400/5 rounded-full translate-y-8 -translate-x-8"></div>
+              {/* Platinum shine accent */}
+              <div className="absolute top-2 right-4 w-12 h-12 bg-gradient-to-br from-slate-100/15 to-transparent rounded-full blur-xl"></div>
+              <div className="absolute bottom-3 left-6 w-8 h-8 bg-gradient-to-br from-slate-200/10 to-transparent rounded-full blur-lg"></div>
               
               <CardContent className="p-4 relative z-10">
                 {/* Header Section */}
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center space-x-3">
                     <div className="relative">
-                      <div className="w-12 h-12 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 p-0.5">
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-r from-slate-300 to-slate-400 p-0.5">
                         <img
                           src={(user as any)?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
                           alt="Profile"
@@ -292,9 +295,9 @@ export default function Rewards() {
                   </div>
                   
                   <div className="flex space-x-1">
-                    <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-2 py-0.5 text-xs font-bold shadow-lg">
-                      <Star className="h-2.5 w-2.5 mr-1 animate-pulse" />
-                      Elite
+                    <Badge className="bg-gradient-to-r from-slate-300 to-slate-400 text-slate-900 px-2 py-0.5 text-xs font-bold shadow-lg">
+                      <Crown className="h-2.5 w-2.5 mr-1 animate-pulse" />
+                      Platinum
                     </Badge>
                   </div>
                 </div>
