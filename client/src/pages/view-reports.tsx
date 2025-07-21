@@ -43,7 +43,7 @@ interface Report {
 
 export default function ViewReports() {
   const { data: reports, isLoading } = useQuery<Report[]>({
-    queryKey: ["/api/reports/user", CURRENT_USER_ID],
+    queryKey: ["/api/reports"],
   });
 
   const getStatusColor = (status: string) => {
