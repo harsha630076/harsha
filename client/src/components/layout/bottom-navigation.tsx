@@ -20,7 +20,7 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
     <nav className="fixed bottom-0 left-0 right-0 z-50">
       <div className="max-w-md mx-auto relative">
         {/* Center button elevated above the nav bar */}
-        <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 z-10">
+        <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 z-10">
           {navItems.filter(item => item.isCenter).map((item) => {
             const Icon = item.icon;
             
@@ -53,22 +53,14 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
           })}
         </div>
         
-        {/* Main navigation bar with smooth curve */}
+        {/* Main navigation bar with smooth curve that encompasses camera button */}
         <div className="bg-white/95 backdrop-blur-sm shadow-lg relative">
-          {/* Semi-circular cutout for center button */}
+          {/* Large semi-circular cutout that covers upper half of camera button */}
           <div 
-            className="absolute -top-4 left-1/2 transform -translate-x-1/2 w-24 h-8 bg-white/95 border-t border-l border-r border-gray-200"
+            className="absolute -top-8 left-1/2 transform -translate-x-1/2 w-20 h-16 bg-white/95 border-l border-r border-t border-gray-200/50"
             style={{
-              borderRadius: '60px 60px 0 0',
+              borderRadius: '40px 40px 0 0',
               borderBottom: 'none'
-            }}
-          ></div>
-          
-          {/* Inner cutout for seamless merge */}
-          <div 
-            className="absolute -top-3 left-1/2 transform -translate-x-1/2 w-20 h-6 bg-white/95"
-            style={{
-              borderRadius: '50px 50px 0 0'
             }}
           ></div>
           
