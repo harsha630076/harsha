@@ -219,21 +219,22 @@ export default function Home() {
         <section className="px-4 pb-6">
           <h3 className="text-lg font-semibold text-gray-800 mb-3">Quick Actions</h3>
           <div className="grid grid-cols-2 gap-3">
-            <Link href="/report">
-              <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 hover:shadow-md transition-all cursor-pointer">
-                <CardContent className="p-4">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-[var(--police-blue)] rounded-lg flex items-center justify-center">
-                      <Camera className="h-5 w-5 text-white" />
-                    </div>
-                    <div>
-                      <div className="font-medium text-gray-800">Report Now</div>
-                      <div className="text-xs text-gray-600">Capture violation</div>
-                    </div>
+            <Card 
+              className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200 hover:shadow-md transition-all cursor-pointer"
+              onClick={() => setShowReportOverlay(true)}
+            >
+              <CardContent className="p-4">
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 bg-[var(--police-blue)] rounded-lg flex items-center justify-center">
+                    <Camera className="h-5 w-5 text-white" />
                   </div>
-                </CardContent>
-              </Card>
-            </Link>
+                  <div>
+                    <div className="font-medium text-gray-800">Report Now</div>
+                    <div className="text-xs text-gray-600">Capture violation</div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
             
             <Link href="/view-reports">
               <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200 hover:shadow-md transition-all cursor-pointer">
