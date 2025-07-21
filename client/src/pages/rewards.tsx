@@ -256,97 +256,82 @@ export default function Rewards() {
 
         {activeTab === "store" && (
           <div className="px-4 space-y-6">
-            {/* Enhanced User Profile Card */}
+            {/* Compact Enhanced User Profile Card */}
             <Card className="relative bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-700 text-white border-0 shadow-2xl sheen overflow-hidden">
               {/* Background decorative elements */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-16 translate-x-16"></div>
-              <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12"></div>
+              <div className="absolute top-0 right-0 w-20 h-20 bg-white/5 rounded-full -translate-y-10 translate-x-10"></div>
+              <div className="absolute bottom-0 left-0 w-16 h-16 bg-white/5 rounded-full translate-y-8 -translate-x-8"></div>
               
-              <CardContent className="p-6 relative z-10">
+              <CardContent className="p-4 relative z-10">
                 {/* Header Section */}
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center space-x-4">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center space-x-3">
                     <div className="relative">
-                      <div className="w-16 h-16 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 p-1">
+                      <div className="w-12 h-12 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 p-0.5">
                         <img
                           src={(user as any)?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
                           alt="Profile"
                           className="w-full h-full rounded-full object-cover"
                         />
                       </div>
-                      <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full border-2 border-white flex items-center justify-center shadow-lg animate-pulse">
-                        <Shield className="h-2.5 w-2.5 text-white" />
+                      <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full border-2 border-white flex items-center justify-center shadow-lg animate-pulse">
+                        <Shield className="h-2 w-2 text-white" />
                       </div>
                     </div>
-                    <div>
-                      <h2 className="text-xl font-black bg-gradient-to-r from-yellow-300 to-orange-300 bg-clip-text text-transparent">
+                    <div className="flex-1">
+                      <h2 className="text-lg font-black bg-gradient-to-r from-yellow-300 to-orange-300 bg-clip-text text-transparent">
                         {(user as any)?.name || "User"}
                       </h2>
-                      <div className="flex items-center space-x-2">
-                        <div className="flex items-center space-x-1 bg-white/20 rounded-full px-2 py-1">
-                          <Crown className="h-3 w-3 text-yellow-300" />
-                          <span className="text-xs font-bold">Level {((userStats as any)?.level || 1)}</span>
-                        </div>
+                      <div className="flex items-center space-x-1">
+                        <Crown className="h-3 w-3 text-yellow-300" />
+                        <span className="text-xs font-bold text-blue-100">Level {((userStats as any)?.level || 1)}</span>
                       </div>
                     </div>
                   </div>
                   
-                  <div className="flex flex-col space-y-1">
-                    <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white hover:from-yellow-500 hover:to-orange-600 px-3 py-1 text-xs font-bold shadow-lg">
-                      <Star className="h-3 w-3 mr-1 animate-pulse" />
+                  <div className="flex space-x-1">
+                    <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-2 py-0.5 text-xs font-bold shadow-lg">
+                      <Star className="h-2.5 w-2.5 mr-1 animate-pulse" />
                       Elite
                     </Badge>
-                    <Badge className="bg-gradient-to-r from-emerald-400 to-green-500 text-white hover:from-emerald-500 hover:to-green-600 px-3 py-1 text-xs font-bold shadow-lg">
-                      <Target className="h-3 w-3 mr-1" />
-                      Expert
-                    </Badge>
                   </div>
                 </div>
 
-                {/* Stats Grid */}
-                <div className="grid grid-cols-3 gap-4 mb-6">
-                  <div className="text-center bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/20">
-                    <div className="flex items-center justify-center mb-2">
-                      <Coins className="h-5 w-5 text-yellow-300 mr-1" />
-                    </div>
-                    <div className="text-2xl font-black text-yellow-300">{(userStats as any)?.points || 0}</div>
-                    <div className="text-xs text-blue-100 font-medium">Points</div>
+                {/* Inline Stats */}
+                <div className="flex justify-between items-center mb-4 bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+                  <div className="flex items-center space-x-1">
+                    <Coins className="h-4 w-4 text-yellow-300" />
+                    <span className="text-lg font-black text-yellow-300">{(userStats as any)?.points || 0}</span>
+                    <span className="text-xs text-blue-100">pts</span>
                   </div>
-                  <div className="text-center bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/20">
-                    <div className="flex items-center justify-center mb-2">
-                      <FileText className="h-5 w-5 text-orange-300 mr-1" />
-                    </div>
-                    <div className="text-2xl font-black text-orange-300">{(userStats as any)?.totalReports || 0}</div>
-                    <div className="text-xs text-blue-100 font-medium">Reports</div>
+                  <div className="w-px h-6 bg-white/20"></div>
+                  <div className="flex items-center space-x-1">
+                    <FileText className="h-4 w-4 text-orange-300" />
+                    <span className="text-lg font-black text-orange-300">{(userStats as any)?.totalReports || 0}</span>
+                    <span className="text-xs text-blue-100">reports</span>
                   </div>
-                  <div className="text-center bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/20">
-                    <div className="flex items-center justify-center mb-2">
-                      <Trophy className="h-5 w-5 text-green-300 mr-1" />
-                    </div>
-                    <div className="text-2xl font-black text-green-300">#{(userStats as any)?.rank || 0}</div>
-                    <div className="text-xs text-blue-100 font-medium">Rank</div>
+                  <div className="w-px h-6 bg-white/20"></div>
+                  <div className="flex items-center space-x-1">
+                    <Trophy className="h-4 w-4 text-green-300" />
+                    <span className="text-lg font-black text-green-300">#{(userStats as any)?.rank || 0}</span>
+                    <span className="text-xs text-blue-100">rank</span>
                   </div>
                 </div>
 
-                {/* Enhanced Progress Section */}
-                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/20">
-                  <div className="flex justify-between items-center mb-3">
-                    <div className="flex items-center space-x-2">
-                      <Zap className="h-4 w-4 text-yellow-300" />
-                      <span className="text-sm font-bold">Next Level</span>
+                {/* Compact Progress Section */}
+                <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm">
+                  <div className="flex justify-between items-center mb-2">
+                    <div className="flex items-center space-x-1">
+                      <Zap className="h-3 w-3 text-yellow-300" />
+                      <span className="text-xs font-bold">Next Level</span>
                     </div>
-                    <span className="text-xs font-medium text-blue-100">
+                    <span className="text-xs text-blue-100">
                       {(userStats as any)?.points || 0} / {(((userStats as any)?.level || 1) + 1) * 500}
                     </span>
                   </div>
                   <div className="relative">
-                    <Progress value={progressPercentage} className="h-3 bg-white/20" />
+                    <Progress value={progressPercentage} className="h-2 bg-white/20" />
                     <div className="absolute inset-0 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full opacity-80" style={{width: `${progressPercentage}%`}}></div>
-                  </div>
-                  <div className="text-center mt-2">
-                    <span className="text-xs text-blue-200 font-medium">
-                      {Math.max(0, (((userStats as any)?.level || 1) + 1) * 500 - ((userStats as any)?.points || 0))} points to level up
-                    </span>
                   </div>
                 </div>
               </CardContent>
