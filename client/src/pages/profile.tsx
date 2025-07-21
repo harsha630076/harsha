@@ -108,50 +108,56 @@ export default function Profile() {
       <TopHUD />
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
-        {/* Compact Profile Header */}
-        <section className="bg-[var(--police-blue)] text-white px-4 py-4 relative overflow-hidden">
-          <div className="flex items-center space-x-4">
-            <div className="relative">
+        {/* Balanced Profile Header - Iconic with Optimized Space */}
+        <section className="bg-[var(--police-blue)] text-white px-4 py-6 pb-8 relative overflow-hidden">
+          <div className="text-center">
+            <div className="relative inline-block mb-3">
               <img
                 src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
                 alt="Profile"
-                className="w-16 h-16 rounded-full border-2 border-white shadow-lg"
+                className="w-18 h-18 rounded-full border-3 border-white shadow-lg"
               />
               <Button 
                 size="sm" 
-                className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white text-[var(--police-blue)] hover:bg-gray-100 p-0 shadow-md"
+                className="absolute bottom-0 right-0 w-7 h-7 rounded-full bg-white text-[var(--police-blue)] hover:bg-gray-100 p-0 shadow-md"
               >
-                <Camera className="h-3 w-3" />
+                <Camera className="h-3.5 w-3.5" />
               </Button>
             </div>
+            <h1 className="text-xl font-semibold mb-1">{user?.name}</h1>
+            <p className="text-white/80 text-sm flex items-center justify-center mb-4">
+              <MapPin className="h-4 w-4 mr-1" />
+              {user?.location}
+            </p>
             
-            <div className="flex-1">
-              <h1 className="text-lg font-semibold mb-1">{user?.name}</h1>
-              <p className="text-white/80 text-xs flex items-center mb-2">
-                <MapPin className="h-3 w-3 mr-1" />
-                {user?.location}
-              </p>
-              
-              {/* Compact Stats Row */}
-              <div className="flex space-x-4">
-                <div className="text-center">
-                  <div className="text-sm font-bold text-white">{userStats?.points || 0}</div>
-                  <div className="text-xs text-white/70">Points</div>
+            {/* Elegant Stats Row with Icons */}
+            <div className="flex justify-center space-x-6 mt-3">
+              <div className="text-center">
+                <div className="w-8 h-8 border-2 border-white/30 rounded-full flex items-center justify-center mb-1 mx-auto">
+                  <Star className="h-4 w-4 text-white" />
                 </div>
-                <div className="text-center">
-                  <div className="text-sm font-bold text-white">#{user?.rank || 0}</div>
-                  <div className="text-xs text-white/70">Rank</div>
+                <div className="text-lg font-bold text-white">{userStats?.points || 0}</div>
+                <div className="text-xs text-white/70">Points</div>
+              </div>
+              <div className="text-center">
+                <div className="w-8 h-8 border-2 border-white/30 rounded-full flex items-center justify-center mb-1 mx-auto">
+                  <Trophy className="h-4 w-4 text-white" />
                 </div>
-                <div className="text-center">
-                  <div className="text-sm font-bold text-white">L{user?.level || 1}</div>
-                  <div className="text-xs text-white/70">Level</div>
+                <div className="text-lg font-bold text-white">#{user?.rank || 0}</div>
+                <div className="text-xs text-white/70">Rank</div>
+              </div>
+              <div className="text-center">
+                <div className="w-8 h-8 border-2 border-white/30 rounded-full flex items-center justify-center mb-1 mx-auto">
+                  <Shield className="h-4 w-4 text-white" />
                 </div>
+                <div className="text-lg font-bold text-white">{user?.level || 1}</div>
+                <div className="text-xs text-white/70">Level</div>
               </div>
             </div>
           </div>
           
-          {/* Small Curved Bottom Edge */}
-          <div className="absolute bottom-0 left-0 right-0 h-4 bg-white rounded-t-full"></div>
+          {/* Perfect Curved Bottom Edge */}
+          <div className="absolute bottom-0 left-0 right-0 h-6 bg-white rounded-t-full"></div>
         </section>
 
         <div className="px-4 pt-4 pb-6 space-y-6">
