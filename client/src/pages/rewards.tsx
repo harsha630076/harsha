@@ -350,6 +350,11 @@ export default function Rewards() {
                         {reward.name}
                       </h3>
                       
+                      {/* Description */}
+                      <p className="text-xs text-gray-500 line-clamp-1">
+                        {reward.description}
+                      </p>
+                      
                       {/* Redeem Button with Points */}
                       <Button 
                         size="sm" 
@@ -357,24 +362,20 @@ export default function Rewards() {
                         disabled={((userStats as any)?.points || 0) < reward.pointsCost}
                       >
                         {((userStats as any)?.points || 0) >= reward.pointsCost ? (
-                          <div className="flex items-center justify-between w-full">
-                            <div className="flex items-center">
-                              <Zap className="h-3 w-3 mr-1" />
-                              Redeem Now
-                            </div>
-                            <div className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
-                              {reward.pointsCost} pts
-                            </div>
+                          <div className="flex items-center justify-center w-full space-x-2">
+                            <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
+                              {reward.pointsCost}
+                            </span>
+                            <Zap className="h-3 w-3" />
+                            <span>Redeem</span>
                           </div>
                         ) : (
-                          <div className="flex items-center justify-between w-full">
-                            <div className="flex items-center">
-                              <Shield className="h-3 w-3 mr-1" />
-                              Need More Points
-                            </div>
-                            <div className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
-                              {reward.pointsCost} pts
-                            </div>
+                          <div className="flex items-center justify-center w-full space-x-2">
+                            <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
+                              {reward.pointsCost}
+                            </span>
+                            <Shield className="h-3 w-3" />
+                            <span>Need More</span>
                           </div>
                         )}
                       </Button>
