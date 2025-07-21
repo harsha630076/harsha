@@ -69,13 +69,15 @@ export default function Rewards() {
     }
   };
 
-  // Sort rewards to show recommended items first (iPhone 15 Pro and 4K Dash Cam)
+  // Sort rewards to show recommended items first, then original order starting with reflective stickers
   const sortedRewards = rewards ? [...rewards].sort((a, b) => {
-    // iPhone 15 Pro (id: 1) and 4K Dash Cam (id: 2) first
+    // iPhone 15 Pro (id: 1) first
     if (a.id === 1) return -1;
     if (b.id === 1) return 1;
+    // 4K Dash Cam (id: 2) second
     if (a.id === 2) return -1;
     if (b.id === 2) return 1;
+    // Then continue with original order (reflective sticker id: 114, etc.)
     return a.id - b.id;
   }) : [];
 
