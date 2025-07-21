@@ -282,9 +282,12 @@ export default function Rewards() {
                       <h2 className="text-lg font-black text-white">
                         Karan Shetty
                       </h2>
-                      <div className="flex items-center space-x-1">
-                        <Crown className="h-3 w-3 text-yellow-300" />
-                        <span className="text-xs font-bold text-blue-100">Level {((userStats as any)?.level || 1)}</span>
+                      <div className="flex flex-col space-y-1">
+                        <div className="flex items-center space-x-1">
+                          <Crown className="h-3 w-3 text-yellow-300" />
+                          <span className="text-xs font-bold text-yellow-200">Platinum Tier</span>
+                        </div>
+                        <span className="text-xs text-blue-100">Platinum | Star Contributor</span>
                       </div>
                     </div>
                   </div>
@@ -323,7 +326,7 @@ export default function Rewards() {
                   <div className="flex justify-between items-center mb-2">
                     <div className="flex items-center space-x-1">
                       <Zap className="h-3 w-3 text-yellow-300" />
-                      <span className="text-xs font-bold">Next Level</span>
+                      <span className="text-xs font-bold">Next - Level 6</span>
                     </div>
                     <span className="text-xs text-blue-100">
                       {(userStats as any)?.points || 0} / {(((userStats as any)?.level || 1) + 1) * 500}
