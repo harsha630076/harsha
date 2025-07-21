@@ -62,17 +62,17 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
         >
           {/* Large semi-circular cutout that covers upper half of camera button */}
           <div 
-            className="absolute -top-8 left-1/2 transform -translate-x-1/2 w-20 h-16 bg-white/95"
+            className="absolute -top-10 left-1/2 transform -translate-x-1/2 w-24 h-18 bg-white/95"
             style={{
-              borderRadius: '40px 40px 0 0'
+              borderRadius: '48px 48px 0 0'
             }}
           ></div>
           
           {/* Stroke outline for the cutout that stops before the nav bar */}
           <div 
-            className="absolute -top-8 left-1/2 transform -translate-x-1/2 w-20 h-12"
+            className="absolute -top-10 left-1/2 transform -translate-x-1/2 w-24 h-14"
             style={{
-              borderRadius: '40px 40px 0 0',
+              borderRadius: '48px 48px 0 0',
               border: '2px solid rgba(156, 163, 175, 0.6)',
               borderBottom: 'none',
               background: 'transparent'
