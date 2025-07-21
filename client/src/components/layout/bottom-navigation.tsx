@@ -62,8 +62,9 @@ export default function BottomNavigation({ onReportClick }: BottomNavigationProp
         >
           {/* Large semi-circular cutout with soft shadow */}
           <div 
-            className="absolute -top-10 left-1/2 transform -translate-x-1/2 w-24 h-18 bg-white/95"
+            className="absolute -top-10 left-1/2 transform -translate-x-1/2 w-24 bg-white/95"
             style={{
+              height: '72px',
               borderRadius: '48px 48px 0 0',
               boxShadow: '0 -4px 16px rgba(0, 0, 0, 0.08), 0 -2px 8px rgba(0, 0, 0, 0.04)'
             }}
