@@ -571,59 +571,66 @@ export default function Rewards() {
             </div>
 
             {/* Compact Top 3 Display */}
-            <div className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-xl p-3">
+            <div className="bg-gradient-to-br from-yellow-100 via-orange-50 to-purple-100 rounded-xl p-4 border-2 border-yellow-200/50 shadow-lg">
+              <div className="text-center mb-3">
+                <h3 className="text-sm font-bold text-gray-700 flex items-center justify-center space-x-1">
+                  <Trophy className="h-4 w-4 text-yellow-600" />
+                  <span>Top Contributors</span>
+                  <Trophy className="h-4 w-4 text-yellow-600" />
+                </h3>
+              </div>
               <div className="flex items-center justify-between space-x-2">
                 {/* 1st Place */}
-                <div className="flex items-center space-x-2 flex-1">
+                <div className="flex items-center space-x-2 flex-1 bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-lg p-2 border border-yellow-200">
                   <div className="relative">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-r from-yellow-300 to-yellow-500 p-0.5">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-yellow-300 to-yellow-500 p-0.5 shadow-lg">
                       <img
                         src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"
                         alt="Rajesh Kumar"
                         className="w-full h-full rounded-full object-cover"
                       />
                     </div>
-                    <Crown className="absolute -top-1 -right-1 h-4 w-4 text-yellow-500" />
+                    <Crown className="absolute -top-1 -right-1 h-5 w-5 text-yellow-500 animate-pulse" />
                   </div>
                   <div className="text-left">
-                    <div className="text-sm font-bold text-yellow-600">🥇 Rajesh</div>
-                    <div className="text-xs text-gray-500">8,750 pts</div>
+                    <div className="text-sm font-bold text-yellow-700">🥇 Rajesh</div>
+                    <div className="text-xs font-semibold text-yellow-600">8,750 pts</div>
                   </div>
                 </div>
                 
                 {/* 2nd Place */}
-                <div className="flex items-center space-x-2 flex-1">
+                <div className="flex items-center space-x-2 flex-1 bg-gradient-to-r from-slate-50 to-slate-100 rounded-lg p-2 border border-slate-200">
                   <div className="relative">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-r from-slate-300 to-slate-400 p-0.5">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-slate-300 to-slate-400 p-0.5 shadow-lg">
                       <img
                         src="https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=100&h=100"
                         alt="Priya Sharma"
                         className="w-full h-full rounded-full object-cover"
                       />
                     </div>
-                    <Medal className="absolute -top-1 -right-1 h-4 w-4 text-slate-400" />
+                    <Medal className="absolute -top-1 -right-1 h-5 w-5 text-slate-500" />
                   </div>
                   <div className="text-left">
-                    <div className="text-sm font-bold text-slate-600">🥈 Priya</div>
-                    <div className="text-xs text-gray-500">8,420 pts</div>
+                    <div className="text-sm font-bold text-slate-700">🥈 Priya</div>
+                    <div className="text-xs font-semibold text-slate-600">8,420 pts</div>
                   </div>
                 </div>
                 
                 {/* 3rd Place */}
-                <div className="flex items-center space-x-2 flex-1">
+                <div className="flex items-center space-x-2 flex-1 bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg p-2 border border-orange-200">
                   <div className="relative">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-r from-orange-300 to-orange-500 p-0.5">
+                    <div className="w-12 h-12 rounded-full bg-gradient-to-r from-orange-300 to-orange-500 p-0.5 shadow-lg">
                       <img
                         src="https://images.unsplash.com/photo-1494790108755-2616b612b77c?auto=format&fit=crop&w=100&h=100"
                         alt="Sneha Reddy"
                         className="w-full h-full rounded-full object-cover"
                       />
                     </div>
-                    <Award className="absolute -top-1 -right-1 h-4 w-4 text-orange-500" />
+                    <Award className="absolute -top-1 -right-1 h-5 w-5 text-orange-500" />
                   </div>
                   <div className="text-left">
-                    <div className="text-sm font-bold text-orange-600">🥉 Sneha</div>
-                    <div className="text-xs text-gray-500">7,980 pts</div>
+                    <div className="text-sm font-bold text-orange-700">🥉 Sneha</div>
+                    <div className="text-xs font-semibold text-orange-600">7,980 pts</div>
                   </div>
                 </div>
               </div>
