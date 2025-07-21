@@ -96,203 +96,183 @@ export default function Profile() {
       <TopHUD />
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
-        {/* Profile Header - Vibrant and Joyful */}
-        <section className="bg-gradient-to-br from-emerald-400 via-blue-500 to-purple-600 text-white px-4 py-8 relative overflow-hidden">
-          {/* Background Pattern */}
-          <div className="absolute inset-0 opacity-10">
-            <div className="absolute top-4 left-4 w-16 h-16 rounded-full bg-white animate-pulse"></div>
-            <div className="absolute top-20 right-8 w-8 h-8 rounded-full bg-yellow-300 animate-bounce"></div>
-            <div className="absolute bottom-16 left-12 w-12 h-12 rounded-full bg-pink-300"></div>
-            <div className="absolute bottom-8 right-16 w-6 h-6 rounded-full bg-white animate-ping"></div>
-          </div>
-          
-          <div className="text-center relative z-10">
+        {/* Profile Header - Professional and Clean */}
+        <section className="bg-[var(--police-blue)] text-white px-4 py-6 border-b">
+          <div className="text-center">
             <div className="relative inline-block mb-4">
-              <div className="w-24 h-24 rounded-full p-1 bg-gradient-to-r from-yellow-400 via-pink-500 to-purple-600 shadow-2xl animate-pulse">
-                <img
-                  src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
-                  alt="Profile"
-                  className="w-full h-full rounded-full object-cover"
-                />
-              </div>
+              <img
+                src={user?.profilePicture || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"}
+                alt="Profile"
+                className="w-20 h-20 rounded-full border-3 border-white shadow-lg"
+              />
               <Button 
                 size="sm" 
-                className="absolute -bottom-1 -right-1 w-10 h-10 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 text-white hover:scale-110 transition-transform p-0 shadow-lg"
+                className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-white text-[var(--police-blue)] hover:bg-gray-100 p-0 shadow-md"
               >
                 <Camera className="h-4 w-4" />
               </Button>
             </div>
-            <h1 className="text-2xl font-bold mb-2 text-white drop-shadow-lg">{user?.name}</h1>
-            <p className="text-white/90 text-sm flex items-center justify-center mb-4">
+            <h1 className="text-xl font-semibold mb-1">{user?.name}</h1>
+            <p className="text-white/80 text-sm flex items-center justify-center mb-4">
               <MapPin className="h-4 w-4 mr-1" />
               {user?.location}
             </p>
             
-            {/* Animated Stats Cards */}
-            <div className="flex justify-center space-x-3 mt-6">
-              <div className="bg-white/20 backdrop-blur-sm rounded-2xl px-4 py-3 transform hover:scale-105 transition-all duration-300 shadow-lg">
-                <div className="text-xl font-bold text-white">{userStats?.points || 0}</div>
-                <div className="text-xs text-white/80">Points</div>
+            {/* Clean Stats Row */}
+            <div className="flex justify-center space-x-6 mt-4">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-white">{userStats?.points || 0}</div>
+                <div className="text-xs text-white/70">Points</div>
               </div>
-              <div className="bg-gradient-to-r from-yellow-400 to-orange-500 rounded-2xl px-4 py-3 transform hover:scale-105 transition-all duration-300 shadow-lg">
-                <div className="text-xl font-bold text-white">#{user?.rank || 0}</div>
-                <div className="text-xs text-white/90">Rank</div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-white">#{user?.rank || 0}</div>
+                <div className="text-xs text-white/70">Rank</div>
               </div>
-              <div className="bg-white/20 backdrop-blur-sm rounded-2xl px-4 py-3 transform hover:scale-105 transition-all duration-300 shadow-lg">
-                <div className="text-xl font-bold text-white">{user?.level || 1}</div>
-                <div className="text-xs text-white/80">Level</div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-white">{user?.level || 1}</div>
+                <div className="text-xs text-white/70">Level</div>
               </div>
             </div>
           </div>
         </section>
 
         <div className="px-4 py-6 space-y-6">
-          {/* Progress Card - Fun and Vibrant */}
-          <div className="bg-gradient-to-br from-purple-400 via-pink-500 to-red-500 rounded-3xl p-4 shadow-xl transform hover:scale-105 transition-all duration-300 relative overflow-hidden">
-            <div className="absolute top-2 right-2 w-8 h-8 bg-white/20 rounded-full animate-pulse"></div>
-            <div className="absolute bottom-2 left-2 w-6 h-6 bg-yellow-300/30 rounded-full"></div>
-            
-            <div className="relative z-10">
-              <h3 className="text-white font-bold text-lg flex items-center mb-4">
-                <TrendingUp className="h-6 w-6 mr-2 text-yellow-300" />
+          {/* Progress Card - Clean and Professional */}
+          <Card className="border border-gray-200 shadow-sm bg-white">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center text-gray-900">
+                <TrendingUp className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
                 Level Progress
-              </h3>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
               <div className="space-y-3">
-                <div className="flex justify-between text-sm">
-                  <span className="text-white/90 font-semibold">Level {user?.level || 1}</span>
-                  <span className="text-white/90 font-semibold">Level {(user?.level || 1) + 1}</span>
+                <div className="flex justify-between text-sm text-gray-600">
+                  <span>Level {user?.level || 1}</span>
+                  <span>Level {(user?.level || 1) + 1}</span>
                 </div>
-                <div className="bg-white/20 rounded-full h-4 overflow-hidden">
-                  <div 
-                    className="h-full bg-gradient-to-r from-yellow-300 to-orange-400 rounded-full transition-all duration-500"
-                    style={{ width: `${progressPercentage}%` }}
-                  ></div>
-                </div>
-                <div className="flex justify-between text-xs text-white/80">
+                <Progress value={progressPercentage} className="h-2" />
+                <div className="flex justify-between text-xs text-gray-500">
                   <span>{userStats?.points || 0} points</span>
                   <span>{userStats?.pointsToNextLevel || 500} to next level</span>
                 </div>
               </div>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
 
-          {/* Statistics - Colorful and Playful */}
-          <div className="bg-gradient-to-br from-blue-400 via-cyan-500 to-teal-500 rounded-3xl p-4 shadow-xl transform hover:scale-105 transition-all duration-300 relative overflow-hidden">
-            <div className="absolute -top-4 -right-4 w-16 h-16 bg-white/10 rounded-full"></div>
-            <div className="absolute bottom-4 right-4 w-6 h-6 bg-yellow-300/40 rounded-full animate-bounce"></div>
-            
-            <div className="relative z-10">
-              <h3 className="text-white font-bold text-lg flex items-center mb-4">
-                <FileText className="h-6 w-6 mr-2 text-yellow-300" />
+          {/* Statistics - Clean Grid */}
+          <Card className="border border-gray-200 shadow-sm bg-white">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center text-gray-900">
+                <FileText className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
                 Reporting Statistics
-              </h3>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="text-center p-3 bg-white/20 backdrop-blur-sm rounded-2xl hover:bg-white/30 transition-all">
-                  <div className="text-2xl font-bold text-white">{userStats?.totalReports || 0}</div>
-                  <div className="text-xs text-white/80">Total Reports</div>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="text-center p-4 bg-gray-50 rounded-lg border">
+                  <div className="text-2xl font-bold text-gray-900">{userStats?.totalReports || 0}</div>
+                  <div className="text-sm text-gray-600">Total Reports</div>
                 </div>
-                <div className="text-center p-3 bg-gradient-to-r from-emerald-400 to-green-500 rounded-2xl hover:scale-105 transition-transform shadow-lg">
-                  <div className="text-2xl font-bold text-white">{userStats?.verifiedReports || 0}</div>
-                  <div className="text-xs text-white/90">Verified</div>
+                <div className="text-center p-4 bg-green-50 rounded-lg border border-green-200">
+                  <div className="text-2xl font-bold text-green-600">{userStats?.verifiedReports || 0}</div>
+                  <div className="text-sm text-green-600">Verified</div>
                 </div>
-                <div className="text-center p-3 bg-gradient-to-r from-amber-400 to-orange-500 rounded-2xl hover:scale-105 transition-transform shadow-lg">
-                  <div className="text-2xl font-bold text-white">{userStats?.pendingReports || 0}</div>
-                  <div className="text-xs text-white/90">Pending</div>
+                <div className="text-center p-4 bg-amber-50 rounded-lg border border-amber-200">
+                  <div className="text-2xl font-bold text-amber-600">{userStats?.pendingReports || 0}</div>
+                  <div className="text-sm text-amber-600">Pending</div>
                 </div>
-                <div className="text-center p-3 bg-white/20 backdrop-blur-sm rounded-2xl hover:bg-white/30 transition-all">
-                  <div className="text-2xl font-bold text-white">
+                <div className="text-center p-4 bg-blue-50 rounded-lg border border-blue-200">
+                  <div className="text-2xl font-bold text-blue-600">
                     {userStats?.verifiedReports ? Math.round((userStats.verifiedReports / userStats.totalReports) * 100) : 0}%
                   </div>
-                  <div className="text-xs text-white/80">Success Rate</div>
+                  <div className="text-sm text-blue-600">Success Rate</div>
                 </div>
               </div>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
 
-          {/* Achievements - Golden and Celebrative */}
-          <div className="bg-gradient-to-br from-yellow-400 via-orange-500 to-red-500 rounded-3xl p-4 shadow-xl transform hover:scale-105 transition-all duration-300 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full -mr-10 -mt-10"></div>
-            <div className="absolute bottom-2 left-4 w-4 h-4 bg-white/30 rounded-full animate-ping"></div>
-            
-            <div className="relative z-10">
-              <h3 className="text-white font-bold text-lg flex items-center mb-4">
-                <Award className="h-6 w-6 mr-2 text-yellow-200" />
+          {/* Achievements - Clean List */}
+          <Card className="border border-gray-200 shadow-sm bg-white">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center text-gray-900">
+                <Award className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
                 Achievements
-              </h3>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
               <div className="space-y-3">
                 {achievements.map((achievement) => {
                   const Icon = achievement.icon;
                   return (
                     <div 
                       key={achievement.id} 
-                      className={`flex items-center space-x-3 p-3 rounded-2xl transition-all hover:scale-105 ${
-                        achievement.earned ? 'bg-white/30 backdrop-blur-sm border border-white/40' : 'bg-white/10 backdrop-blur-sm border border-white/20'
+                      className={`flex items-center space-x-3 p-3 rounded-lg border ${
+                        achievement.earned ? 'bg-green-50 border-green-200' : 'bg-gray-50 border-gray-200'
                       }`}
                     >
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-lg ${
-                        achievement.earned ? 'bg-gradient-to-r from-green-400 to-emerald-500' : 'bg-white/20'
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                        achievement.earned ? 'bg-green-500' : 'bg-gray-400'
                       }`}>
-                        <Icon className="h-6 w-6 text-white" />
+                        <Icon className="h-5 w-5 text-white" />
                       </div>
                       <div className="flex-1">
-                        <div className="font-bold text-white">{achievement.title}</div>
-                        <div className="text-sm text-white/80">{achievement.description}</div>
+                        <div className="font-medium text-gray-800">{achievement.title}</div>
+                        <div className="text-xs text-gray-600">{achievement.description}</div>
                         {achievement.earned && achievement.date && (
-                          <div className="text-xs text-yellow-200 mt-1">
+                          <div className="text-xs text-green-600 mt-1">
                             Earned on {new Date(achievement.date).toLocaleDateString()}
                           </div>
                         )}
                       </div>
                       {achievement.earned && (
-                        <CheckCircle className="h-6 w-6 text-green-300" />
+                        <CheckCircle className="h-5 w-5 text-green-500" />
                       )}
                     </div>
                   );
                 })}
               </div>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
 
-          {/* Account Actions - Clean and Modern */}
-          <div className="bg-gradient-to-br from-slate-600 via-slate-700 to-gray-800 rounded-3xl p-4 shadow-xl transform hover:scale-105 transition-all duration-300 relative overflow-hidden">
-            <div className="absolute top-4 right-4 w-12 h-12 bg-white/5 rounded-full"></div>
-            <div className="absolute bottom-0 left-0 w-8 h-8 bg-blue-400/20 rounded-full -ml-4 -mb-4"></div>
-            
-            <div className="relative z-10">
-              <h3 className="text-white font-bold text-lg flex items-center mb-4">
-                <Settings className="h-6 w-6 mr-2 text-blue-400" />
+          {/* Account Actions */}
+          <Card className="border border-gray-200 shadow-sm bg-white">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center text-gray-900">
+                <Settings className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
                 Account
-              </h3>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
               <div className="space-y-3">
-                <Button className="w-full bg-white/20 hover:bg-white/30 text-white border-white/30 justify-start">
+                <Button variant="outline" className="w-full justify-start">
                   <Edit className="h-4 w-4 mr-2" />
                   Edit Profile
                 </Button>
-                <Button className="w-full bg-white/20 hover:bg-white/30 text-white border-white/30 justify-start">
+                <Button variant="outline" className="w-full justify-start">
                   <Settings className="h-4 w-4 mr-2" />
                   Settings
                 </Button>
-                <Button className="w-full bg-red-500/80 hover:bg-red-600 text-white border-red-400 justify-start">
+                <Button variant="outline" className="w-full justify-start text-red-600 border-red-200 hover:bg-red-50">
                   <LogOut className="h-4 w-4 mr-2" />
                   Sign Out
                 </Button>
               </div>
-            </div>
-          </div>
+            </CardContent>
+          </Card>
 
-          {/* Support - Compact and Fun */}
-          <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-3xl p-4 shadow-xl">
-            <h3 className="font-bold text-white mb-2 flex items-center">
-              <span className="text-lg">🚀</span>
-              <span className="ml-2">Need Help?</span>
-            </h3>
-            <p className="text-white/90 text-sm mb-3">
-              Contact our support team for assistance with the app or reporting issues.
-            </p>
-            <Button className="bg-white text-indigo-600 hover:bg-white/90 font-semibold rounded-xl">
-              Contact Support
-            </Button>
-          </div>
+          {/* Support */}
+          <Card className="border border-gray-200 shadow-sm bg-gray-50">
+            <CardContent className="p-4">
+              <h3 className="font-medium text-gray-900 mb-2">Need Help?</h3>
+              <p className="text-sm text-gray-600 mb-3">
+                Contact our support team for assistance with the app or reporting issues.
+              </p>
+              <Button size="sm" className="bg-[var(--police-blue)] hover:bg-[var(--police-light)]">
+                Contact Support
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </main>
 
