@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import TopHUD from "@/components/layout/top-hud";
 import BottomNavigation from "@/components/layout/bottom-navigation";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,6 +22,9 @@ import { Link } from "wouter";
 const CURRENT_USER_ID = 1;
 
 export default function Home() {
+  // Force refresh user data
+  queryClient.invalidateQueries({ queryKey: ["/api/users", CURRENT_USER_ID] });
+  
   const { data: userStats, isLoading: isLoadingStats } = useQuery({
     queryKey: ["/api/users", CURRENT_USER_ID, "stats"],
   });
