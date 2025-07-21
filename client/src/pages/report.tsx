@@ -17,7 +17,6 @@ import { MapPin, Send, Camera, Image, RotateCcw, Check, X } from "lucide-react";
 import { useLocation } from "wouter";
 
 const reportSchema = z.object({
-  title: z.string().min(5, "Title must be at least 5 characters"),
   description: z.string().min(10, "Description must be at least 10 characters"),
   location: z.string().min(3, "Location is required"),
   violationType: z.string().min(1, "Violation type is required"),
@@ -46,7 +45,6 @@ export default function Report() {
   const form = useForm<ReportFormData>({
     resolver: zodResolver(reportSchema),
     defaultValues: {
-      title: "",
       description: "",
       location: userLocation,
       violationType: "",
@@ -173,7 +171,9 @@ export default function Report() {
   const createReportMutation = useMutation({
     mutationFn: async (data: ReportFormData) => {
       const formData = new FormData();
-      formData.append("title", data.title);
+      // Generate title from violation type
+      const violationLabel = violationTypes.find(v => v.value === data.violationType)?.label || "Traffic Violation";
+      formData.append("title", violationLabel);
       formData.append("description", data.description);
       formData.append("location", data.location);
       formData.append("violationType", data.violationType);
@@ -354,14 +354,58 @@ export default function Report() {
           )}
         </CardHeader>
         <CardContent>
-          {selectedFile && (
-            <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-              <p className="text-sm text-green-800">✓ Evidence uploaded successfully</p>
-            </div>
-          )}
-          
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              {/* Evidence Thumbnail */}
+              {selectedFile && (
+                <div className="space-y-3">
+                  <label className="text-sm font-medium text-gray-700">Evidence</label>
+                  <div className="relative">
+                    {selectedFile.type.startsWith('image/') ? (
+                      <img
+                        src={URL.createObjectURL(selectedFile)}
+                        alt="Evidence"
+                        className="w-full h-48 object-cover rounded-lg border border-gray-200"
+                      />
+                    ) : (
+                      <div className="w-full h-48 bg-gray-100 rounded-lg border border-gray-200 flex items-center justify-center">
+                        <div className="text-center">
+                          <Camera className="h-8 w-8 mx-auto text-gray-400 mb-2" />
+                          <p className="text-sm text-gray-600">Video Evidence</p>
+                          <p className="text-xs text-gray-500">{selectedFile.name}</p>
+                        </div>
+                      </div>
+                    )}
+                    <div className="absolute top-2 right-2 bg-green-500 text-white p-1 rounded-full">
+                      <Check className="h-3 w-3" />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Location */}
+              {selectedFile && (
+                <FormField
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="flex items-center">
+                        <MapPin className="h-4 w-4 mr-1" />
+                        Location
+                      </FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Enter location (e.g., Bandra West, Mumbai)"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
               {/* Violation Type */}
               <FormField
                 control={form.control}
@@ -388,24 +432,6 @@ export default function Report() {
                 )}
               />
 
-              {/* Title */}
-              <FormField
-                control={form.control}
-                name="title"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Report Title</FormLabel>
-                    <FormControl>
-                      <Input 
-                        placeholder="Brief title of the violation"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
               {/* Description */}
               <FormField
                 control={form.control}
@@ -417,24 +443,6 @@ export default function Report() {
                       <Textarea 
                         placeholder="Describe what happened in detail"
                         className="min-h-[100px]"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              {/* Location */}
-              <FormField
-                control={form.control}
-                name="location"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Location</FormLabel>
-                    <FormControl>
-                      <Input 
-                        placeholder="Enter location (e.g., Bandra West, Mumbai)"
                         {...field}
                       />
                     </FormControl>
