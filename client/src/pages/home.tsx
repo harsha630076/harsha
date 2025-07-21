@@ -70,9 +70,9 @@ export default function Home() {
       
       <main className="max-w-md mx-auto bg-white min-h-screen pb-20">
         {/* User Welcome Section with Arc Design */}
-        <section className="relative overflow-hidden bg-[#004182]">
+        <section className="relative bg-[#004182] pb-8">
           {/* Content */}
-          <div className="relative px-6 py-8 pb-16">
+          <div className="px-6 py-8">
             <p className="text-blue-100 mb-4 text-sm">Welcome back! Keep making our roads safer.</p>
             <div className="flex items-center space-x-4">
               <div className="relative">
@@ -93,13 +93,8 @@ export default function Home() {
             </div>
           </div>
           
-          {/* Outward Arc Bottom */}
-          <div className="absolute bottom-0 left-0 w-full h-12 overflow-hidden">
-            <div 
-              className="w-full h-24 rounded-b-[100px]" 
-              style={{ backgroundColor: '#2094f3' }}
-            ></div>
-          </div>
+          {/* Simple Arc Bottom */}
+          <div className="w-full h-8 bg-[#2094f3] rounded-t-[50px]"></div>
         </section>
 
         {/* Your Impact Card */}
