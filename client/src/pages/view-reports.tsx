@@ -236,10 +236,10 @@ export default function ViewReports() {
                       </h3>
                       <div className="space-y-2">
                         <div className="text-sm text-gray-700">
-                          <span className="font-medium">Name:</span> Anonymous Citizen
+                          <span className="font-medium">Name:</span> Rajesh Kumar
                         </div>
                         <div className="text-sm text-gray-700">
-                          <span className="font-medium">Contact:</span> +91 ****-***-789
+                          <span className="font-medium">Contact:</span> +91 9876-543-210
                         </div>
                         <div className="text-sm text-gray-700">
                           <span className="font-medium">Reported:</span> {new Date(report.createdAt).toLocaleDateString('en-IN', { 
