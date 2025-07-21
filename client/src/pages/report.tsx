@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { MapPin, Send, Camera, Image, RotateCcw, Check, X, FileText, AlertTriangle, Navigation } from "lucide-react";
 import { useLocation } from "wouter";
@@ -110,6 +110,16 @@ export default function Report() {
       form.setValue('coordinates', userCoordinates);
     }
   }, [userCoordinates, form]);
+
+  // Auto-show overlay when on report page and no file selected
+  useEffect(() => {
+    if (currentStep === 'selection' && !selectedFile) {
+      const timer = setTimeout(() => {
+        setShowCameraOptions(true);
+      }, 500); // Small delay for better UX
+      return () => clearTimeout(timer);
+    }
+  }, [currentStep, selectedFile]);
 
   const startCamera = async () => {
     try {
@@ -267,16 +277,8 @@ export default function Report() {
         <AlertTriangle className="h-24 w-24 mx-auto text-red-500 mb-6" />
         <h1 className="text-2xl font-bold text-gray-800 mb-3">Report Traffic Violation</h1>
         <p className="text-gray-600 text-lg mb-2">Help make roads safer for everyone</p>
-        <p className="text-gray-500 text-sm">Tap the button below to get started</p>
+        <p className="text-gray-500 text-sm">Tap the Report button below to get started</p>
       </div>
-      
-      {/* Floating Action Button */}
-      <Button
-        onClick={() => setShowCameraOptions(true)}
-        className="fixed bottom-24 right-6 h-16 w-16 rounded-full bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white shadow-lg z-50"
-      >
-        <Camera className="h-8 w-8" />
-      </Button>
       
       <input
         ref={fileInputRef}
@@ -519,12 +521,14 @@ export default function Report() {
 
       {/* Camera Options Overlay */}
       <Dialog open={showCameraOptions} onOpenChange={setShowCameraOptions}>
-        <DialogContent className="max-w-sm mx-auto">
+        <DialogContent className="max-w-sm mx-auto bottom-24 fixed translate-x-0 translate-y-0">
           <DialogHeader>
             <DialogTitle className="text-center text-lg font-semibold text-gray-800">
               Add Evidence
             </DialogTitle>
-            <p className="text-center text-sm text-gray-600">Choose how to provide evidence</p>
+            <DialogDescription className="text-center text-sm text-gray-600">
+              Choose how to provide evidence for your report
+            </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4 mt-4">
