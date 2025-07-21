@@ -172,7 +172,7 @@ export default function Profile() {
 
         <div className="px-4 pt-4 pb-6 space-y-6">
           {/* Enhanced Progress Card with Icons */}
-          <Card className="border border-gray-200 shadow-sm bg-white">
+          <Card className="border border-gray-200 shadow-sm bg-gradient-to-br from-gray-50 to-white">
             <CardContent className="p-4">
               <div className="space-y-4">
                 {/* Modern Progress Header */}
