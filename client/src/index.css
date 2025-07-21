@@ -74,6 +74,15 @@
   .bg-police-blue {
     background-color: var(--police-blue);
   }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
   
   .police-light {
     color: var(--police-light);
