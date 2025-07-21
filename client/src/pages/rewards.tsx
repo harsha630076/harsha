@@ -279,8 +279,8 @@ export default function Rewards() {
                       </div>
                     </div>
                     <div className="flex-1">
-                      <h2 className="text-lg font-black bg-gradient-to-r from-yellow-300 to-orange-300 bg-clip-text text-transparent">
-                        {(user as any)?.name || (user as any)?.username || "User"}
+                      <h2 className="text-lg font-black text-white">
+                        Karan Shetty
                       </h2>
                       <div className="flex items-center space-x-1">
                         <Crown className="h-3 w-3 text-yellow-300" />
