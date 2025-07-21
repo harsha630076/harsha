@@ -461,9 +461,9 @@ export default function Home() {
 
       {/* Report Bottom Sheet Overlay */}
       {showReportOverlay && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-end">
+        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-end justify-center">
           <div 
-            className="w-full bg-white rounded-t-3xl shadow-2xl animate-in slide-in-from-bottom duration-300 ease-out"
+            className="w-full max-w-md mx-4 bg-white rounded-t-3xl shadow-2xl animate-in slide-in-from-bottom duration-300 ease-out"
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
           >
             {/* Handle Bar */}
