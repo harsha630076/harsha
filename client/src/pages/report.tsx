@@ -13,12 +13,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { MapPin, Send, Camera, Image, RotateCcw, Check, X } from "lucide-react";
+import { MapPin, Send, Camera, Image, RotateCcw, Check, X, FileText, AlertTriangle, Navigation } from "lucide-react";
 import { useLocation } from "wouter";
 
 const reportSchema = z.object({
   description: z.string().min(10, "Description must be at least 10 characters"),
   location: z.string().min(3, "Location is required"),
+  coordinates: z.string().optional(),
   violationType: z.string().min(1, "Violation type is required"),
 });
 
@@ -35,6 +36,7 @@ export default function Report() {
   const [currentStep, setCurrentStep] = useState<ReportStep>('selection');
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<string>('');
+  const [userCoordinates, setUserCoordinates] = useState<string>('');
   const [currentTime, setCurrentTime] = useState<string>('');
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -47,6 +49,7 @@ export default function Report() {
     defaultValues: {
       description: "",
       location: userLocation,
+      coordinates: userCoordinates,
       violationType: "",
     },
   });
@@ -63,16 +66,29 @@ export default function Report() {
         navigator.geolocation.getCurrentPosition(
           (position) => {
             const { latitude, longitude } = position.coords;
-            // For demo, we'll use a mock location service
-            setUserLocation(`${latitude.toFixed(6)}, ${longitude.toFixed(6)}`);
+            const coordinates = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+            setUserCoordinates(coordinates);
+            
+            // Mock reverse geocoding for area name
+            const mockAreas = [
+              'Bandra West, Mumbai',
+              'Koramangala, Bangalore',
+              'CP, New Delhi',
+              'Park Street, Kolkata',
+              'Anna Nagar, Chennai'
+            ];
+            const randomArea = mockAreas[Math.floor(Math.random() * mockAreas.length)];
+            setUserLocation(randomArea);
           },
           (error) => {
             console.error('Error getting location:', error);
             setUserLocation('Location not available');
+            setUserCoordinates('Coordinates not available');
           }
         );
       } else {
         setUserLocation('Geolocation not supported');
+        setUserCoordinates('Coordinates not available');
       }
     };
 
@@ -80,12 +96,18 @@ export default function Report() {
     getCurrentLocation();
   }, []);
 
-  // Update form location when userLocation changes
+  // Update form location and coordinates when they change
   useEffect(() => {
     if (userLocation) {
       form.setValue('location', userLocation);
     }
   }, [userLocation, form]);
+
+  useEffect(() => {
+    if (userCoordinates) {
+      form.setValue('coordinates', userCoordinates);
+    }
+  }, [userCoordinates, form]);
 
   const startCamera = async () => {
     try {
@@ -171,11 +193,13 @@ export default function Report() {
   const createReportMutation = useMutation({
     mutationFn: async (data: ReportFormData) => {
       const formData = new FormData();
-      // Generate title from violation type
-      const violationLabel = violationTypes.find(v => v.value === data.violationType)?.label || "Traffic Violation";
-      formData.append("title", violationLabel);
+      // Use standard title
+      formData.append("title", "Traffic Violation Report Details");
       formData.append("description", data.description);
       formData.append("location", data.location);
+      if (data.coordinates) {
+        formData.append("coordinates", data.coordinates);
+      }
       formData.append("violationType", data.violationType);
       formData.append("userId", CURRENT_USER_ID.toString());
       
@@ -238,17 +262,17 @@ export default function Report() {
   const renderSelection = () => (
     <div className="px-4 py-6">
       <Card className="border border-gray-100 shadow-md">
-        <CardHeader>
-          <CardTitle className="text-xl font-semibold text-gray-800 flex items-center">
-            <Camera className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
+        <CardHeader className="bg-gradient-to-r from-red-500 to-red-600 text-white rounded-t-lg">
+          <CardTitle className="text-xl font-semibold flex items-center">
+            <AlertTriangle className="h-6 w-6 mr-2" />
             Report Traffic Violation
           </CardTitle>
-          <p className="text-sm text-gray-600">Choose how to add evidence</p>
+          <p className="text-red-100">Help make roads safer for everyone</p>
         </CardHeader>
         <CardContent className="space-y-4">
           <Button
             onClick={startCamera}
-            className="w-full h-16 text-lg bg-[#115cc5] hover:bg-[#0d4a9f] text-white flex items-center justify-center space-x-3"
+            className="w-full h-16 text-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white flex items-center justify-center space-x-3 shadow-lg"
           >
             <Camera className="h-6 w-6" />
             <span>Open Camera</span>
@@ -257,9 +281,9 @@ export default function Report() {
           <Button
             onClick={openGallery}
             variant="outline"
-            className="w-full h-16 text-lg border-[#115cc5] text-[#115cc5] hover:bg-[#115cc5] hover:text-white flex items-center justify-center space-x-3"
+            className="w-full h-16 text-lg border-2 border-purple-300 bg-gradient-to-r from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 text-purple-800 flex items-center justify-center space-x-3"
           >
-            <Image className="h-6 w-6" />
+            <Image className="h-6 w-6 text-purple-600" />
             <span>Open Gallery</span>
           </Button>
           
@@ -344,13 +368,13 @@ export default function Report() {
   const renderForm = () => (
     <div className="px-4 py-6">
       <Card className="border border-gray-100 shadow-md">
-        <CardHeader>
-          <CardTitle className="text-xl font-semibold text-gray-800 flex items-center">
-            <MapPin className="h-5 w-5 mr-2 text-[var(--police-blue)]" />
+        <CardHeader className="bg-gradient-to-r from-green-500 to-green-600 text-white rounded-t-lg">
+          <CardTitle className="text-xl font-semibold flex items-center">
+            <FileText className="h-6 w-6 mr-2" />
             Report Details
           </CardTitle>
           {currentTime && (
-            <p className="text-sm text-gray-600">Time: {currentTime}</p>
+            <p className="text-green-100">Time: {currentTime}</p>
           )}
         </CardHeader>
         <CardContent>
@@ -385,25 +409,39 @@ export default function Report() {
 
               {/* Location */}
               {selectedFile && (
-                <FormField
-                  control={form.control}
-                  name="location"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center">
-                        <MapPin className="h-4 w-4 mr-1" />
-                        Location
-                      </FormLabel>
-                      <FormControl>
-                        <Input 
-                          placeholder="Enter location (e.g., Bandra West, Mumbai)"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
+                <div className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="location"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="flex items-center text-orange-700">
+                          <MapPin className="h-4 w-4 mr-1" />
+                          Area Name
+                        </FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Enter location (e.g., Bandra West, Mumbai)"
+                            {...field}
+                            className="border-orange-200 focus:border-orange-400"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  {/* Coordinates Display */}
+                  {userCoordinates && (
+                    <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
+                      <label className="flex items-center text-sm font-medium text-orange-700 mb-1">
+                        <Navigation className="h-4 w-4 mr-1" />
+                        Coordinates
+                      </label>
+                      <p className="text-sm text-orange-600 font-mono">{userCoordinates}</p>
+                    </div>
                   )}
-                />
+                </div>
               )}
 
               {/* Violation Type */}
@@ -412,10 +450,13 @@ export default function Report() {
                 name="violationType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Violation Type</FormLabel>
+                    <FormLabel className="flex items-center text-red-700">
+                      <AlertTriangle className="h-4 w-4 mr-1" />
+                      Violation Type
+                    </FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="border-red-200 focus:border-red-400">
                           <SelectValue placeholder="Select violation type" />
                         </SelectTrigger>
                       </FormControl>
@@ -438,11 +479,14 @@ export default function Report() {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Description</FormLabel>
+                    <FormLabel className="flex items-center text-blue-700">
+                      <FileText className="h-4 w-4 mr-1" />
+                      Description
+                    </FormLabel>
                     <FormControl>
                       <Textarea 
                         placeholder="Describe what happened in detail"
-                        className="min-h-[100px]"
+                        className="min-h-[100px] border-blue-200 focus:border-blue-400"
                         {...field}
                       />
                     </FormControl>
