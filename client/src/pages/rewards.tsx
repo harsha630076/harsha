@@ -384,7 +384,7 @@ export default function Rewards() {
                 <div className="group bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden border border-gray-100">
                   <div className="relative overflow-hidden">
                     <img
-                      src="https://images.unsplash.com/photo-1606983340126-99ab4feaa64a?w=300&h=200&fit=crop&auto=format"
+                      src="/attached_assets/image_1753102030444.png"
                       alt="4K Dash Cam"
                       className="w-full h-32 object-cover transition-transform duration-300 group-hover:scale-105"
                     />
