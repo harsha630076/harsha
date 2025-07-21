@@ -317,9 +317,135 @@ export default function Rewards() {
               ))}
             </div>
 
-            {/* Rewards Grid - Modern Design */}
-            <div className="max-h-96 overflow-y-auto scrollbar-hide">
-              <div className="grid grid-cols-2 gap-4 pr-2">
+            {/* Favorites Section */}
+            <div className="space-y-4">
+              <div className="flex items-center space-x-2">
+                <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
+                <h3 className="text-lg font-bold text-gray-900">Favorites</h3>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                {/* iPhone 15 Pro */}
+                <div className="group bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden border border-gray-100">
+                  <div className="relative overflow-hidden">
+                    <img
+                      src="https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=300&h=200&fit=crop&auto=format"
+                      alt="iPhone 15 Pro"
+                      className="w-full h-32 object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div className="absolute top-3 right-3">
+                      <Badge variant="secondary" className="text-xs px-2 py-1 font-medium backdrop-blur-sm shadow-sm bg-blue-100 text-blue-800 border-blue-200">
+                        Electronics
+                      </Badge>
+                    </div>
+                    <div className="absolute top-3 left-3">
+                      <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                    </div>
+                  </div>
+                  
+                  <div className="p-4 space-y-3">
+                    <div className="space-y-1">
+                      <h3 className="font-bold text-gray-900 text-sm leading-tight line-clamp-1">
+                        iPhone 15 Pro
+                      </h3>
+                      <p className="text-xs text-gray-500 line-clamp-1">
+                        Latest flagship smartphone
+                      </p>
+                    </div>
+                    
+                    <Button 
+                      size="sm" 
+                      className="w-full h-10 text-sm font-medium bg-gradient-to-r from-[var(--police-blue)] to-blue-600 hover:from-blue-600 hover:to-[var(--police-blue)] shadow-md hover:shadow-lg transition-all duration-300"
+                      disabled={((userStats as any)?.points || 0) < 50000}
+                    >
+                      {((userStats as any)?.points || 0) >= 50000 ? (
+                        <div className="flex items-center justify-center w-full space-x-2">
+                          <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
+                            50,000
+                          </span>
+                          <Zap className="h-3 w-3" />
+                          <span>Redeem</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-center w-full space-x-2">
+                          <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
+                            50,000
+                          </span>
+                          <Shield className="h-3 w-3" />
+                          <span>Need More</span>
+                        </div>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+
+                {/* 4K Dash Cam */}
+                <div className="group bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden border border-gray-100">
+                  <div className="relative overflow-hidden">
+                    <img
+                      src="https://images.unsplash.com/photo-1606983340126-99ab4feaa64a?w=300&h=200&fit=crop&auto=format"
+                      alt="4K Dash Cam"
+                      className="w-full h-32 object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div className="absolute top-3 right-3">
+                      <Badge variant="secondary" className="text-xs px-2 py-1 font-medium backdrop-blur-sm shadow-sm bg-red-100 text-red-800 border-red-200">
+                        Automotive
+                      </Badge>
+                    </div>
+                    <div className="absolute top-3 left-3">
+                      <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
+                    </div>
+                  </div>
+                  
+                  <div className="p-4 space-y-3">
+                    <div className="space-y-1">
+                      <h3 className="font-bold text-gray-900 text-sm leading-tight line-clamp-1">
+                        4K Dash Cam
+                      </h3>
+                      <p className="text-xs text-gray-500 line-clamp-1">
+                        High-quality car security camera
+                      </p>
+                    </div>
+                    
+                    <Button 
+                      size="sm" 
+                      className="w-full h-10 text-sm font-medium bg-gradient-to-r from-[var(--police-blue)] to-blue-600 hover:from-blue-600 hover:to-[var(--police-blue)] shadow-md hover:shadow-lg transition-all duration-300"
+                      disabled={((userStats as any)?.points || 0) < 15000}
+                    >
+                      {((userStats as any)?.points || 0) >= 15000 ? (
+                        <div className="flex items-center justify-center w-full space-x-2">
+                          <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
+                            15,000
+                          </span>
+                          <Zap className="h-3 w-3" />
+                          <span>Redeem</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-center w-full space-x-2">
+                          <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
+                            15,000
+                          </span>
+                          <Shield className="h-3 w-3" />
+                          <span>Need More</span>
+                        </div>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* All Rewards Section */}
+            <div className="space-y-4">
+              <div className="flex items-center space-x-2">
+                <Gift className="h-5 w-5 text-[var(--police-blue)]" />
+                <h3 className="text-lg font-bold text-gray-900">All Rewards</h3>
+              </div>
+              
+              <div className="max-h-96 overflow-y-auto scrollbar-hide">
+                <div className="grid grid-cols-2 gap-4 pr-2">
                 {filteredRewards?.map((reward: any) => (
                   <div key={reward.id} className="group bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 overflow-hidden border border-gray-100">
                     {/* Image Section */}
@@ -395,6 +521,7 @@ export default function Rewards() {
                 </ul>
               </CardContent>
             </Card>
+            </div>
           </div>
         )}
 
