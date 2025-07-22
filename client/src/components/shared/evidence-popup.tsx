@@ -1,25 +1,38 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Camera, Image } from "lucide-react";
+import { useLocation } from "wouter";
 
 interface EvidencePopupProps {
   isOpen: boolean;
   onClose: () => void;
+  onCameraSelect?: () => void;
+  onGallerySelect?: () => void;
 }
 
-export default function EvidencePopup({ isOpen, onClose }: EvidencePopupProps) {
+export default function EvidencePopup({ isOpen, onClose, onCameraSelect, onGallerySelect }: EvidencePopupProps) {
+  const [, setLocation] = useLocation();
+  
   if (!isOpen) return null;
 
   const handleCameraClick = () => {
     onClose();
-    // Navigate to camera functionality
-    window.location.href = '/report';
+    if (onCameraSelect) {
+      onCameraSelect();
+    } else {
+      // Navigate to report page with camera intent
+      setLocation('/report?camera=true');
+    }
   };
 
   const handleGalleryClick = () => {
     onClose();
-    // Navigate to gallery functionality
-    window.location.href = '/report';
+    if (onGallerySelect) {
+      onGallerySelect();
+    } else {
+      // Navigate to report page with gallery intent
+      setLocation('/report?gallery=true');
+    }
   };
 
   return (

@@ -32,7 +32,7 @@ const CURRENT_USER_ID = 1;
 type ReportStep = 'selection' | 'camera' | 'preview' | 'form';
 
 export default function Report() {
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [currentStep, setCurrentStep] = useState<ReportStep>('selection');
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
@@ -111,16 +111,6 @@ export default function Report() {
     }
   }, [userCoordinates, form]);
 
-  // Auto-show overlay when on report page and no file selected
-  useEffect(() => {
-    if (currentStep === 'selection' && !selectedFile) {
-      const timer = setTimeout(() => {
-        setShowCameraOptions(true);
-      }, 500); // Small delay for better UX
-      return () => clearTimeout(timer);
-    }
-  }, [currentStep, selectedFile]);
-
   const startCamera = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ 
@@ -140,6 +130,39 @@ export default function Report() {
       });
     }
   };
+
+  const openGallery = () => {
+    fileInputRef.current?.click();
+  };
+
+  // Check URL parameters for auto-triggering camera or gallery
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const cameraParam = urlParams.get('camera');
+    const galleryParam = urlParams.get('gallery');
+    
+    if (cameraParam === 'true') {
+      // Auto-start camera
+      startCamera();
+      // Clear URL parameters
+      window.history.replaceState({}, '', '/report');
+    } else if (galleryParam === 'true') {
+      // Auto-open gallery
+      setTimeout(() => openGallery(), 100);
+      // Clear URL parameters
+      window.history.replaceState({}, '', '/report');
+    }
+  }, []);
+
+  // Auto-show overlay when on report page and no file selected
+  useEffect(() => {
+    if (currentStep === 'selection' && !selectedFile) {
+      const timer = setTimeout(() => {
+        setShowCameraOptions(true);
+      }, 500); // Small delay for better UX
+      return () => clearTimeout(timer);
+    }
+  }, [currentStep, selectedFile]);
 
   const capturePhoto = () => {
     if (videoRef.current && canvasRef.current) {
@@ -177,10 +200,6 @@ export default function Report() {
       setSelectedFile(file);
       setCurrentStep('form');
     }
-  };
-
-  const openGallery = () => {
-    fileInputRef.current?.click();
   };
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
