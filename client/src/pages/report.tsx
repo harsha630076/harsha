@@ -147,8 +147,28 @@ export default function Report() {
       // Clear URL parameters
       window.history.replaceState({}, '', '/report');
     } else if (galleryParam === 'true') {
-      // Auto-open gallery
-      setTimeout(() => openGallery(), 100);
+      // Check if file was selected from gallery
+      const fileData = sessionStorage.getItem('selectedFile');
+      if (fileData) {
+        try {
+          const { name, type, data } = JSON.parse(fileData);
+          // Convert base64 back to file
+          fetch(data)
+            .then(res => res.blob())
+            .then(blob => {
+              const file = new File([blob], name, { type });
+              setSelectedFile(file);
+              setCurrentStep('form');
+            });
+          // Clear session storage
+          sessionStorage.removeItem('selectedFile');
+        } catch (error) {
+          console.error('Error processing gallery file:', error);
+        }
+      } else {
+        // Fallback: open gallery if no file in session storage
+        setTimeout(() => openGallery(), 100);
+      }
       // Clear URL parameters
       window.history.replaceState({}, '', '/report');
     }

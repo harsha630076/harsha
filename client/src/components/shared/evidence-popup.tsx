@@ -15,13 +15,24 @@ export default function EvidencePopup({ isOpen, onClose, onCameraSelect, onGalle
   
   if (!isOpen) return null;
 
-  const handleCameraClick = () => {
+  const handleCameraClick = async () => {
     onClose();
     if (onCameraSelect) {
       onCameraSelect();
     } else {
-      // Navigate to report page with camera intent
-      setLocation('/report?camera=true');
+      // Directly request camera permission and start camera
+      try {
+        await navigator.mediaDevices.getUserMedia({ 
+          video: { facingMode: 'environment' }, 
+          audio: false 
+        });
+        // Navigate to report page with camera intent if permission granted
+        setLocation('/report?camera=true');
+      } catch (error) {
+        console.error('Camera permission denied:', error);
+        // Still navigate to report page to show error
+        setLocation('/report?camera=true');
+      }
     }
   };
 
@@ -30,8 +41,27 @@ export default function EvidencePopup({ isOpen, onClose, onCameraSelect, onGalle
     if (onGallerySelect) {
       onGallerySelect();
     } else {
-      // Navigate to report page with gallery intent
-      setLocation('/report?gallery=true');
+      // Create a temporary file input to trigger file picker
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = 'image/*,video/*';
+      fileInput.onchange = (event: any) => {
+        const file = event.target.files?.[0];
+        if (file) {
+          // Store file in sessionStorage temporarily and navigate
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            sessionStorage.setItem('selectedFile', JSON.stringify({
+              name: file.name,
+              type: file.type,
+              data: e.target?.result
+            }));
+            setLocation('/report?gallery=true');
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+      fileInput.click();
     }
   };
 
