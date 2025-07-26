@@ -10,6 +10,7 @@ import Report from "@/pages/report";
 import ViewReports from "@/pages/view-reports";
 import Rewards from "@/pages/rewards";
 import Profile from "@/pages/profile";
+import Notifications from "@/pages/notifications";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/view-reports" component={ViewReports} />
       <Route path="/rewards" component={Rewards} />
       <Route path="/profile" component={Profile} />
+      <Route path="/notifications" component={Notifications} />
       <Route path="/" component={Splash} />
       <Route component={NotFound} />
     </Switch>
