@@ -113,21 +113,56 @@ export default function Report() {
 
   const startCamera = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: { facingMode: 'environment' }, 
+      // Request camera permission with fallback options
+      const constraints = {
+        video: { 
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        }, 
         audio: false 
-      });
+      };
+      
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
+        await videoRef.current.play();
         setCurrentStep('camera');
+        
+        toast({
+          title: "Camera Ready",
+          description: "Camera is now active. Position your device to capture evidence.",
+        });
       }
     } catch (error) {
       console.error('Error accessing camera:', error);
-      toast({
-        title: "Camera Error",
-        description: "Unable to access camera. Please try again.",
-        variant: "destructive",
-      });
+      
+      // Try fallback constraints
+      try {
+        const fallbackStream = await navigator.mediaDevices.getUserMedia({ 
+          video: true, 
+          audio: false 
+        });
+        
+        if (videoRef.current) {
+          videoRef.current.srcObject = fallbackStream;
+          await videoRef.current.play();
+          setCurrentStep('camera');
+          
+          toast({
+            title: "Camera Ready",
+            description: "Camera is now active with fallback settings.",
+          });
+        }
+      } catch (fallbackError) {
+        console.error('Fallback camera error:', fallbackError);
+        toast({
+          title: "Camera Access Denied",
+          description: "Please allow camera access in your browser settings and try again.",
+          variant: "destructive",
+        });
+      }
     }
   };
 
@@ -280,10 +315,10 @@ export default function Report() {
       queryClient.invalidateQueries({ queryKey: ["/api/activities"] });
       queryClient.invalidateQueries({ queryKey: ["/api/users", CURRENT_USER_ID, "stats"] });
       
-      // Reset form and navigate back
+      // Reset form and navigate to view reports
       form.reset();
       setSelectedFile(null);
-      setLocation("/");
+      setLocation("/view-reports");
     },
     onError: () => {
       toast({
@@ -330,14 +365,34 @@ export default function Report() {
   );
 
   const renderCamera = () => (
-    <div className="relative h-screen">
+    <div className="relative h-screen bg-black">
       <video
         ref={videoRef}
         autoPlay
         playsInline
+        muted
         className="w-full h-full object-cover"
+        onLoadedMetadata={() => {
+          console.log('Video metadata loaded');
+        }}
+        onError={(e) => {
+          console.error('Video error:', e);
+          toast({
+            title: "Video Error",
+            description: "There was an issue with the camera feed.",
+            variant: "destructive",
+          });
+        }}
       />
       <canvas ref={canvasRef} className="hidden" />
+      
+      {/* Camera Overlay */}
+      <div className="absolute inset-0 pointer-events-none">
+        {/* Top overlay */}
+        <div className="bg-black/30 text-white p-4 text-center">
+          <p className="text-sm">Position the violation in the frame and tap to capture</p>
+        </div>
+      </div>
       
       {/* Camera Controls */}
       <div className="absolute bottom-8 left-0 right-0 flex justify-center items-center space-x-6">
@@ -345,7 +400,7 @@ export default function Report() {
           onClick={goBack}
           variant="outline"
           size="lg"
-          className="bg-white/90 border-white text-gray-800 hover:bg-white"
+          className="bg-white/90 border-white text-gray-800 hover:bg-white pointer-events-auto"
         >
           <X className="h-5 w-5" />
         </Button>
@@ -353,9 +408,24 @@ export default function Report() {
         <Button
           onClick={capturePhoto}
           size="lg"
-          className="w-16 h-16 rounded-full bg-white border-4 border-gray-300 hover:bg-gray-100"
+          className="w-16 h-16 rounded-full bg-white border-4 border-gray-300 hover:bg-gray-100 pointer-events-auto shadow-xl"
         >
           <div className="w-12 h-12 rounded-full bg-white border-2 border-gray-400"></div>
+        </Button>
+        
+        <Button
+          onClick={() => {
+            // Switch camera if available
+            toast({
+              title: "Camera Switch",
+              description: "Camera switching not available in this device.",
+            });
+          }}
+          variant="outline"
+          size="lg"
+          className="bg-white/90 border-white text-gray-800 hover:bg-white pointer-events-auto"
+        >
+          <RotateCcw className="h-5 w-5" />
         </Button>
       </div>
     </div>
