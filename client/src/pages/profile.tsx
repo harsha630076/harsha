@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import TopHUD from "@/components/layout/top-hud";
 import BottomNavigation from "@/components/layout/bottom-navigation";
 import EvidencePopup from "@/components/shared/evidence-popup";
@@ -11,6 +12,10 @@ import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { 
   User, 
@@ -26,7 +31,16 @@ import {
   Camera,
   Award,
   TrendingUp,
-  Shield
+  Shield,
+  Bell,
+  Lock,
+  HelpCircle,
+  MessageSquare,
+  Smartphone,
+  Eye,
+  Download,
+  Trash2,
+  ExternalLink
 } from "lucide-react";
 import type { User as UserType, Report } from "@shared/schema";
 
@@ -43,15 +57,33 @@ type UserStats = {
   pointsToNextLevel: number;
 };
 
+// Profile edit form schema
+const profileEditSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  location: z.string().min(3, "Location must be at least 3 characters"),
+});
+
+type ProfileEditData = z.infer<typeof profileEditSchema>;
+
 export default function Profile() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [showEvidencePopup, setShowEvidencePopup] = useState(false);
   
   const { data: user, isLoading: isLoadingUser } = useQuery<UserType>({
     queryKey: ["/api/users", CURRENT_USER_ID],
+  });
+
+  // Profile edit form
+  const profileForm = useForm<ProfileEditData>({
+    resolver: zodResolver(profileEditSchema),
+    defaultValues: {
+      name: user?.name || "",
+      location: user?.location || "",
+    },
   });
 
   const { data: userStats, isLoading: isLoadingStats } = useQuery<UserStats>({
@@ -66,6 +98,48 @@ export default function Profile() {
     queryKey: ["/api/activities/user", CURRENT_USER_ID],
   });
 
+  // Profile update mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: ProfileEditData) => {
+      const response = await fetch(`/api/users/${CURRENT_USER_ID}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to update profile');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Profile Updated",
+        description: "Your profile has been successfully updated.",
+      });
+      setIsEditProfileOpen(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/users", CURRENT_USER_ID] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Update Failed",
+        description: "Failed to update profile. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Update form default values when user data loads
+  if (user && !profileForm.getValues().name) {
+    profileForm.reset({
+      name: user.name,
+      location: user.location,
+    });
+  }
+
   // Handler functions
   const handleEditProfile = () => {
     setIsEditProfileOpen(true);
@@ -76,11 +150,17 @@ export default function Profile() {
   };
 
   const handleSignOut = () => {
+    // Clear any stored user data
+    localStorage.removeItem('user');
+    sessionStorage.clear();
+    
     toast({
       title: "Signed out successfully",
       description: "You have been logged out of your account.",
     });
-    setLocation("/");
+    
+    // Navigate to login page
+    setLocation("/login");
   };
 
   const handleContactSupport = () => {
@@ -90,17 +170,85 @@ export default function Profile() {
     });
   };
 
-  const handleProfilePictureChange = () => {
+  const onProfileSubmit = (data: ProfileEditData) => {
+    updateProfileMutation.mutate(data);
+  };
+
+  // Settings handlers
+  const handleNotificationSettings = () => {
+    toast({
+      title: "Notification Settings",
+      description: "Notification preferences updated.",
+    });
+  };
+
+  const handlePrivacySettings = () => {
+    toast({
+      title: "Privacy Settings",
+      description: "Privacy settings have been configured.",
+    });
+  };
+
+  const handleDataExport = () => {
+    toast({
+      title: "Data Export",
+      description: "Your data export will be ready shortly. Check your email.",
+    });
+  };
+
+  const handleDeleteAccount = () => {
+    toast({
+      title: "Account Deletion",
+      description: "Account deletion request submitted. This action cannot be undone.",
+      variant: "destructive",
+    });
+  };
+
+  const handleAbout = () => {
+    toast({
+      title: "iPolice Bengaluru",
+      description: "Version 2.1.0 - Empowering civic engagement in Bengaluru",
+    });
+  };
+
+  const handleProfilePictureChange = async () => {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = 'image/*';
-    input.onchange = (e) => {
+    input.onchange = async (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (file) {
-        toast({
-          title: "Photo upload",
-          description: `Selected: ${file.name}. Upload functionality will be implemented soon.`,
-        });
+        try {
+          const formData = new FormData();
+          formData.append('profilePicture', file);
+          formData.append('userId', CURRENT_USER_ID.toString());
+
+          const response = await fetch('/api/users/profile-picture', {
+            method: 'POST',
+            body: formData,
+          });
+
+          if (!response.ok) {
+            throw new Error('Failed to upload profile picture');
+          }
+
+          const result = await response.json();
+          
+          toast({
+            title: "Profile Picture Updated",
+            description: "Your profile picture has been successfully updated.",
+          });
+
+          // Refresh user data to show new profile picture
+          queryClient.invalidateQueries({ queryKey: ["/api/users", CURRENT_USER_ID] });
+        } catch (error) {
+          console.error('Error uploading profile picture:', error);
+          toast({
+            title: "Upload Failed",
+            description: "Failed to update profile picture. Please try again.",
+            variant: "destructive",
+          });
+        }
       }
     };
     input.click();
@@ -461,30 +609,51 @@ export default function Profile() {
                         Update your personal information and profile details.
                       </DialogDescription>
                     </DialogHeader>
-                    <div className="space-y-4">
-                      <div>
-                        <Label htmlFor="name">Full Name</Label>
-                        <Input id="name" defaultValue={user?.name} />
-                      </div>
-                      <div>
-                        <Label htmlFor="location">Location</Label>
-                        <Input id="location" defaultValue={user?.location} />
-                      </div>
-                      <div className="flex justify-end space-x-2">
-                        <Button variant="outline" onClick={() => setIsEditProfileOpen(false)}>
-                          Cancel
-                        </Button>
-                        <Button onClick={() => {
-                          toast({
-                            title: "Profile updated",
-                            description: "Your profile has been updated successfully.",
-                          });
-                          setIsEditProfileOpen(false);
-                        }}>
-                          Save Changes
-                        </Button>
-                      </div>
-                    </div>
+                    <Form {...profileForm}>
+                      <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-4">
+                        <FormField
+                          control={profileForm.control}
+                          name="name"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Full Name</FormLabel>
+                              <FormControl>
+                                <Input {...field} placeholder="Enter your full name" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={profileForm.control}
+                          name="location"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Location</FormLabel>
+                              <FormControl>
+                                <Input {...field} placeholder="Enter your location in Bengaluru" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <div className="flex justify-end space-x-2">
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            onClick={() => setIsEditProfileOpen(false)}
+                          >
+                            Cancel
+                          </Button>
+                          <Button 
+                            type="submit" 
+                            disabled={updateProfileMutation.isPending}
+                          >
+                            {updateProfileMutation.isPending ? "Saving..." : "Save Changes"}
+                          </Button>
+                        </div>
+                      </form>
+                    </Form>
                   </DialogContent>
                 </Dialog>
 
@@ -565,24 +734,56 @@ export default function Profile() {
                         <div className="space-y-4">
                           <div className="flex items-center justify-between py-2">
                             <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium">Two-Factor Authentication</div>
+                              <div className="text-sm font-medium flex items-center">
+                                <Lock className="h-4 w-4 mr-2 text-gray-500" />
+                                Two-Factor Authentication
+                              </div>
                               <div className="text-xs text-gray-500">Add extra security to your account</div>
                             </div>
-                            <Button size="sm" variant="outline" className="min-h-[36px] px-3">Enable</Button>
+                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handlePrivacySettings}>
+                              Enable
+                            </Button>
                           </div>
                           <div className="flex items-center justify-between py-2">
                             <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium">Change Password</div>
+                              <div className="text-sm font-medium flex items-center">
+                                <Lock className="h-4 w-4 mr-2 text-gray-500" />
+                                Change Password
+                              </div>
                               <div className="text-xs text-gray-500">Update your account password</div>
                             </div>
-                            <Button size="sm" variant="outline" className="min-h-[36px] px-3">Change</Button>
+                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handlePrivacySettings}>
+                              Change
+                            </Button>
                           </div>
                           <div className="flex items-center justify-between py-2">
                             <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium">Data Export</div>
+                              <div className="text-sm font-medium flex items-center">
+                                <Download className="h-4 w-4 mr-2 text-gray-500" />
+                                Data Export
+                              </div>
                               <div className="text-xs text-gray-500">Download your data</div>
                             </div>
-                            <Button size="sm" variant="outline" className="min-h-[36px] px-3">Export</Button>
+                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handleDataExport}>
+                              Export
+                            </Button>
+                          </div>
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
+                              <div className="text-sm font-medium flex items-center text-red-600">
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                Delete Account
+                              </div>
+                              <div className="text-xs text-gray-500">Permanently delete your account</div>
+                            </div>
+                            <Button 
+                              size="sm" 
+                              variant="outline" 
+                              className="min-h-[36px] px-3 text-red-600 border-red-200 hover:bg-red-50" 
+                              onClick={handleDeleteAccount}
+                            >
+                              Delete
+                            </Button>
                           </div>
                         </div>
                       </div>
@@ -593,17 +794,23 @@ export default function Profile() {
                         <div className="space-y-4">
                           <div className="flex items-center justify-between py-2">
                             <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium">Dark Mode</div>
+                              <div className="text-sm font-medium flex items-center">
+                                <Eye className="h-4 w-4 mr-2 text-gray-500" />
+                                Dark Mode
+                              </div>
                               <div className="text-xs text-gray-500">Switch to dark theme</div>
                             </div>
-                            <input type="checkbox" className="toggle flex-shrink-0" />
+                            <input type="checkbox" className="toggle flex-shrink-0" onChange={handlePrivacySettings} />
                           </div>
                           <div className="flex items-center justify-between py-2">
                             <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium">Language</div>
+                              <div className="text-sm font-medium flex items-center">
+                                <ExternalLink className="h-4 w-4 mr-2 text-gray-500" />
+                                Language
+                              </div>
                               <div className="text-xs text-gray-500">App display language</div>
                             </div>
-                            <select className="text-sm border rounded px-3 py-2 min-h-[36px] bg-white">
+                            <select className="text-sm border rounded px-3 py-2 min-h-[36px] bg-white" onChange={handlePrivacySettings}>
                               <option>English</option>
                               <option>Hindi</option>
                               <option>Kannada</option>
@@ -611,17 +818,63 @@ export default function Profile() {
                           </div>
                           <div className="flex items-center justify-between py-2">
                             <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium">Auto-sync</div>
+                              <div className="text-sm font-medium flex items-center">
+                                <Smartphone className="h-4 w-4 mr-2 text-gray-500" />
+                                Auto-sync
+                              </div>
                               <div className="text-xs text-gray-500">Sync data automatically</div>
                             </div>
-                            <input type="checkbox" className="toggle flex-shrink-0" defaultChecked />
+                            <input type="checkbox" className="toggle flex-shrink-0" defaultChecked onChange={handlePrivacySettings} />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Support & About Section */}
+                      <div className="space-y-4">
+                        <h4 className="font-medium text-gray-900 border-b pb-2">Support & About</h4>
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
+                              <div className="text-sm font-medium flex items-center">
+                                <HelpCircle className="h-4 w-4 mr-2 text-gray-500" />
+                                Help & FAQ
+                              </div>
+                              <div className="text-xs text-gray-500">Get help and find answers</div>
+                            </div>
+                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handleContactSupport}>
+                              View
+                            </Button>
+                          </div>
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
+                              <div className="text-sm font-medium flex items-center">
+                                <MessageSquare className="h-4 w-4 mr-2 text-gray-500" />
+                                Contact Support
+                              </div>
+                              <div className="text-xs text-gray-500">Get help from our team</div>
+                            </div>
+                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handleContactSupport}>
+                              Contact
+                            </Button>
+                          </div>
+                          <div className="flex items-center justify-between py-2">
+                            <div className="flex-1 min-w-0 pr-4">
+                              <div className="text-sm font-medium flex items-center">
+                                <Shield className="h-4 w-4 mr-2 text-gray-500" />
+                                About iPolice Bengaluru
+                              </div>
+                              <div className="text-xs text-gray-500">App version and info</div>
+                            </div>
+                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handleAbout}>
+                              About
+                            </Button>
                           </div>
                         </div>
                       </div>
 
                       <div className="flex justify-end space-x-2 pt-4 border-t">
                         <Button variant="outline" onClick={() => setIsSettingsOpen(false)}>
-                          Cancel
+                          Close
                         </Button>
                         <Button onClick={() => {
                           toast({

@@ -13,6 +13,7 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, updates: Partial<Omit<User, 'id'>>): Promise<User | undefined>;
   updateUserPoints(id: number, points: number): Promise<User | undefined>;
   updateUserRank(id: number, rank: number): Promise<User | undefined>;
   getTopUsers(limit: number): Promise<User[]>;
@@ -50,6 +51,15 @@ export class DatabaseStorage implements IStorage {
       .values(insertUser)
       .returning();
     return user;
+  }
+
+  async updateUser(id: number, updates: Partial<Omit<User, 'id'>>): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set(updates)
+      .where(eq(users.id, id))
+      .returning();
+    return user || undefined;
   }
 
   async updateUserPoints(id: number, points: number): Promise<User | undefined> {

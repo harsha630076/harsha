@@ -156,6 +156,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Profile picture upload route
+  app.post("/api/users/profile-picture", upload.single('profilePicture'), async (req, res) => {
+    try {
+      const userId = parseInt(req.body.userId);
+      if (!userId || !req.file) {
+        return res.status(400).json({ message: "User ID and profile picture are required" });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Generate file URL
+      const fileExtension = path.extname(req.file.originalname);
+      const fileName = `profile_${userId}_${Date.now()}${fileExtension}`;
+      const newPath = path.join(process.cwd(), 'uploads', fileName);
+      
+      // Move file to permanent location
+      fs.renameSync(req.file.path, newPath);
+      const profilePictureUrl = `/uploads/${fileName}`;
+
+      // Update user profile picture in database
+      const updatedUser = await storage.updateUser(userId, { profilePicture: profilePictureUrl });
+      
+      res.json({ 
+        message: "Profile picture updated successfully",
+        profilePicture: profilePictureUrl,
+        user: { ...updatedUser, password: undefined }
+      });
+    } catch (error) {
+      console.error("Error uploading profile picture:", error);
+      res.status(500).json({ message: "Failed to upload profile picture" });
+    }
+  });
+
+  // Profile update route
+  app.put("/api/users/:id", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const { name, location } = req.body;
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const updatedUser = await storage.updateUser(userId, { name, location });
+      
+      res.json({ 
+        message: "Profile updated successfully",
+        user: { ...updatedUser, password: undefined }
+      });
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
   // Report routes
   app.post("/api/reports", upload.single('media'), async (req, res) => {
     try {
