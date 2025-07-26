@@ -187,4 +187,6 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+import { FirebaseStorage } from './firebase-storage';
+
+export const storage = new FirebaseStorage();

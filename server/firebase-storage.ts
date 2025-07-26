@@ -110,13 +110,19 @@ export class FirebaseStorage implements IStorage {
   }
 
   async getReportsByUser(userId: number): Promise<Report[]> {
-    const reportsRef = ref(database, 'reports');
-    const snapshot = await get(query(reportsRef, orderByChild('userId'), equalTo(userId)));
-    const reports = snapshot.val();
-    
-    if (!reports) return [];
-    
-    return Object.values(reports) as Report[];
+    try {
+      const reportsRef = ref(database, 'reports');
+      const snapshot = await get(reportsRef);
+      const reports = snapshot.val();
+      
+      if (!reports) return [];
+      
+      return Object.values(reports)
+        .filter((report: any) => report.userId === userId) as Report[];
+    } catch (error) {
+      console.error('Error in getReportsByUser:', error);
+      throw error;
+    }
   }
 
   async updateReport(id: number, updates: Partial<Report>): Promise<Report | null> {
@@ -222,13 +228,19 @@ export class FirebaseStorage implements IStorage {
   }
 
   async getActivitiesByUser(userId: number): Promise<Activity[]> {
-    const activitiesRef = ref(database, 'activities');
-    const snapshot = await get(query(activitiesRef, orderByChild('userId'), equalTo(userId)));
-    const activities = snapshot.val();
-    
-    if (!activities) return [];
-    
-    return Object.values(activities) as Activity[];
+    try {
+      const activitiesRef = ref(database, 'activities');
+      const snapshot = await get(activitiesRef);
+      const activities = snapshot.val();
+      
+      if (!activities) return [];
+      
+      return Object.values(activities)
+        .filter((activity: any) => activity.userId === userId) as Activity[];
+    } catch (error) {
+      console.error('Error in getActivitiesByUser:', error);
+      throw error;
+    }
   }
 
   async getActivitiesByUserId(userId: number, limit?: number): Promise<Activity[]> {
@@ -238,15 +250,20 @@ export class FirebaseStorage implements IStorage {
 
   // Leaderboard
   async getLeaderboard(limit: number = 10): Promise<User[]> {
-    const usersRef = ref(database, 'users');
-    const snapshot = await get(query(usersRef, orderByChild('points')));
-    const users = snapshot.val();
-    
-    if (!users) return [];
-    
-    return Object.values(users)
-      .sort((a: any, b: any) => b.points - a.points)
-      .slice(0, limit) as User[];
+    try {
+      const usersRef = ref(database, 'users');
+      const snapshot = await get(usersRef);
+      const users = snapshot.val();
+      
+      if (!users) return [];
+      
+      return Object.values(users)
+        .sort((a: any, b: any) => (b.points || 0) - (a.points || 0))
+        .slice(0, limit) as User[];
+    } catch (error) {
+      console.error('Error in getLeaderboard:', error);
+      throw error;
+    }
   }
 
   // User stats
@@ -258,21 +275,26 @@ export class FirebaseStorage implements IStorage {
     rank: string;
     level: number;
   } | null> {
-    const user = await this.getUserById(userId);
-    if (!user) return null;
+    try {
+      const user = await this.getUserById(userId);
+      if (!user) return null;
 
-    const reports = await this.getReportsByUser(userId);
-    const totalReports = reports.length;
-    const verifiedReports = reports.filter(r => r.status === 'verified').length;
-    const pendingReports = reports.filter(r => r.status === 'pending').length;
+      const reports = await this.getReportsByUser(userId);
+      const totalReports = reports.length;
+      const verifiedReports = reports.filter(r => r.status === 'verified').length;
+      const pendingReports = reports.filter(r => r.status === 'pending').length;
 
-    return {
-      totalReports,
-      verifiedReports,
-      pendingReports,
-      points: user.points,
-      rank: user.rank.toString(),
-      level: user.level
-    };
+      return {
+        totalReports,
+        verifiedReports,
+        pendingReports,
+        points: user.points || 0,
+        rank: (user.rank || 1).toString(),
+        level: user.level || 1
+      };
+    } catch (error) {
+      console.error('Error in getUserStats:', error);
+      throw error;
+    }
   }
 }

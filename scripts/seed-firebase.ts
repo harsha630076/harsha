@@ -222,7 +222,5 @@ export async function seedFirebase() {
   }
 }
 
-// Run seeding if this file is executed directly
-if (require.main === module) {
-  seedFirebase().then(() => process.exit(0)).catch(() => process.exit(1));
-}
+// Run seeding
+seedFirebase().then(() => process.exit(0)).catch(() => process.exit(1));
