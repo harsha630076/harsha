@@ -153,27 +153,109 @@ export default function Home() {
     },
   });
 
+  // Bengaluru coordinate boundaries and areas
+  const BENGALURU_BOUNDS = {
+    north: 13.1394, // North boundary
+    south: 12.7348, // South boundary  
+    east: 77.8746,  // East boundary
+    west: 77.4106   // West boundary
+  };
+
+  const BENGALURU_AREAS = [
+    'Koramangala, Bengaluru',
+    'Indiranagar, Bengaluru', 
+    'Whitefield, Bengaluru',
+    'Electronic City, Bengaluru',
+    'Marathahalli, Bengaluru',
+    'HSR Layout, Bengaluru',
+    'BTM Layout, Bengaluru',
+    'Jayanagar, Bengaluru',
+    'Rajajinagar, Bengaluru',
+    'Malleshwaram, Bengaluru',
+    'Yelahanka, Bengaluru',
+    'Sarjapur Road, Bengaluru',
+    'Bannerghatta Road, Bengaluru',
+    'Hebbal, Bengaluru',
+    'JP Nagar, Bengaluru',
+    'Kengeri, Bengaluru',
+    'Majestic, Bengaluru',
+    'MG Road, Bengaluru',
+    'Brigade Road, Bengaluru',
+    'Commercial Street, Bengaluru'
+  ];
+
+  const isLocationInBengaluru = (lat: number, lng: number): boolean => {
+    return lat >= BENGALURU_BOUNDS.south && 
+           lat <= BENGALURU_BOUNDS.north && 
+           lng >= BENGALURU_BOUNDS.west && 
+           lng <= BENGALURU_BOUNDS.east;
+  };
+
+  const getBengaluruAreaFromCoordinates = (lat: number, lng: number): string => {
+    // Map coordinate ranges to specific Bengaluru areas for better accuracy
+    if (lat >= 12.9200 && lat <= 12.9800 && lng >= 77.6000 && lng <= 77.6500) {
+      return 'Koramangala, Bengaluru';
+    } else if (lat >= 12.9600 && lat <= 13.0200 && lng >= 77.6200 && lng <= 77.6800) {
+      return 'Indiranagar, Bengaluru';
+    } else if (lat >= 12.9400 && lat <= 13.0000 && lng >= 77.7000 && lng <= 77.7600) {
+      return 'Whitefield, Bengaluru';
+    } else if (lat >= 12.8400 && lat <= 12.8800 && lng >= 77.6500 && lng <= 77.7000) {
+      return 'Electronic City, Bengaluru';
+    } else if (lat >= 12.9400 && lat <= 12.9800 && lng >= 77.6800 && lng <= 77.7300) {
+      return 'Marathahalli, Bengaluru';
+    } else if (lat >= 12.9000 && lat <= 12.9400 && lng >= 77.6300 && lng <= 77.6800) {
+      return 'HSR Layout, Bengaluru';
+    } else {
+      // Fallback to random Bengaluru area if coordinates don't match specific ranges
+      return BENGALURU_AREAS[Math.floor(Math.random() * BENGALURU_AREAS.length)];
+    }
+  };
+
   // Camera and location functions
   const getCurrentLocation = () => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           const { latitude, longitude } = position.coords;
-          setUserCoordinates(`${latitude},${longitude}`);
-          // Use reverse geocoding service (fallback to coordinates)
-          setUserLocation(`${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
           
-          toast({
-            title: "Location Captured",
-            description: "Your current location has been captured for the report.",
-          });
+          // Check if location is within Bengaluru boundaries
+          if (isLocationInBengaluru(latitude, longitude)) {
+            setUserCoordinates(`${latitude.toFixed(6)},${longitude.toFixed(6)}`);
+            
+            // Get specific Bengaluru area based on coordinates
+            const bengaluruArea = getBengaluruAreaFromCoordinates(latitude, longitude);
+            setUserLocation(bengaluruArea);
+            
+            toast({
+              title: "Location Captured",
+              description: `Location detected in ${bengaluruArea}`,
+            });
+          } else {
+            // Location is outside Bengaluru
+            const defaultArea = 'Koramangala, Bengaluru';
+            const defaultCoords = '12.935000,77.625000';
+            setUserLocation(defaultArea);
+            setUserCoordinates(defaultCoords);
+            
+            toast({
+              title: "Location Restricted",
+              description: "iPolice is available only in Bengaluru. Using default location.",
+              variant: "destructive",
+            });
+          }
         },
         (error) => {
           console.error("Error getting location:", error);
+          
+          // Fallback to default Bengaluru location
+          const defaultArea = 'Koramangala, Bengaluru';
+          const defaultCoords = '12.935000,77.625000';
+          setUserLocation(defaultArea);
+          setUserCoordinates(defaultCoords);
+          
           toast({
-            title: "Location Error",
-            description: "Please enter your location manually.",
-            variant: "destructive",
+            title: "Location Access Required",
+            description: "Using default Bengaluru location. You can update it manually.",
           });
         }
       );

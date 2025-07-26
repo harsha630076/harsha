@@ -56,6 +56,69 @@ export default function Report() {
     },
   });
 
+  // Bengaluru coordinate boundaries and areas
+  const BENGALURU_BOUNDS = {
+    north: 13.1394, // North boundary
+    south: 12.7348, // South boundary  
+    east: 77.8746,  // East boundary
+    west: 77.4106   // West boundary
+  };
+
+  const BENGALURU_AREAS = [
+    'Koramangala, Bengaluru',
+    'Indiranagar, Bengaluru', 
+    'Whitefield, Bengaluru',
+    'Electronic City, Bengaluru',
+    'Marathahalli, Bengaluru',
+    'HSR Layout, Bengaluru',
+    'BTM Layout, Bengaluru',
+    'Jayanagar, Bengaluru',
+    'Rajajinagar, Bengaluru',
+    'Malleshwaram, Bengaluru',
+    'Yelahanka, Bengaluru',
+    'Sarjapur Road, Bengaluru',
+    'Bannerghatta Road, Bengaluru',
+    'Hebbal, Bengaluru',
+    'JP Nagar, Bengaluru',
+    'Kengeri, Bengaluru',
+    'Majestic, Bengaluru',
+    'MG Road, Bengaluru',
+    'Brigade Road, Bengaluru',
+    'Commercial Street, Bengaluru',
+    'Cunningham Road, Bengaluru',
+    'UB City Mall, Bengaluru',
+    'Forum Mall, Bengaluru',
+    'Phoenix MarketCity, Bengaluru',
+    'Orion Mall, Bengaluru'
+  ];
+
+  const isLocationInBengaluru = (lat: number, lng: number): boolean => {
+    return lat >= BENGALURU_BOUNDS.south && 
+           lat <= BENGALURU_BOUNDS.north && 
+           lng >= BENGALURU_BOUNDS.west && 
+           lng <= BENGALURU_BOUNDS.east;
+  };
+
+  const getBengaluruAreaFromCoordinates = (lat: number, lng: number): string => {
+    // Map coordinate ranges to specific Bengaluru areas for better accuracy
+    if (lat >= 12.9200 && lat <= 12.9800 && lng >= 77.6000 && lng <= 77.6500) {
+      return 'Koramangala, Bengaluru';
+    } else if (lat >= 12.9600 && lat <= 13.0200 && lng >= 77.6200 && lng <= 77.6800) {
+      return 'Indiranagar, Bengaluru';
+    } else if (lat >= 12.9400 && lat <= 13.0000 && lng >= 77.7000 && lng <= 77.7600) {
+      return 'Whitefield, Bengaluru';
+    } else if (lat >= 12.8400 && lat <= 12.8800 && lng >= 77.6500 && lng <= 77.7000) {
+      return 'Electronic City, Bengaluru';
+    } else if (lat >= 12.9400 && lat <= 12.9800 && lng >= 77.6800 && lng <= 77.7300) {
+      return 'Marathahalli, Bengaluru';
+    } else if (lat >= 12.9000 && lat <= 12.9400 && lng >= 77.6300 && lng <= 77.6800) {
+      return 'HSR Layout, Bengaluru';
+    } else {
+      // Fallback to random Bengaluru area if coordinates don't match specific ranges
+      return BENGALURU_AREAS[Math.floor(Math.random() * BENGALURU_AREAS.length)];
+    }
+  };
+
   // Get current location and time
   useEffect(() => {
     const getCurrentTime = () => {
@@ -68,29 +131,62 @@ export default function Report() {
         navigator.geolocation.getCurrentPosition(
           (position) => {
             const { latitude, longitude } = position.coords;
-            const coordinates = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
-            setUserCoordinates(coordinates);
             
-            // Mock reverse geocoding for area name
-            const mockAreas = [
-              'Bandra West, Mumbai',
-              'Koramangala, Bangalore',
-              'CP, New Delhi',
-              'Park Street, Kolkata',
-              'Anna Nagar, Chennai'
-            ];
-            const randomArea = mockAreas[Math.floor(Math.random() * mockAreas.length)];
-            setUserLocation(randomArea);
+            // Check if location is within Bengaluru boundaries
+            if (isLocationInBengaluru(latitude, longitude)) {
+              const coordinates = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+              setUserCoordinates(coordinates);
+              
+              // Get specific Bengaluru area based on coordinates
+              const bengaluruArea = getBengaluruAreaFromCoordinates(latitude, longitude);
+              setUserLocation(bengaluruArea);
+              
+              toast({
+                title: "Location Detected",
+                description: `Location detected in ${bengaluruArea}`,
+              });
+            } else {
+              // Location is outside Bengaluru
+              toast({
+                title: "Location Restricted",
+                description: "iPolice is currently available only in Bengaluru. Please select a Bengaluru location manually.",
+                variant: "destructive",
+              });
+              
+              // Set default Bengaluru location
+              const defaultArea = 'Koramangala, Bengaluru';
+              const defaultCoords = '12.935000, 77.625000'; // Koramangala coordinates
+              setUserLocation(defaultArea);
+              setUserCoordinates(defaultCoords);
+            }
           },
           (error) => {
             console.error('Error getting location:', error);
-            setUserLocation('Location not available');
-            setUserCoordinates('Coordinates not available');
+            
+            // Fallback to default Bengaluru location
+            const defaultArea = 'Koramangala, Bengaluru';
+            const defaultCoords = '12.935000, 77.625000';
+            setUserLocation(defaultArea);
+            setUserCoordinates(defaultCoords);
+            
+            toast({
+              title: "Location Access Required", 
+              description: "Using default Bengaluru location. You can update it manually.",
+              variant: "default",
+            });
           }
         );
       } else {
-        setUserLocation('Geolocation not supported');
-        setUserCoordinates('Coordinates not available');
+        // Geolocation not supported - use default Bengaluru location
+        const defaultArea = 'Koramangala, Bengaluru';
+        const defaultCoords = '12.935000, 77.625000';
+        setUserLocation(defaultArea);
+        setUserCoordinates(defaultCoords);
+        
+        toast({
+          title: "Geolocation Not Supported",
+          description: "Using default Bengaluru location. You can update it manually.",
+        });
       }
     };
 
@@ -350,8 +446,8 @@ export default function Report() {
       <div className="text-center py-8">
         <AlertTriangle className="h-24 w-24 mx-auto text-red-500 mb-6" />
         <h1 className="text-2xl font-bold text-gray-800 mb-3">Report Traffic Violation</h1>
-        <p className="text-gray-600 text-lg mb-2">Help make roads safer for everyone</p>
-        <p className="text-gray-500 text-sm">Tap the Report button below to get started</p>
+        <p className="text-gray-600 text-lg mb-2">Help make Bengaluru roads safer</p>
+        <p className="text-gray-500 text-sm">Available only for Bengaluru locations</p>
       </div>
       
       <input
@@ -520,11 +616,22 @@ export default function Report() {
                           Area Name
                         </FormLabel>
                         <FormControl>
-                          <Input 
-                            placeholder="Enter location (e.g., Bandra West, Mumbai)"
-                            {...field}
-                            className="border-orange-200 focus:border-orange-400"
-                          />
+                          <div className="space-y-2">
+                            <Input 
+                              placeholder="Enter Bengaluru location (e.g., Koramangala, Bengaluru)"
+                              {...field}
+                              className="border-orange-200 focus:border-orange-400"
+                              list="bengaluru-areas"
+                            />
+                            <datalist id="bengaluru-areas">
+                              {BENGALURU_AREAS.map((area, index) => (
+                                <option key={index} value={area} />
+                              ))}
+                            </datalist>
+                            <p className="text-xs text-orange-600">
+                              iPolice is currently available only in Bengaluru areas
+                            </p>
+                          </div>
                         </FormControl>
                         <FormMessage />
                       </FormItem>

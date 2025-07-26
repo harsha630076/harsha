@@ -94,6 +94,10 @@ The application is structured to run on platforms that support Node.js with file
 ## Recent Changes
 
 Latest modifications with dates:
+- **Bengaluru-Only Location Restriction** (July 26, 2025): Implemented comprehensive location filtering to restrict app usage to Bengaluru only, including coordinate validation, Bengaluru area mapping, and fallback to default Bengaluru locations when outside boundaries
+- **Enhanced Camera Functionality** (July 26, 2025): Fixed camera opening issues with better error handling, fallback constraints, and improved video element setup with metadata loading
+- **Report Submission Navigation Fix** (July 26, 2025): Updated report submission flow to navigate to /view-reports page instead of home page after successful submission
+- **Bengaluru Branding Updates** (July 26, 2025): Updated app titles and descriptions to reflect Bengaluru-specific focus with "iPolice Bengaluru" branding and location-specific messaging
 - **Firebase Realtime Database Migration** (July 26, 2025): Successfully migrated from PostgreSQL to Firebase Realtime Database with complete CRUD operations, error handling, and sample data seeding
 - **Firebase Integration Completion** (July 26, 2025): Implemented comprehensive Firebase Storage class with all required methods, fixed URL formatting issues, and ensured seamless data flow
 - **Mobile-Friendly Scrolling Improvements** (Previous): Removed visible scrollbars from Top Contributors and Rewards Store sections for cleaner mobile experience
