@@ -148,7 +148,7 @@ export default function Notifications() {
                 variant="ghost"
                 size="sm"
                 className="text-white hover:bg-white/20 p-2"
-                onClick={() => setLocation('/')}
+                onClick={() => setLocation('/dashboard')}
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
