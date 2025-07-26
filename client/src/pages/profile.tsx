@@ -170,17 +170,20 @@ export default function Profile() {
   };
 
   const handleSignOut = () => {
-    // Clear any stored user data
+    // Clear user session data
+    localStorage.removeItem('userSession');
     localStorage.removeItem('user');
     sessionStorage.clear();
     
     toast({
       title: "Signed out successfully",
-      description: "You have been logged out of your account.",
+      description: "You have been logged out. Redirecting to login...",
     });
     
-    // Navigate to login page
-    setLocation("/login");
+    // Navigate to login page with delay
+    setTimeout(() => {
+      setLocation("/login");
+    }, 1500);
   };
 
   const handleContactSupport = () => {

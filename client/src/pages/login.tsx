@@ -26,15 +26,32 @@ export default function Login() {
       return;
     }
 
+    // Predefined test numbers with specific OTPs
+    const testUsers = {
+      '9876543210': { name: 'Rajesh Kumar', otp: '123456' },
+      '8765432109': { name: 'Priya Sharma', otp: '456789' },
+      '7654321098': { name: 'Arjun Patel', otp: '789012' }
+    };
+
+    if (!testUsers[phoneNumber as keyof typeof testUsers]) {
+      toast({
+        title: "Phone Number Not Found",
+        description: "Use test numbers: 9876543210, 8765432109, or 7654321098",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsLoading(true);
     
     // Simulate API call delay
     setTimeout(() => {
       setIsLoading(false);
       setStep('otp');
+      const userData = testUsers[phoneNumber as keyof typeof testUsers];
       toast({
         title: "OTP Sent!",
-        description: `Verification code sent to +91 ${phoneNumber}`,
+        description: `Hi ${userData.name}! Code sent to +91 ${phoneNumber}. Use OTP: ${userData.otp}`,
       });
     }, 1500);
   };
@@ -49,8 +66,16 @@ export default function Login() {
       return;
     }
 
-    // Simulate OTP verification (hardcoded valid OTP: 123456)
-    if (otp !== '123456') {
+    // Verify OTP against phone number specific codes
+    const testUsers = {
+      '9876543210': { name: 'Rajesh Kumar', otp: '123456', profile: 'Active Reporter' },
+      '8765432109': { name: 'Priya Sharma', otp: '456789', profile: 'Community Leader' },
+      '7654321098': { name: 'Arjun Patel', otp: '789012', profile: 'Safety Champion' }
+    };
+
+    const userData = testUsers[phoneNumber as keyof typeof testUsers];
+    
+    if (!userData || otp !== userData.otp) {
       toast({
         title: "Invalid OTP",
         description: "The OTP you entered is incorrect. Please try again.",
@@ -61,12 +86,20 @@ export default function Login() {
 
     setIsLoading(true);
     
+    // Store user session data
+    localStorage.setItem('userSession', JSON.stringify({
+      phone: phoneNumber,
+      name: userData.name,
+      profile: userData.profile,
+      loginTime: new Date().toISOString()
+    }));
+    
     // Simulate verification delay
     setTimeout(() => {
       setIsLoading(false);
       toast({
         title: "Login Successful!",
-        description: "Welcome to iPolice. Redirecting to dashboard...",
+        description: `Welcome back, ${userData.name}! Redirecting to dashboard...`,
       });
       
       // Redirect to dashboard after successful verification
@@ -113,6 +146,15 @@ export default function Login() {
           <CardContent className="space-y-4">
             {step === 'phone' ? (
               <>
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                  <p className="text-xs text-blue-800 font-medium mb-2">Test Users Available:</p>
+                  <div className="space-y-1 text-xs text-blue-700">
+                    <div>📱 9876543210 - Rajesh Kumar (OTP: 123456)</div>
+                    <div>📱 8765432109 - Priya Sharma (OTP: 456789)</div>
+                    <div>📱 7654321098 - Arjun Patel (OTP: 789012)</div>
+                  </div>
+                </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="phone">Mobile Number</Label>
                   <div className="flex">
@@ -160,7 +202,7 @@ export default function Login() {
                     maxLength={6}
                   />
                   <p className="text-xs text-gray-500 text-center">
-                    For demo purposes, use OTP: <span className="font-mono font-semibold">123456</span>
+                    Use the OTP for your selected number as shown above
                   </p>
                 </div>
 
