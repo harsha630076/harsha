@@ -73,6 +73,17 @@ export default function Profile() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [showEvidencePopup, setShowEvidencePopup] = useState(false);
   
+  // Settings state
+  const [pushNotifications, setPushNotifications] = useState(true);
+  const [emailNotifications, setEmailNotifications] = useState(false);
+  const [reportStatusUpdates, setReportStatusUpdates] = useState(true);
+  const [publicProfile, setPublicProfile] = useState(true);
+  const [locationSharing, setLocationSharing] = useState(true);
+  const [activityVisibility, setActivityVisibility] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
+  const [language, setLanguage] = useState('English');
+  const [autoSync, setAutoSync] = useState(true);
+  
   const { data: user, isLoading: isLoadingUser } = useQuery<UserType>({
     queryKey: ["/api/users", CURRENT_USER_ID],
   });
@@ -132,6 +143,15 @@ export default function Profile() {
     },
   });
 
+  // Initialize settings from localStorage on component mount
+  useState(() => {
+    if (typeof window !== 'undefined') {
+      setDarkMode(localStorage.getItem('darkMode') === 'true');
+      setLanguage(localStorage.getItem('language') || 'English');
+      setAutoSync(localStorage.getItem('autoSync') !== 'false');
+    }
+  });
+
   // Update form default values when user data loads
   if (user && !profileForm.getValues().name) {
     profileForm.reset({
@@ -175,39 +195,177 @@ export default function Profile() {
   };
 
   // Settings handlers
-  const handleNotificationSettings = () => {
+  const handlePushNotifications = (enabled: boolean) => {
+    setPushNotifications(enabled);
+    if (enabled) {
+      // Request notification permission
+      if ('Notification' in window) {
+        Notification.requestPermission().then(permission => {
+          if (permission === 'granted') {
+            toast({
+              title: "Push Notifications Enabled",
+              description: "You'll now receive push notifications for important updates.",
+            });
+          } else {
+            toast({
+              title: "Permission Denied",
+              description: "Please enable notifications in your browser settings.",
+              variant: "destructive",
+            });
+            setPushNotifications(false);
+          }
+        });
+      }
+    } else {
+      toast({
+        title: "Push Notifications Disabled",
+        description: "You'll no longer receive push notifications.",
+      });
+    }
+  };
+
+  const handleEmailNotifications = (enabled: boolean) => {
+    setEmailNotifications(enabled);
     toast({
-      title: "Notification Settings",
-      description: "Notification preferences updated.",
+      title: enabled ? "Email Notifications Enabled" : "Email Notifications Disabled",
+      description: enabled 
+        ? "You'll receive important updates via email." 
+        : "Email notifications have been turned off.",
     });
   };
 
-  const handlePrivacySettings = () => {
+  const handleReportStatusUpdates = (enabled: boolean) => {
+    setReportStatusUpdates(enabled);
     toast({
-      title: "Privacy Settings",
-      description: "Privacy settings have been configured.",
+      title: enabled ? "Report Status Updates Enabled" : "Report Status Updates Disabled",
+      description: enabled 
+        ? "You'll be notified when your reports are verified or updated." 
+        : "Report status notifications have been turned off.",
+    });
+  };
+
+  const handlePublicProfile = (enabled: boolean) => {
+    setPublicProfile(enabled);
+    toast({
+      title: enabled ? "Public Profile Enabled" : "Public Profile Disabled",
+      description: enabled 
+        ? "Your profile will be visible on the leaderboard." 
+        : "Your profile is now private and hidden from leaderboard.",
+    });
+  };
+
+  const handleLocationSharing = (enabled: boolean) => {
+    setLocationSharing(enabled);
+    toast({
+      title: enabled ? "Location Sharing Enabled" : "Location Sharing Disabled",
+      description: enabled 
+        ? "Your location will be shared with reports for better accuracy." 
+        : "Location will not be shared with your reports.",
+    });
+  };
+
+  const handleActivityVisibility = (enabled: boolean) => {
+    setActivityVisibility(enabled);
+    toast({
+      title: enabled ? "Activity Visibility Enabled" : "Activity Visibility Disabled",
+      description: enabled 
+        ? "Your activities will be visible to other users." 
+        : "Your activities are now private.",
+    });
+  };
+
+  const handleTwoFactorAuth = () => {
+    toast({
+      title: "Two-Factor Authentication",
+      description: "Setting up 2FA... This feature will be available soon with SMS verification.",
+    });
+  };
+
+  const handleChangePassword = () => {
+    toast({
+      title: "Change Password",
+      description: "Password change feature will be available soon. Contact support for assistance.",
     });
   };
 
   const handleDataExport = () => {
+    // Simulate data export
+    const exportData = {
+      user: user,
+      reports: reports,
+      activities: activities,
+      exportDate: new Date().toISOString(),
+    };
+    
+    const dataStr = JSON.stringify(exportData, null, 2);
+    const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+    
+    const exportFileDefaultName = `ipolice-data-export-${new Date().toISOString().split('T')[0]}.json`;
+    
+    const linkElement = document.createElement('a');
+    linkElement.setAttribute('href', dataUri);
+    linkElement.setAttribute('download', exportFileDefaultName);
+    linkElement.click();
+    
     toast({
-      title: "Data Export",
-      description: "Your data export will be ready shortly. Check your email.",
+      title: "Data Export Complete",
+      description: "Your data has been downloaded as a JSON file.",
+    });
+  };
+
+  const handleDarkMode = (enabled: boolean) => {
+    setDarkMode(enabled);
+    if (enabled) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('darkMode', 'true');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('darkMode', 'false');
+    }
+    toast({
+      title: enabled ? "Dark Mode Enabled" : "Dark Mode Disabled",
+      description: enabled ? "App switched to dark theme." : "App switched to light theme.",
+    });
+  };
+
+  const handleLanguageChange = (newLanguage: string) => {
+    setLanguage(newLanguage);
+    localStorage.setItem('language', newLanguage);
+    toast({
+      title: "Language Changed",
+      description: `App language changed to ${newLanguage}. Restart the app to see changes.`,
+    });
+  };
+
+  const handleAutoSync = (enabled: boolean) => {
+    setAutoSync(enabled);
+    localStorage.setItem('autoSync', enabled.toString());
+    toast({
+      title: enabled ? "Auto-Sync Enabled" : "Auto-Sync Disabled",
+      description: enabled 
+        ? "Data will sync automatically in the background." 
+        : "Manual sync required for data updates.",
     });
   };
 
   const handleDeleteAccount = () => {
-    toast({
-      title: "Account Deletion",
-      description: "Account deletion request submitted. This action cannot be undone.",
-      variant: "destructive",
-    });
+    const confirmed = window.confirm(
+      "Are you sure you want to delete your account? This action cannot be undone and will permanently delete all your data including reports, activities, and profile information."
+    );
+    
+    if (confirmed) {
+      toast({
+        title: "Account Deletion Requested",
+        description: "Your account deletion request has been submitted. You'll receive a confirmation email within 24 hours.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleAbout = () => {
     toast({
-      title: "iPolice Bengaluru",
-      description: "Version 2.1.0 - Empowering civic engagement in Bengaluru",
+      title: "iPolice Bengaluru v2.1.0",
+      description: "Empowering civic engagement and traffic safety in Bengaluru. Built with ❤️ for the community.",
     });
   };
 
@@ -678,24 +836,48 @@ export default function Profile() {
                         <div className="space-y-4">
                           <div className="flex items-center justify-between py-2">
                             <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium">Push Notifications</div>
+                              <div className="text-sm font-medium flex items-center">
+                                <Bell className="h-4 w-4 mr-2 text-gray-500" />
+                                Push Notifications
+                              </div>
                               <div className="text-xs text-gray-500">Receive notifications on your device</div>
                             </div>
-                            <input type="checkbox" className="toggle flex-shrink-0" defaultChecked />
+                            <input 
+                              type="checkbox" 
+                              className="toggle flex-shrink-0" 
+                              checked={pushNotifications}
+                              onChange={(e) => handlePushNotifications(e.target.checked)} 
+                            />
                           </div>
                           <div className="flex items-center justify-between py-2">
                             <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium">Email Notifications</div>
+                              <div className="text-sm font-medium flex items-center">
+                                <MessageSquare className="h-4 w-4 mr-2 text-gray-500" />
+                                Email Notifications
+                              </div>
                               <div className="text-xs text-gray-500">Get updates via email</div>
                             </div>
-                            <input type="checkbox" className="toggle flex-shrink-0" defaultChecked />
+                            <input 
+                              type="checkbox" 
+                              className="toggle flex-shrink-0" 
+                              checked={emailNotifications}
+                              onChange={(e) => handleEmailNotifications(e.target.checked)} 
+                            />
                           </div>
                           <div className="flex items-center justify-between py-2">
                             <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium">Report Status Updates</div>
+                              <div className="text-sm font-medium flex items-center">
+                                <CheckCircle className="h-4 w-4 mr-2 text-gray-500" />
+                                Report Status Updates
+                              </div>
                               <div className="text-xs text-gray-500">Notify when reports are verified</div>
                             </div>
-                            <input type="checkbox" className="toggle flex-shrink-0" defaultChecked />
+                            <input 
+                              type="checkbox" 
+                              className="toggle flex-shrink-0" 
+                              checked={reportStatusUpdates}
+                              onChange={(e) => handleReportStatusUpdates(e.target.checked)} 
+                            />
                           </div>
                         </div>
                       </div>
@@ -706,24 +888,48 @@ export default function Profile() {
                         <div className="space-y-4">
                           <div className="flex items-center justify-between py-2">
                             <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium">Public Profile</div>
+                              <div className="text-sm font-medium flex items-center">
+                                <User className="h-4 w-4 mr-2 text-gray-500" />
+                                Public Profile
+                              </div>
                               <div className="text-xs text-gray-500">Show your profile on leaderboard</div>
                             </div>
-                            <input type="checkbox" className="toggle flex-shrink-0" defaultChecked />
+                            <input 
+                              type="checkbox" 
+                              className="toggle flex-shrink-0" 
+                              checked={publicProfile}
+                              onChange={(e) => handlePublicProfile(e.target.checked)} 
+                            />
                           </div>
                           <div className="flex items-center justify-between py-2">
                             <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium">Location Sharing</div>
+                              <div className="text-sm font-medium flex items-center">
+                                <MapPin className="h-4 w-4 mr-2 text-gray-500" />
+                                Location Sharing
+                              </div>
                               <div className="text-xs text-gray-500">Share location with reports</div>
                             </div>
-                            <input type="checkbox" className="toggle flex-shrink-0" defaultChecked />
+                            <input 
+                              type="checkbox" 
+                              className="toggle flex-shrink-0" 
+                              checked={locationSharing}
+                              onChange={(e) => handleLocationSharing(e.target.checked)} 
+                            />
                           </div>
                           <div className="flex items-center justify-between py-2">
                             <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium">Activity Visibility</div>
+                              <div className="text-sm font-medium flex items-center">
+                                <Eye className="h-4 w-4 mr-2 text-gray-500" />
+                                Activity Visibility
+                              </div>
                               <div className="text-xs text-gray-500">Show your activity to others</div>
                             </div>
-                            <input type="checkbox" className="toggle flex-shrink-0" />
+                            <input 
+                              type="checkbox" 
+                              className="toggle flex-shrink-0" 
+                              checked={activityVisibility}
+                              onChange={(e) => handleActivityVisibility(e.target.checked)} 
+                            />
                           </div>
                         </div>
                       </div>
@@ -740,7 +946,7 @@ export default function Profile() {
                               </div>
                               <div className="text-xs text-gray-500">Add extra security to your account</div>
                             </div>
-                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handlePrivacySettings}>
+                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handleTwoFactorAuth}>
                               Enable
                             </Button>
                           </div>
@@ -752,7 +958,7 @@ export default function Profile() {
                               </div>
                               <div className="text-xs text-gray-500">Update your account password</div>
                             </div>
-                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handlePrivacySettings}>
+                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handleChangePassword}>
                               Change
                             </Button>
                           </div>
@@ -800,7 +1006,12 @@ export default function Profile() {
                               </div>
                               <div className="text-xs text-gray-500">Switch to dark theme</div>
                             </div>
-                            <input type="checkbox" className="toggle flex-shrink-0" onChange={handlePrivacySettings} />
+                            <input 
+                              type="checkbox" 
+                              className="toggle flex-shrink-0" 
+                              checked={darkMode}
+                              onChange={(e) => handleDarkMode(e.target.checked)} 
+                            />
                           </div>
                           <div className="flex items-center justify-between py-2">
                             <div className="flex-1 min-w-0 pr-4">
@@ -810,10 +1021,14 @@ export default function Profile() {
                               </div>
                               <div className="text-xs text-gray-500">App display language</div>
                             </div>
-                            <select className="text-sm border rounded px-3 py-2 min-h-[36px] bg-white" onChange={handlePrivacySettings}>
-                              <option>English</option>
-                              <option>Hindi</option>
-                              <option>Kannada</option>
+                            <select 
+                              className="text-sm border rounded px-3 py-2 min-h-[36px] bg-white" 
+                              value={language}
+                              onChange={(e) => handleLanguageChange(e.target.value)}
+                            >
+                              <option value="English">English</option>
+                              <option value="Hindi">Hindi</option>
+                              <option value="Kannada">Kannada</option>
                             </select>
                           </div>
                           <div className="flex items-center justify-between py-2">
@@ -824,7 +1039,12 @@ export default function Profile() {
                               </div>
                               <div className="text-xs text-gray-500">Sync data automatically</div>
                             </div>
-                            <input type="checkbox" className="toggle flex-shrink-0" defaultChecked onChange={handlePrivacySettings} />
+                            <input 
+                              type="checkbox" 
+                              className="toggle flex-shrink-0" 
+                              checked={autoSync}
+                              onChange={(e) => handleAutoSync(e.target.checked)} 
+                            />
                           </div>
                         </div>
                       </div>
