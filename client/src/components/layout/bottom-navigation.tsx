@@ -10,7 +10,7 @@ export default function BottomNavigation({ onReportClick, onEvidenceClick }: Bot
   const [location] = useLocation();
 
   const navItems = [
-    { path: "/", icon: Home, label: "Home" },
+    { path: "/dashboard", icon: Home, label: "Home" },
     { path: "/view-reports", icon: FileText, label: "Reports" },
     { path: "/report", icon: Camera, label: "Report", isCenter: true },
     { path: "/rewards", icon: Gift, label: "Rewards" },

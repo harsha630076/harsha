@@ -20,19 +20,8 @@ export default function EvidencePopup({ isOpen, onClose, onCameraSelect, onGalle
     if (onCameraSelect) {
       onCameraSelect();
     } else {
-      // Directly request camera permission and start camera
-      try {
-        await navigator.mediaDevices.getUserMedia({ 
-          video: { facingMode: 'environment' }, 
-          audio: false 
-        });
-        // Navigate to report page with camera intent if permission granted
-        setLocation('/report?camera=true');
-      } catch (error) {
-        console.error('Camera permission denied:', error);
-        // Still navigate to report page to show error
-        setLocation('/report?camera=true');
-      }
+      // Navigate to report page which will handle camera permission
+      setLocation('/report?camera=true');
     }
   };
 

@@ -100,13 +100,19 @@ export class FirebaseStorage implements IStorage {
   }
 
   async getReports(): Promise<Report[]> {
-    const reportsRef = ref(database, 'reports');
-    const snapshot = await get(query(reportsRef, orderByChild('createdAt')));
-    const reports = snapshot.val();
-    
-    if (!reports) return [];
-    
-    return Object.values(reports) as Report[];
+    try {
+      const reportsRef = ref(database, 'reports');
+      const snapshot = await get(reportsRef);
+      const reports = snapshot.val();
+      
+      if (!reports) return [];
+      
+      return Object.values(reports)
+        .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) as Report[];
+    } catch (error) {
+      console.error('Error in getReports:', error);
+      throw error;
+    }
   }
 
   async getReportsByUser(userId: number): Promise<Report[]> {
