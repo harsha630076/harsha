@@ -99,6 +99,152 @@ export default function Home() {
     queryFn: () => fetch(`/api/activities/user/${CURRENT_USER_ID}?limit=${showAllActivities ? 10 : 3}`).then(res => res.json()),
   });
 
+  // Report submission mutation
+  const createReportMutation = useMutation({
+    mutationFn: async (data: ReportFormData) => {
+      const formData = new FormData();
+      formData.append("title", "Traffic Violation Report");
+      formData.append("description", data.description);
+      formData.append("location", data.location);
+      if (data.coordinates) {
+        formData.append("coordinates", data.coordinates);
+      }
+      formData.append("violationType", data.violationType);
+      formData.append("userId", CURRENT_USER_ID.toString());
+      
+      if (selectedFile) {
+        formData.append("media", selectedFile);
+      }
+
+      const response = await fetch("/api/reports", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to submit report");
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Report Submitted!",
+        description: "Your violation report has been submitted for review. You'll earn points once verified.",
+      });
+      
+      // Reset form and overlay state
+      form.reset();
+      setSelectedFile(null);
+      setCapturedImage(null);
+      setShowReportOverlay(false);
+      setCurrentStep('selection');
+      
+      // Refresh data
+      queryClient.invalidateQueries({ queryKey: ["/api/users", CURRENT_USER_ID, "stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/activities"] });
+    },
+    onError: () => {
+      toast({
+        title: "Submission Failed",
+        description: "Failed to submit report. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Camera and location functions
+  const getCurrentLocation = () => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          setUserCoordinates(`${latitude},${longitude}`);
+          // Use reverse geocoding service (fallback to coordinates)
+          setUserLocation(`${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
+          
+          toast({
+            title: "Location Captured",
+            description: "Your current location has been captured for the report.",
+          });
+        },
+        (error) => {
+          console.error("Error getting location:", error);
+          toast({
+            title: "Location Error",
+            description: "Please enter your location manually.",
+            variant: "destructive",
+          });
+        }
+      );
+    }
+  };
+
+  const startCamera = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+      setCurrentStep('camera');
+    } catch (error) {
+      console.error("Error accessing camera:", error);
+      toast({
+        title: "Camera Error",
+        description: "Could not access camera. Please upload a photo instead.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const capturePhoto = () => {
+    if (videoRef.current && canvasRef.current) {
+      const canvas = canvasRef.current;
+      const video = videoRef.current;
+      const context = canvas.getContext('2d');
+      
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context?.drawImage(video, 0, 0);
+      
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const file = new File([blob], 'evidence.jpg', { type: 'image/jpeg' });
+          setSelectedFile(file);
+          setCapturedImage(canvas.toDataURL());
+          setCurrentStep('form');
+          
+          // Stop camera stream
+          const stream = video.srcObject as MediaStream;
+          stream?.getTracks().forEach(track => track.stop());
+        }
+      }, 'image/jpeg', 0.8);
+    }
+  };
+
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      setCurrentStep('form');
+    }
+  };
+
+  const onSubmit = (data: ReportFormData) => {
+    createReportMutation.mutate(data);
+  };
+
+  const violationTypes = [
+    { value: "parking", label: "Illegal Parking" },
+    { value: "signal", label: "Signal Violation" },
+    { value: "speeding", label: "Over Speeding" },
+    { value: "lane", label: "Wrong Lane" },
+    { value: "helmet", label: "No Helmet" },
+    { value: "seatbelt", label: "No Seatbelt" },
+    { value: "phone", label: "Phone Usage" },
+    { value: "other", label: "Other" },
+  ];
+
   if (isLoadingUser || isLoadingStats) {
     return (
       <div className="min-h-screen bg-gray-50">

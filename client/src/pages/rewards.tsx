@@ -1,8 +1,20 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import TopHUD from "@/components/layout/top-hud";
 import BottomNavigation from "@/components/layout/bottom-navigation";
 import EvidencePopup from "@/components/shared/evidence-popup";
+import { useToast } from "@/hooks/use-toast";
+import { 
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,6 +45,9 @@ export default function Rewards() {
   const [activeTab, setActiveTab] = useState("store");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [showEvidencePopup, setShowEvidencePopup] = useState(false);
+  const [favorites, setFavorites] = useState<number[]>([]);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: rewards, isLoading: isLoadingRewards } = useQuery<any[]>({
     queryKey: ["/api/rewards"],
@@ -50,6 +65,73 @@ export default function Rewards() {
   const { data: userStats, isLoading: isLoadingStats } = useQuery<any>({
     queryKey: ["/api/users", CURRENT_USER_ID, "stats"],
   });
+
+  // Reward redemption mutation
+  const redeemRewardMutation = useMutation({
+    mutationFn: async (rewardId: number) => {
+      const response = await fetch("/api/rewards/redeem", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          userId: CURRENT_USER_ID,
+          rewardId: rewardId,
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to redeem reward");
+      }
+
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Reward Redeemed!",
+        description: `${data.rewardName} has been added to your account. Check your profile for details.`,
+      });
+      // Refresh user stats to reflect point deduction
+      queryClient.invalidateQueries({ queryKey: ["/api/users", CURRENT_USER_ID, "stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", CURRENT_USER_ID] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Redemption Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Toggle favorite function
+  const toggleFavorite = (rewardId: number) => {
+    setFavorites(prev => 
+      prev.includes(rewardId) 
+        ? prev.filter(id => id !== rewardId)
+        : [...prev, rewardId]
+    );
+    
+    toast({
+      title: favorites.includes(rewardId) ? "Removed from Favorites" : "Added to Favorites",
+      description: favorites.includes(rewardId) ? "Item removed from your favorites" : "Item saved to your favorites",
+    });
+  };
+
+  // Handle reward redemption
+  const handleRedeemReward = (reward: any) => {
+    if ((userStats as any)?.points < reward.cost) {
+      toast({
+        title: "Insufficient Points",
+        description: `You need ${reward.cost - (userStats as any)?.points} more points to redeem this item.`,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    redeemRewardMutation.mutate(reward.id);
+  };
 
   const getRankIcon = (rank: number) => {
     switch (rank) {
@@ -385,9 +467,14 @@ export default function Rewards() {
                           Favourites
                         </Badge>
                       </div>
-                      <div className="absolute top-3 left-3">
-                        <Heart className="h-4 w-4 text-red-500 fill-red-500" />
-                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="absolute top-3 left-3 h-8 w-8 p-0 bg-white/80 hover:bg-white"
+                        onClick={() => toggleFavorite(999)}
+                      >
+                        <Heart className={`h-4 w-4 ${favorites.includes(999) ? 'text-red-500 fill-red-500' : 'text-gray-400'}`} />
+                      </Button>
                     </div>
                     
                     <div className="p-4 space-y-3">
@@ -400,29 +487,47 @@ export default function Rewards() {
                         </p>
                       </div>
                       
-                      <Button 
-                        size="sm" 
-                        className="w-full h-10 text-sm font-medium bg-gradient-to-r from-[var(--police-blue)] to-blue-600 hover:from-blue-600 hover:to-[var(--police-blue)] shadow-md hover:shadow-lg transition-all duration-300"
-                        disabled={((userStats as any)?.points || 0) < 50000}
-                      >
-                        {((userStats as any)?.points || 0) >= 50000 ? (
-                          <div className="flex items-center justify-center w-full space-x-2">
-                            <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
-                              50,000
-                            </span>
-                            <Zap className="h-3 w-3" />
-                            <span>Redeem</span>
-                          </div>
-                        ) : (
-                          <div className="flex items-center justify-center w-full space-x-2">
-                            <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
-                              50,000
-                            </span>
-                            <Lock className="h-3 w-3" />
-                            <span>Locked</span>
-                          </div>
-                        )}
-                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button 
+                            size="sm" 
+                            className="w-full h-10 text-sm font-medium bg-gradient-to-r from-[var(--police-blue)] to-blue-600 hover:from-blue-600 hover:to-[var(--police-blue)] shadow-md hover:shadow-lg transition-all duration-300"
+                            disabled={((userStats as any)?.points || 0) < 50000}
+                          >
+                            {((userStats as any)?.points || 0) >= 50000 ? (
+                              <div className="flex items-center justify-center w-full space-x-2">
+                                <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
+                                  50,000
+                                </span>
+                                <Zap className="h-3 w-3" />
+                                <span>Redeem</span>
+                              </div>
+                            ) : (
+                              <div className="flex items-center justify-center w-full space-x-2">
+                                <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
+                                  50,000
+                                </span>
+                                <Lock className="h-3 w-3" />
+                                <span>Locked</span>
+                              </div>
+                            )}
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Redeem iPhone 15 Pro?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This will deduct 50,000 points from your account. The iPhone 15 Pro will be added to your profile and shipped to your registered address.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleRedeemReward({id: 999, name: "iPhone 15 Pro", cost: 50000})}>
+                              Redeem Now
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </div>
 
@@ -516,29 +621,47 @@ export default function Rewards() {
                       </div>
                       
                       {/* Redeem Button with Points */}
-                      <Button 
-                        size="sm" 
-                        className="w-full h-10 text-sm font-medium bg-gradient-to-r from-[var(--police-blue)] to-blue-600 hover:from-blue-600 hover:to-[var(--police-blue)] shadow-md hover:shadow-lg transition-all duration-300"
-                        disabled={((userStats as any)?.points || 0) < reward.pointsCost}
-                      >
-                        {((userStats as any)?.points || 0) >= reward.pointsCost ? (
-                          <div className="flex items-center justify-center w-full space-x-2">
-                            <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
-                              {reward.pointsCost}
-                            </span>
-                            <Zap className="h-3 w-3" />
-                            <span>Redeem</span>
-                          </div>
-                        ) : (
-                          <div className="flex items-center justify-center w-full space-x-2">
-                            <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
-                              {reward.pointsCost}
-                            </span>
-                            <Shield className="h-3 w-3" />
-                            <span>Need More</span>
-                          </div>
-                        )}
-                      </Button>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button 
+                            size="sm" 
+                            className="w-full h-10 text-sm font-medium bg-gradient-to-r from-[var(--police-blue)] to-blue-600 hover:from-blue-600 hover:to-[var(--police-blue)] shadow-md hover:shadow-lg transition-all duration-300"
+                            disabled={((userStats as any)?.points || 0) < reward.pointsCost}
+                          >
+                            {((userStats as any)?.points || 0) >= reward.pointsCost ? (
+                              <div className="flex items-center justify-center w-full space-x-2">
+                                <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
+                                  {reward.pointsCost}
+                                </span>
+                                <Zap className="h-3 w-3" />
+                                <span>Redeem</span>
+                              </div>
+                            ) : (
+                              <div className="flex items-center justify-center w-full space-x-2">
+                                <span className="bg-white/20 px-2 py-1 rounded-full text-xs font-bold">
+                                  {reward.pointsCost}
+                                </span>
+                                <Shield className="h-3 w-3" />
+                                <span>Need More</span>
+                              </div>
+                            )}
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Redeem {reward.name}?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This will deduct {reward.pointsCost} points from your account. The item will be added to your profile and processed for delivery.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleRedeemReward(reward)}>
+                              {redeemRewardMutation.isPending ? "Processing..." : "Redeem Now"}
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </div>
                   </div>
                 ))}

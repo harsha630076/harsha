@@ -234,6 +234,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/rewards/redeem", async (req, res) => {
+    try {
+      const { processRewardRedemption } = await import("./reward-redemption");
+      const result = await processRewardRedemption(req.body);
+      res.json(result);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message || "Failed to redeem reward" });
+    }
+  });
+
   // Activity routes
   app.get("/api/activities/user/:userId", async (req, res) => {
     try {

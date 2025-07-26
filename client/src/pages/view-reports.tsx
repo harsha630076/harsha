@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import TopHUD from "@/components/layout/top-hud";
 import BottomNavigation from "@/components/layout/bottom-navigation";
 import EvidencePopup from "@/components/shared/evidence-popup";
@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
+import { useToast } from "@/hooks/use-toast";
 import { 
   FileText, 
   MapPin, 
@@ -26,7 +27,12 @@ import {
   X,
   Phone,
   User,
-  Hash
+  Hash,
+  Heart,
+  MessageCircle,
+  Share2,
+  ThumbsUp,
+  Bookmark
 } from "lucide-react";
 
 // Mock current user ID
@@ -48,10 +54,60 @@ interface Report {
 
 export default function ViewReports() {
   const [showEvidencePopup, setShowEvidencePopup] = useState(false);
+  const [likedReports, setLikedReports] = useState<number[]>([]);
+  const [bookmarkedReports, setBookmarkedReports] = useState<number[]>([]);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   
   const { data: reports, isLoading } = useQuery<Report[]>({
     queryKey: ["/api/reports"],
   });
+
+  // Like report functionality
+  const toggleLike = (reportId: number) => {
+    setLikedReports(prev => 
+      prev.includes(reportId) 
+        ? prev.filter(id => id !== reportId)
+        : [...prev, reportId]
+    );
+    
+    toast({
+      title: likedReports.includes(reportId) ? "Like Removed" : "Report Liked",
+      description: likedReports.includes(reportId) ? "Removed from your liked reports" : "Added to your liked reports",
+    });
+  };
+
+  // Bookmark report functionality
+  const toggleBookmark = (reportId: number) => {
+    setBookmarkedReports(prev => 
+      prev.includes(reportId) 
+        ? prev.filter(id => id !== reportId)
+        : [...prev, reportId]
+    );
+    
+    toast({
+      title: bookmarkedReports.includes(reportId) ? "Bookmark Removed" : "Report Bookmarked",
+      description: bookmarkedReports.includes(reportId) ? "Removed from your bookmarks" : "Saved to your bookmarks",
+    });
+  };
+
+  // Share report functionality
+  const shareReport = (report: Report) => {
+    if (navigator.share) {
+      navigator.share({
+        title: report.title,
+        text: `Check out this traffic violation report: ${report.description}`,
+        url: window.location.href,
+      });
+    } else {
+      // Fallback to copying to clipboard
+      navigator.clipboard.writeText(window.location.href);
+      toast({
+        title: "Link Copied",
+        description: "Report link copied to clipboard",
+      });
+    }
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -199,8 +255,34 @@ export default function ViewReports() {
                 </div>
               </div>
 
-              {/* Bottom Row - View Details */}
-              <div className="flex items-center justify-end">
+              {/* Bottom Row - Interaction Buttons */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="p-1 h-8 w-8"
+                    onClick={() => toggleLike(report.id)}
+                  >
+                    <Heart className={`h-4 w-4 ${likedReports.includes(report.id) ? 'text-red-500 fill-red-500' : 'text-gray-400'}`} />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="p-1 h-8 w-8"
+                    onClick={() => toggleBookmark(report.id)}
+                  >
+                    <Bookmark className={`h-4 w-4 ${bookmarkedReports.includes(report.id) ? 'text-blue-500 fill-blue-500' : 'text-gray-400'}`} />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="p-1 h-8 w-8"
+                    onClick={() => shareReport(report)}
+                  >
+                    <Share2 className="h-4 w-4 text-gray-400" />
+                  </Button>
+                </div>
                 <button 
                   onClick={() => setIsExpanded(!isExpanded)}
                   className="text-xs text-gray-400 hover:text-gray-600 transition-colors flex items-center space-x-1"
@@ -427,6 +509,22 @@ export default function ViewReports() {
 
                     {/* Action Buttons */}
                     <div className="flex space-x-3 pt-4">
+                      <Button
+                        variant="outline"
+                        className="flex-1"
+                        onClick={() => toggleLike(report.id)}
+                      >
+                        <Heart className={`h-4 w-4 mr-2 ${likedReports.includes(report.id) ? 'text-red-500 fill-red-500' : ''}`} />
+                        {likedReports.includes(report.id) ? 'Liked' : 'Like'}
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="flex-1"
+                        onClick={() => shareReport(report)}
+                      >
+                        <Share2 className="h-4 w-4 mr-2" />
+                        Share
+                      </Button>
                       <button 
                         onClick={() => setIsExpanded(false)}
                         className="flex-1 bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition-colors"
