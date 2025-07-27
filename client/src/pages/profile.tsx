@@ -43,6 +43,8 @@ import {
   ExternalLink
 } from "lucide-react";
 import type { User as UserType, Report } from "@shared/schema";
+import { mobileStorage } from "@/lib/mobile-storage";
+import { mobileFileManager } from "@/lib/mobile-camera";
 
 // Mock current user ID
 const CURRENT_USER_ID = 1;
@@ -84,8 +86,9 @@ export default function Profile() {
   const [language, setLanguage] = useState('English');
   const [autoSync, setAutoSync] = useState(true);
   
-  const { data: user, isLoading: isLoadingUser } = useQuery<UserType>({
+  const { data: user, isLoading: isLoadingUser } = useQuery({
     queryKey: ["/api/users", CURRENT_USER_ID],
+    queryFn: () => mobileStorage.getUser(CURRENT_USER_ID),
   });
 
   // Profile edit form
@@ -97,34 +100,29 @@ export default function Profile() {
     },
   });
 
-  const { data: userStats, isLoading: isLoadingStats } = useQuery<UserStats>({
+  const { data: userStats, isLoading: isLoadingStats } = useQuery({
     queryKey: ["/api/users", CURRENT_USER_ID, "stats"],
+    queryFn: () => mobileStorage.getUserStats(CURRENT_USER_ID),
   });
 
-  const { data: reports, isLoading: isLoadingReports } = useQuery<Report[]>({
+  const { data: reports, isLoading: isLoadingReports } = useQuery({
     queryKey: ["/api/reports/user", CURRENT_USER_ID],
+    queryFn: () => mobileStorage.getUserReports(CURRENT_USER_ID),
   });
 
-  const { data: activities } = useQuery<any[]>({
+  const { data: activities } = useQuery({
     queryKey: ["/api/activities/user", CURRENT_USER_ID],
+    queryFn: () => mobileStorage.getUserActivities(CURRENT_USER_ID),
   });
 
-  // Profile update mutation
+  // Profile update mutation using mobile storage
   const updateProfileMutation = useMutation({
     mutationFn: async (data: ProfileEditData) => {
-      const response = await fetch(`/api/users/${CURRENT_USER_ID}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
+      const updatedUser = await mobileStorage.updateUser(CURRENT_USER_ID, {
+        name: data.name,
+        location: data.location,
       });
-      
-      if (!response.ok) {
-        throw new Error('Failed to update profile');
-      }
-      
-      return response.json();
+      return updatedUser;
     },
     onSuccess: () => {
       toast({
@@ -133,8 +131,10 @@ export default function Profile() {
       });
       setIsEditProfileOpen(false);
       queryClient.invalidateQueries({ queryKey: ["/api/users", CURRENT_USER_ID] });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", CURRENT_USER_ID, "stats"] });
     },
     onError: (error) => {
+      console.error('Profile update error:', error);
       toast({
         title: "Update Failed",
         description: "Failed to update profile. Please try again.",
@@ -373,27 +373,13 @@ export default function Profile() {
   };
 
   const handleProfilePictureChange = async () => {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'image/*';
-    input.onchange = async (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0];
+    try {
+      // Use mobile file manager for enhanced file picking
+      const file = await mobileFileManager.pickFile('image/*');
       if (file) {
         try {
-          const formData = new FormData();
-          formData.append('profilePicture', file);
-          formData.append('userId', CURRENT_USER_ID.toString());
-
-          const response = await fetch('/api/users/profile-picture', {
-            method: 'POST',
-            body: formData,
-          });
-
-          if (!response.ok) {
-            throw new Error('Failed to upload profile picture');
-          }
-
-          const result = await response.json();
+          // Update profile picture using mobile storage
+          const profilePictureUrl = await mobileStorage.updateProfilePicture(CURRENT_USER_ID, file);
           
           toast({
             title: "Profile Picture Updated",
@@ -411,8 +397,14 @@ export default function Profile() {
           });
         }
       }
-    };
-    input.click();
+    } catch (error) {
+      console.error('Error accessing file picker:', error);
+      toast({
+        title: "File Access Error",
+        description: "Unable to access file picker. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   if (isLoadingUser || isLoadingStats || isLoadingReports) {

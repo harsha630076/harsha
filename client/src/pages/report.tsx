@@ -16,6 +16,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useToast } from "@/hooks/use-toast";
 import { MapPin, Send, Camera, Image, RotateCcw, Check, X, FileText, AlertTriangle, Navigation } from "lucide-react";
 import { useLocation } from "wouter";
+import { mobileFileManager } from "@/lib/mobile-camera";
+import { mobileStorage } from "@/lib/mobile-storage";
 
 const reportSchema = z.object({
   description: z.string().min(10, "Description must be at least 10 characters"),
@@ -209,61 +211,87 @@ export default function Report() {
 
   const startCamera = async () => {
     try {
-      // Request camera permission with fallback options
-      const constraints = {
-        video: { 
-          facingMode: { ideal: 'environment' },
-          width: { ideal: 1280 },
-          height: { ideal: 720 }
-        }, 
-        audio: false 
-      };
+      // Check camera permissions first
+      const hasPermission = await mobileFileManager.checkCameraPermissions();
+      if (!hasPermission) {
+        const granted = await mobileFileManager.requestCameraPermissions();
+        if (!granted) {
+          toast({
+            title: "Camera Permission Required",
+            description: "Please allow camera access to take photos.",
+            variant: "destructive",
+          });
+          return;
+        }
+      }
+
+      // Use enhanced mobile camera access
+      const stream = await mobileFileManager.accessCamera();
       
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
-      
-      if (videoRef.current) {
+      if (stream && videoRef.current) {
         videoRef.current.srcObject = stream;
-        await videoRef.current.play();
+        
+        // Wait for metadata to load before playing
+        videoRef.current.onloadedmetadata = () => {
+          videoRef.current?.play();
+        };
+        
+        videoRef.current.style.display = 'block';
         setCurrentStep('camera');
         
         toast({
           title: "Camera Ready",
           description: "Camera is now active. Position your device to capture evidence.",
         });
+      } else {
+        // Fallback to file picker if camera fails
+        toast({
+          title: "Camera Not Available",
+          description: "Using file picker instead. Please select an image.",
+        });
+        const file = await mobileFileManager.pickFile('image/*');
+        if (file) {
+          const compressedFile = await mobileFileManager.compressImage(file);
+          setSelectedFile(compressedFile);
+          setCurrentStep('form');
+        }
       }
     } catch (error) {
-      console.error('Error accessing camera:', error);
+      console.error('Camera access error:', error);
+      toast({
+        title: "Camera Error",
+        description: "Camera not available. Please use file picker instead.",
+        variant: "destructive",
+      });
       
-      // Try fallback constraints
+      // Fallback to file picker
       try {
-        const fallbackStream = await navigator.mediaDevices.getUserMedia({ 
-          video: true, 
-          audio: false 
-        });
-        
-        if (videoRef.current) {
-          videoRef.current.srcObject = fallbackStream;
-          await videoRef.current.play();
-          setCurrentStep('camera');
-          
-          toast({
-            title: "Camera Ready",
-            description: "Camera is now active with fallback settings.",
-          });
+        const file = await mobileFileManager.pickFile('image/*');
+        if (file) {
+          const compressedFile = await mobileFileManager.compressImage(file);
+          setSelectedFile(compressedFile);
+          setCurrentStep('form');
         }
-      } catch (fallbackError) {
-        console.error('Fallback camera error:', fallbackError);
-        toast({
-          title: "Camera Access Denied",
-          description: "Please allow camera access in your browser settings and try again.",
-          variant: "destructive",
-        });
+      } catch (fileError) {
+        console.error('File picker error:', fileError);
       }
     }
   };
 
-  const openGallery = () => {
-    fileInputRef.current?.click();
+  const openGallery = async () => {
+    try {
+      // Use mobile file manager for enhanced file picking
+      const file = await mobileFileManager.pickFile('image/*');
+      if (file) {
+        const compressedFile = await mobileFileManager.compressImage(file);
+        setSelectedFile(compressedFile);
+        setCurrentStep('form');
+      }
+    } catch (error) {
+      console.error('Gallery access error:', error);
+      // Fallback to traditional file input
+      fileInputRef.current?.click();
+    }
   };
 
   // Check URL parameters for auto-triggering camera or gallery
@@ -317,22 +345,22 @@ export default function Report() {
 
   const capturePhoto = () => {
     if (videoRef.current && canvasRef.current) {
-      const canvas = canvasRef.current;
-      const video = videoRef.current;
-      const context = canvas.getContext('2d');
+      // Use mobile file manager for enhanced photo capture
+      const imageDataUrl = mobileFileManager.capturePhotoFromVideo(videoRef.current);
       
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      
-      if (context) {
-        context.drawImage(video, 0, 0);
-        const imageDataUrl = canvas.toDataURL('image/jpeg');
+      if (imageDataUrl) {
         setCapturedImage(imageDataUrl);
         setCurrentStep('preview');
         
         // Stop camera stream
-        const stream = video.srcObject as MediaStream;
-        stream?.getTracks().forEach(track => track.stop());
+        const stream = videoRef.current.srcObject as MediaStream;
+        mobileFileManager.stopCameraStream(stream);
+      } else {
+        toast({
+          title: "Capture Failed",
+          description: "Unable to capture photo. Please try again.",
+          variant: "destructive",
+        });
       }
     }
   };
@@ -344,28 +372,44 @@ export default function Report() {
 
   const usePhoto = async () => {
     if (capturedImage) {
-      // Convert base64 to file
-      const response = await fetch(capturedImage);
-      const blob = await response.blob();
-      const file = new File([blob], `violation-${Date.now()}.jpg`, { type: 'image/jpeg' });
-      setSelectedFile(file);
-      setCurrentStep('form');
+      try {
+        // Use mobile file manager to convert base64 to file
+        const file = await mobileFileManager.base64ToFile(capturedImage, `violation-${Date.now()}.jpg`);
+        setSelectedFile(file);
+        setCurrentStep('form');
+      } catch (error) {
+        console.error('Error converting captured image:', error);
+        toast({
+          title: "Image Error",
+          description: "Failed to process captured image. Please try again.",
+          variant: "destructive",
+        });
+      }
     }
   };
 
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
-      setSelectedFile(file);
-      setCurrentStep('form');
+      try {
+        // Compress image for mobile storage
+        const compressedFile = await mobileFileManager.compressImage(file);
+        setSelectedFile(compressedFile);
+        setCurrentStep('form');
+      } catch (error) {
+        console.error('Error processing selected file:', error);
+        // Use original file if compression fails
+        setSelectedFile(file);
+        setCurrentStep('form');
+      }
     }
   };
 
   const goBack = () => {
     if (currentStep === 'camera') {
-      // Stop camera stream
+      // Stop camera stream using mobile file manager
       const stream = videoRef.current?.srcObject as MediaStream;
-      stream?.getTracks().forEach(track => track.stop());
+      mobileFileManager.stopCameraStream(stream);
     }
     setCurrentStep('selection');
     setCapturedImage(null);
@@ -374,36 +418,23 @@ export default function Report() {
 
   const createReportMutation = useMutation({
     mutationFn: async (data: ReportFormData) => {
-      const formData = new FormData();
-      // Use standard title
-      formData.append("title", "Traffic Violation Report Details");
-      formData.append("description", data.description);
-      formData.append("location", data.location);
-      if (data.coordinates) {
-        formData.append("coordinates", data.coordinates);
-      }
-      formData.append("violationType", data.violationType);
-      formData.append("userId", CURRENT_USER_ID.toString());
-      
-      if (selectedFile) {
-        formData.append("media", selectedFile);
-      }
-
-      const response = await fetch("/api/reports", {
-        method: "POST",
-        body: formData,
+      // Use mobile storage instead of server API
+      const report = await mobileStorage.saveReport({
+        title: "Traffic Violation Report Details",
+        description: data.description,
+        location: data.location,
+        coordinates: data.coordinates,
+        violationType: data.violationType,
+        userId: CURRENT_USER_ID,
+        mediaFile: selectedFile || undefined,
       });
-
-      if (!response.ok) {
-        throw new Error("Failed to submit report");
-      }
-
-      return response.json();
+      
+      return report;
     },
     onSuccess: () => {
       toast({
         title: "Report Submitted",
-        description: "Your violation report has been submitted for review.",
+        description: "Your violation report has been saved successfully.",
       });
       
       // Invalidate and refetch relevant queries
@@ -414,9 +445,12 @@ export default function Report() {
       // Reset form and navigate to view reports
       form.reset();
       setSelectedFile(null);
+      setCapturedImage(null);
+      setCurrentStep('selection');
       setLocation("/view-reports");
     },
-    onError: () => {
+    onError: (error) => {
+      console.error('Report submission error:', error);
       toast({
         title: "Error",
         description: "Failed to submit report. Please try again.",
