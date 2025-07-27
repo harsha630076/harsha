@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { firebaseRealtime } from "@/lib/firebase-realtime";
 import TopHUD from "@/components/layout/top-hud";
 import BottomNavigation from "@/components/layout/bottom-navigation";
 import EvidencePopup from "@/components/shared/evidence-popup";
@@ -61,6 +62,7 @@ export default function ViewReports() {
   
   const { data: reports, isLoading } = useQuery<Report[]>({
     queryKey: ["/api/reports"],
+    queryFn: () => firebaseRealtime.getAllReports(),
   });
 
   // Like report functionality

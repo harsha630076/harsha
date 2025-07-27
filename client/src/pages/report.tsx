@@ -17,7 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { MapPin, Send, Camera, Image, RotateCcw, Check, X, FileText, AlertTriangle, Navigation } from "lucide-react";
 import { useLocation } from "wouter";
 import { mobileFileManager } from "@/lib/mobile-camera";
-import { mobileStorage } from "@/lib/mobile-storage";
+import { firebaseRealtime } from "@/lib/firebase-realtime";
 
 const reportSchema = z.object({
   description: z.string().min(10, "Description must be at least 10 characters"),
@@ -418,15 +418,36 @@ export default function Report() {
 
   const createReportMutation = useMutation({
     mutationFn: async (data: ReportFormData) => {
-      // Use mobile storage instead of server API
-      const report = await mobileStorage.saveReport({
+      // Process media file for Firebase storage
+      let mediaUrl = '';
+      let mediaType = '';
+      
+      if (selectedFile) {
+        try {
+          // Compress image for mobile storage
+          const compressedFile = await mobileFileManager.compressImage(selectedFile);
+          // Convert to base64 for Firebase storage
+          const base64Data = await mobileFileManager.fileToBase64(compressedFile);
+          mediaUrl = base64Data;
+          mediaType = compressedFile.type.startsWith('image/') ? 'image' : 'video';
+        } catch (error) {
+          console.warn('Failed to process media file:', error);
+        }
+      }
+
+      // Use Firebase Realtime Database instead of mobile storage
+      const report = await firebaseRealtime.createReport({
         title: "Traffic Violation Report Details",
         description: data.description,
         location: data.location,
         coordinates: data.coordinates,
         violationType: data.violationType,
         userId: CURRENT_USER_ID,
-        mediaFile: selectedFile || undefined,
+        mediaUrl,
+        mediaType,
+        verificationStatus: 'pending',
+        timestamp: new Date().toISOString(),
+        status: 'pending',
       });
       
       return report;
