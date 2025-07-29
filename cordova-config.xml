@@ -9,12 +9,19 @@
     </author>
     <content src="index.html" />
     <access origin="*" />
+    <allow-navigation href="*" />
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
     <allow-intent href="tel:*" />
     <allow-intent href="sms:*" />
     <allow-intent href="mailto:*" />
     <allow-intent href="geo:*" />
+    
+    <!-- Firebase specific navigation allowances -->
+    <allow-navigation href="https://firebaseio.com/*" />
+    <allow-navigation href="https://*.firebaseio.com/*" />
+    <allow-navigation href="https://firebase.google.com/*" />
+    <allow-navigation href="https://*.googleapis.com/*" />
     
     <!-- Platform-specific configurations -->
     <platform name="android">
@@ -53,6 +60,8 @@
     <plugin name="cordova-plugin-whitelist" spec="1" />
     <plugin name="cordova-plugin-camera" spec="^7.0.0">
         <variable name="ANDROID_SUPPORT_V4_VERSION" value="27.+" />
+        <variable name="CAMERA_USAGE_DESCRIPTION" value="This app needs access to camera to capture violation evidence." />
+        <variable name="PHOTOLIBRARY_USAGE_DESCRIPTION" value="This app needs access to photo library to select violation evidence." />
     </plugin>
     <plugin name="cordova-plugin-file" spec="^8.0.0" />
     <plugin name="cordova-plugin-geolocation" spec="^5.0.0">
@@ -73,6 +82,15 @@
     <preference name="FadeSplashScreenDuration" value="300" />
     <preference name="SplashShowOnlyFirstTime" value="false" />
     <preference name="SplashScreen" value="screen" />
+    
+    <!-- Network and security preferences for Firebase -->
+    <preference name="scheme" value="https" />
+    <preference name="hostname" value="*" />
+    <preference name="AndroidInsecureFileModeEnabled" value="true" />
+    <preference name="AndroidXEnabled" value="true" />
+    
+    <!-- Camera preferences -->
+    <preference name="CameraUsesGeolocation" value="true" />
     <preference name="SplashScreenDelay" value="3000" />
     <preference name="StatusBarOverlaysWebView" value="false" />
     <preference name="StatusBarBackgroundColor" value="#000000" />

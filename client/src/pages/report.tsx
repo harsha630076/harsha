@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useToast } from "@/hooks/use-toast";
 import { MapPin, Send, Camera, Image, RotateCcw, Check, X, FileText, AlertTriangle, Navigation } from "lucide-react";
 import { useLocation } from "wouter";
-import { mobileFileManager } from "@/lib/mobile-camera";
+import { cordovaCamera } from "@/lib/cordova-camera";
 import { firebaseRealtime } from "@/lib/firebase-realtime";
 
 const reportSchema = z.object({
@@ -225,72 +225,52 @@ export default function Report() {
         }
       }
 
-      // Use enhanced mobile camera access
-      const stream = await mobileFileManager.accessCamera();
+      // Use Cordova camera for APK environment
+      console.log('Starting camera capture with Cordova...');
+      const imageDataUrl = await cordovaCamera.capturePhoto();
       
-      if (stream && videoRef.current) {
-        videoRef.current.srcObject = stream;
-        
-        // Wait for metadata to load before playing
-        videoRef.current.onloadedmetadata = () => {
-          videoRef.current?.play();
-        };
-        
-        videoRef.current.style.display = 'block';
-        setCurrentStep('camera');
+      if (imageDataUrl) {
+        setCapturedImage(imageDataUrl);
+        setCurrentStep('preview');
         
         toast({
-          title: "Camera Ready",
-          description: "Camera is now active. Position your device to capture evidence.",
+          title: "Photo Captured",
+          description: "Photo captured successfully",
         });
       } else {
-        // Fallback to file picker if camera fails
-        toast({
-          title: "Camera Not Available",
-          description: "Using file picker instead. Please select an image.",
-        });
-        const file = await mobileFileManager.pickFile('image/*');
-        if (file) {
-          const compressedFile = await mobileFileManager.compressImage(file);
-          setSelectedFile(compressedFile);
-          setCurrentStep('form');
-        }
+        throw new Error('No image captured');
       }
     } catch (error) {
-      console.error('Camera access error:', error);
+      console.error('Camera error:', error);
       toast({
         title: "Camera Error",
-        description: "Camera not available. Please use file picker instead.",
+        description: `Unable to capture photo: ${(error as Error).message}`,
         variant: "destructive",
       });
-      
-      // Fallback to file picker
-      try {
-        const file = await mobileFileManager.pickFile('image/*');
-        if (file) {
-          const compressedFile = await mobileFileManager.compressImage(file);
-          setSelectedFile(compressedFile);
-          setCurrentStep('form');
-        }
-      } catch (fileError) {
-        console.error('File picker error:', fileError);
-      }
     }
   };
 
   const openGallery = async () => {
     try {
-      // Use mobile file manager for enhanced file picking
-      const file = await mobileFileManager.pickFile('image/*');
-      if (file) {
-        const compressedFile = await mobileFileManager.compressImage(file);
-        setSelectedFile(compressedFile);
-        setCurrentStep('form');
+      console.log('Opening gallery with Cordova fallback...');
+      const imageDataUrl = await cordovaCamera.capturePhotoWithFilePicker();
+      
+      if (imageDataUrl) {
+        setCapturedImage(imageDataUrl);
+        setCurrentStep('preview');
+        
+        toast({
+          title: "Image Selected",
+          description: "Image selected from gallery",
+        });
       }
     } catch (error) {
       console.error('Gallery access error:', error);
-      // Fallback to traditional file input
-      fileInputRef.current?.click();
+      toast({
+        title: "Gallery Error",
+        description: "Unable to access gallery",
+        variant: "destructive",
+      });
     }
   };
 
