@@ -33,6 +33,7 @@ import {
   Send
 } from "lucide-react";
 import { Link } from "wouter";
+import { profileImageGenerator } from "@/lib/profile-images";
 
 // Mock current user ID for demo
 const CURRENT_USER_ID = 1;
@@ -532,7 +533,7 @@ export default function Home() {
                       <div className="flex items-center space-x-3">
                         <div className="relative">
                           <img
-                            src={contributor.profilePicture || `https://images.unsplash.com/photo-150${7 + index}003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100`}
+                            src={profileImageGenerator.generateProfileImage(contributor.id, contributor.name)}
                             alt={contributor.name}
                             className="w-10 h-10 rounded-full border border-gray-200"
                           />
@@ -591,7 +592,7 @@ export default function Home() {
                 >
                   <CardContent className="p-2">
                     <img
-                      src={reward.imageUrl}
+                      src={profileImageGenerator.generateRewardImage(reward.name, reward.category)}
                       alt={reward.name}
                       className="w-full h-14 object-cover rounded-lg mb-2"
                     />

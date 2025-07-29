@@ -37,6 +37,7 @@ import {
   Users,
   UserPlus
 } from "lucide-react";
+import { profileImageGenerator } from "@/lib/profile-images";
 
 // Mock current user ID
 const CURRENT_USER_ID = 1;
@@ -168,85 +169,9 @@ export default function Rewards() {
   const progressPercentage = userStats ? 
     (((userStats as any).points % 500) / 500) * 100 : 0;
 
-  // Function to get proper image for reward items
+  // Function to get AI-generated image for reward items
   const getRewardImage = (category: string, name: string) => {
-    const lowerName = name.toLowerCase();
-    
-    // Safety items
-    if (lowerName.includes('helmet') || lowerName.includes('reflective') || lowerName.includes('safety') || lowerName.includes('vest')) {
-      return 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=200&fit=crop&auto=format';
-    }
-    
-    // Automotive items
-    if (lowerName.includes('car') || lowerName.includes('auto') || lowerName.includes('tire') || lowerName.includes('freshener') || category === 'Automotive') {
-      return 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=300&h=200&fit=crop&auto=format';
-    }
-    
-    // Cleaning items
-    if (lowerName.includes('cleaner') || lowerName.includes('cleaning') || lowerName.includes('glass')) {
-      return 'https://images.unsplash.com/photo-1563453392212-326f5e854473?w=300&h=200&fit=crop&auto=format';
-    }
-    
-    // Electronics
-    if (lowerName.includes('headphone') || lowerName.includes('earphone')) return 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=200&fit=crop&auto=format';
-    if (lowerName.includes('laptop')) return 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=300&h=200&fit=crop&auto=format';
-    if (lowerName.includes('phone') || lowerName.includes('mobile')) return 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=300&h=200&fit=crop&auto=format';
-    if (lowerName.includes('watch') || lowerName.includes('smartwatch')) return 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300&h=200&fit=crop&auto=format';
-    if (lowerName.includes('tablet') || lowerName.includes('ipad')) return 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=300&h=200&fit=crop&auto=format';
-    if (lowerName.includes('camera')) return 'https://images.unsplash.com/photo-1606983340126-99ab4feaa64a?w=300&h=200&fit=crop&auto=format';
-    if (lowerName.includes('speaker') || lowerName.includes('bluetooth')) return 'https://images.unsplash.com/photo-1589492477829-5e65395b66cc?w=300&h=200&fit=crop&auto=format';
-    if (lowerName.includes('keyboard')) return 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=300&h=200&fit=crop&auto=format';
-    if (lowerName.includes('mouse')) return 'https://images.unsplash.com/photo-1527814050087-3793815479db?w=300&h=200&fit=crop&auto=format';
-    if (lowerName.includes('charger') || lowerName.includes('cable')) return 'https://images.unsplash.com/photo-1583394838336-acd977736f90?w=300&h=200&fit=crop&auto=format';
-    
-    // Tools and gadgets
-    if (lowerName.includes('tool') || lowerName.includes('kit') || lowerName.includes('gadget')) {
-      return 'https://images.unsplash.com/photo-1609881434458-c2fb5dfc2522?w=300&h=200&fit=crop&auto=format';
-    }
-    
-    // Books and education
-    if (lowerName.includes('book') || lowerName.includes('course') || lowerName.includes('education')) {
-      return 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=300&h=200&fit=crop&auto=format';
-    }
-    
-    // Vouchers and gift cards
-    if (lowerName.includes('amazon') || lowerName.includes('flipkart') || lowerName.includes('voucher') || lowerName.includes('gift')) {
-      return 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=300&h=200&fit=crop&auto=format';
-    }
-    
-    // Food and beverages
-    if (lowerName.includes('coffee') || lowerName.includes('starbucks') || lowerName.includes('food') || lowerName.includes('zomato') || lowerName.includes('swiggy')) {
-      return 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300&h=200&fit=crop&auto=format';
-    }
-    
-    // Travel and transportation
-    if (lowerName.includes('travel') || lowerName.includes('uber') || lowerName.includes('ola')) {
-      return 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=300&h=200&fit=crop&auto=format';
-    }
-    
-    // Entertainment
-    if (lowerName.includes('movie') || lowerName.includes('netflix') || lowerName.includes('entertainment')) {
-      return 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=300&h=200&fit=crop&auto=format';
-    }
-    
-    // Health and wellness
-    if (lowerName.includes('health') || lowerName.includes('medical') || lowerName.includes('wellness')) {
-      return 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=300&h=200&fit=crop&auto=format';
-    }
-    
-    // Category-based fallbacks
-    const categoryImages: Record<string, string> = {
-      'Electronics': 'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=300&h=200&fit=crop&auto=format',
-      'Vouchers': 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=300&h=200&fit=crop&auto=format',
-      'Education': 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=300&h=200&fit=crop&auto=format',
-      'Home & Living': 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&h=200&fit=crop&auto=format',
-      'Safety': 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?w=300&h=200&fit=crop&auto=format',
-      'Automotive': 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=300&h=200&fit=crop&auto=format',
-      'Tools': 'https://images.unsplash.com/photo-1609881434458-c2fb5dfc2522?w=300&h=200&fit=crop&auto=format',
-      'Health': 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=300&h=200&fit=crop&auto=format',
-    };
-
-    return categoryImages[category] || 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=300&h=200&fit=crop&auto=format';
+    return profileImageGenerator.generateRewardImage(name, category);
   };
 
   // Function to get colorful category badge colors
@@ -756,7 +681,7 @@ export default function Rewards() {
                             'bg-gradient-to-r from-orange-300 to-orange-500'
                           }`}>
                             <img
-                              src={`https://images.unsplash.com/photo-15${contributor.rank.toString().padStart(2, '0')}003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100`}
+                              src={profileImageGenerator.generateProfileImage(contributor.rank, contributor.name)}
                               alt={contributor.name}
                               className="w-full h-full rounded-full object-cover"
                             />
@@ -804,7 +729,7 @@ export default function Rewards() {
                       <div className="relative">
                         <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-400 to-purple-500 p-0.5">
                           <img
-                            src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100"
+                            src={profileImageGenerator.generateProfileImage(23, "Karan Shetty")}
                             alt="Karan Shetty"
                             className="w-full h-full rounded-full object-cover"
                           />
@@ -868,7 +793,7 @@ export default function Rewards() {
                         <div className="relative">
                           <div className="w-10 h-10 rounded-full p-0.5 bg-gray-200">
                             <img
-                              src={`https://images.unsplash.com/photo-15${contributor.rank.toString().padStart(2, '0')}003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&h=100`}
+                              src={profileImageGenerator.generateProfileImage(contributor.rank, contributor.name)}
                               alt={contributor.name}
                               className="w-full h-full rounded-full object-cover"
                             />
