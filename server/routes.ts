@@ -2,10 +2,28 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import express from "express";
 import { storage } from "./storage";
-import { insertReportSchema, insertUserSchema } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import { z } from "zod";
+
+// Firebase-compatible validation schemas
+const insertUserSchema = z.object({
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  password: z.string().min(6, "Password must be at least 6 characters"),
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  location: z.string().min(3, "Location is required"),
+  profilePicture: z.string().optional(),
+});
+
+const insertReportSchema = z.object({
+  title: z.string().min(10, "Title must be at least 10 characters"),
+  description: z.string().min(10, "Description must be at least 10 characters"),
+  location: z.string().min(3, "Location is required"),
+  violationType: z.string().min(1, "Violation type is required"),
+  mediaUrl: z.string().optional(),
+  mediaType: z.string().optional(),
+});
 
 // Configure multer for file uploads
 const upload = multer({

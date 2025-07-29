@@ -42,7 +42,7 @@ import {
   Trash2,
   ExternalLink
 } from "lucide-react";
-import type { User as UserType, Report } from "@shared/schema";
+import type { User as UserType, Report } from "@shared/types";
 import { mobileStorage } from "@/lib/mobile-storage";
 import { mobileFileManager } from "@/lib/mobile-camera";
 

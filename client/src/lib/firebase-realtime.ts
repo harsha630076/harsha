@@ -17,7 +17,7 @@ import {
   DatabaseReference,
   DataSnapshot
 } from 'firebase/database';
-import type { User, Report, Reward, Activity } from '@shared/schema';
+import type { User, Report, Reward, Activity, InsertUser, InsertReport, InsertReward, InsertActivity } from '@shared/types';
 
 // Check if we're in browser environment and have Firebase secrets
 const isFirebaseAvailable = () => {

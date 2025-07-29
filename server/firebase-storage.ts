@@ -1,21 +1,27 @@
 import { database } from '../shared/firebase';
 import { ref, push, set, get, query, orderByChild, limitToLast, equalTo, orderByKey, update } from 'firebase/database';
-import type { IStorage } from './storage';
-import type { User, Report, Reward, Activity } from '../shared/schema';
+import type { User, Report, Reward, Activity, InsertUser, InsertReport, InsertReward, InsertActivity } from '../shared/types';
 
-export class FirebaseStorage implements IStorage {
+export class FirebaseStorage {
   // Users
   async getUser(id: number): Promise<User | undefined> {
     const user = await this.getUserById(id);
     return user || undefined;
   }
 
-  async createUser(user: Omit<User, 'id'>): Promise<User> {
+  async createUser(user: InsertUser): Promise<User> {
     const usersRef = ref(database, 'users');
     const newUserRef = push(usersRef);
     const id = parseInt(newUserRef.key!.replace(/[^0-9]/g, '').slice(-6)) || Date.now() % 1000000;
     
-    const newUser = { ...user, id };
+    const newUser: User = { 
+      ...user, 
+      id,
+      points: user.points || 0,
+      rank: user.rank || 0,
+      level: user.level || 1,
+      pointsToNextLevel: user.pointsToNextLevel || 500
+    };
     await set(newUserRef, newUser);
     return newUser;
   }
