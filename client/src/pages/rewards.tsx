@@ -660,9 +660,9 @@ export default function Rewards() {
               <div className="h-[calc(100vh-380px)] overflow-y-auto scrollbar-hide pb-20">
                 {/* Enhanced Top 3 rankings */}
                 {[
-                  { rank: 1, name: "Rajesh Kumar", area: "Whitefield", points: 8750, reports: 185, isTopRank: true },
-                  { rank: 2, name: "Priya Sharma", area: "Koramangala", points: 8420, reports: 168, isTopRank: true },
-                  { rank: 3, name: "Sneha Reddy", area: "Indiranagar", points: 7980, reports: 159, isTopRank: true },
+                  { rank: 1, name: "Rajesh Kumar", area: "Whitefield", points: 8750, reports: 185, isTopRank: true, id: 101 },
+                  { rank: 2, name: "Priya Sharma", area: "Koramangala", points: 8420, reports: 168, isTopRank: true, id: 102 },
+                  { rank: 3, name: "Sneha Reddy", area: "Indiranagar", points: 7980, reports: 159, isTopRank: true, id: 103 },
                 ].map((contributor) => (
                   <div 
                     key={contributor.rank} 
@@ -757,32 +757,32 @@ export default function Rewards() {
 
                 {/* Rest of the rankings */}
                 {[
-                  { rank: 4, name: "Arjun Nair", area: "HSR Layout", points: 7650, reports: 153 },
-                  { rank: 5, name: "Deepika Singh", area: "Marathahalli", points: 7320, reports: 146 },
-                  { rank: 6, name: "Vikram Patel", area: "Banashankari", points: 6980, reports: 139 },
-                  { rank: 7, name: "Ananya Iyer", area: "Jayanagar", points: 6750, reports: 135 },
-                  { rank: 8, name: "Rohit Krishnan", area: "Malleshwaram", points: 6420, reports: 128 },
-                  { rank: 9, name: "Kavya Rao", area: "Rajajinagar", points: 6150, reports: 123 },
-                  { rank: 10, name: "Suresh Gowda", area: "Basavanagudi", points: 5850, reports: 117 },
-                  { rank: 11, name: "Meera Joshi", area: "BTM Layout", points: 5540, reports: 111 },
-                  { rank: 12, name: "Ravi Shankar", area: "Yelahanka", points: 5280, reports: 106 },
-                  { rank: 13, name: "Pooja Hegde", area: "Sarjapur", points: 4950, reports: 99 },
-                  { rank: 14, name: "Kiran Kumar", area: "Hebbal", points: 4680, reports: 94 },
-                  { rank: 15, name: "Lakshmi Nair", area: "JP Nagar", points: 4420, reports: 88 },
-                  { rank: 16, name: "Manoj Gowda", area: "Vijayanagar", points: 4180, reports: 84 },
-                  { rank: 17, name: "Divya Rao", area: "RT Nagar", points: 3950, reports: 79 },
-                  { rank: 18, name: "Sanjay Reddy", area: "Yeshwanthpur", points: 3720, reports: 74 },
-                  { rank: 19, name: "Neha Patel", area: "Banaswadi", points: 3480, reports: 70 },
-                  { rank: 20, name: "Ramesh Kumar", area: "Nagarbhavi", points: 3250, reports: 65 },
-                  { rank: 21, name: "Sowmya Iyer", area: "Chandapura", points: 3020, reports: 60 },
-                  { rank: 22, name: "Gopal Singh", area: "Bommanahalli", points: 2800, reports: 56 },
-                  { rank: 24, name: "Rashid Ahmed", area: "Frazer Town", points: 1580, reports: 32 },
-                  { rank: 25, name: "Varsha Joshi", area: "Domlur", points: 1520, reports: 30 },
-                  { rank: 26, name: "Harish Gowda", area: "KR Puram", points: 1460, reports: 29 },
-                  { rank: 27, name: "Shweta Sharma", area: "Attiguppe", points: 1400, reports: 28 },
-                  { rank: 28, name: "Naveen Kumar", area: "Hongasandra", points: 1340, reports: 27 },
-                  { rank: 29, name: "Preethi Rao", area: "Kumaraswamy Layout", points: 1280, reports: 26 },
-                  { rank: 30, name: "Sunil Reddy", area: "Begur", points: 1220, reports: 24 },
+                  { rank: 4, name: "Arjun Nair", area: "HSR Layout", points: 7650, reports: 153, id: 104 },
+                  { rank: 5, name: "Deepika Singh", area: "Marathahalli", points: 7320, reports: 146, id: 105 },
+                  { rank: 6, name: "Vikram Patel", area: "Banashankari", points: 6980, reports: 139, id: 106 },
+                  { rank: 7, name: "Ananya Iyer", area: "Jayanagar", points: 6750, reports: 135, id: 107 },
+                  { rank: 8, name: "Rohit Krishnan", area: "Malleshwaram", points: 6420, reports: 128, id: 108 },
+                  { rank: 9, name: "Kavya Rao", area: "Rajajinagar", points: 6150, reports: 123, id: 109 },
+                  { rank: 10, name: "Suresh Gowda", area: "Basavanagudi", points: 5850, reports: 117, id: 110 },
+                  { rank: 11, name: "Meera Joshi", area: "BTM Layout", points: 5540, reports: 111, id: 111 },
+                  { rank: 12, name: "Ravi Shankar", area: "Yelahanka", points: 5280, reports: 106, id: 112 },
+                  { rank: 13, name: "Pooja Hegde", area: "Sarjapur", points: 4950, reports: 99, id: 113 },
+                  { rank: 14, name: "Kiran Kumar", area: "Hebbal", points: 4680, reports: 94, id: 114 },
+                  { rank: 15, name: "Lakshmi Nair", area: "JP Nagar", points: 4420, reports: 88, id: 115 },
+                  { rank: 16, name: "Manoj Gowda", area: "Vijayanagar", points: 4180, reports: 84, id: 116 },
+                  { rank: 17, name: "Divya Rao", area: "RT Nagar", points: 3950, reports: 79, id: 117 },
+                  { rank: 18, name: "Sanjay Reddy", area: "Yeshwanthpur", points: 3720, reports: 74, id: 118 },
+                  { rank: 19, name: "Neha Patel", area: "Banaswadi", points: 3480, reports: 70, id: 119 },
+                  { rank: 20, name: "Ramesh Kumar", area: "Nagarbhavi", points: 3250, reports: 65, id: 120 },
+                  { rank: 21, name: "Sowmya Iyer", area: "Chandapura", points: 3020, reports: 60, id: 121 },
+                  { rank: 22, name: "Gopal Singh", area: "Bommanahalli", points: 2800, reports: 56, id: 122 },
+                  { rank: 24, name: "Rashid Ahmed", area: "Frazer Town", points: 1580, reports: 32, id: 124 },
+                  { rank: 25, name: "Varsha Joshi", area: "Domlur", points: 1520, reports: 30, id: 125 },
+                  { rank: 26, name: "Harish Gowda", area: "KR Puram", points: 1460, reports: 29, id: 126 },
+                  { rank: 27, name: "Shweta Sharma", area: "Attiguppe", points: 1400, reports: 28, id: 127 },
+                  { rank: 28, name: "Naveen Kumar", area: "Hongasandra", points: 1340, reports: 27, id: 128 },
+                  { rank: 29, name: "Preethi Rao", area: "Kumaraswamy Layout", points: 1280, reports: 26, id: 129 },
+                  { rank: 30, name: "Sunil Reddy", area: "Begur", points: 1220, reports: 24, id: 130 },
                 ].map((contributor) => (
                   <div 
                     key={contributor.rank} 

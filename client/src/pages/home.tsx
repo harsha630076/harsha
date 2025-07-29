@@ -533,7 +533,7 @@ export default function Home() {
                       <div className="flex items-center space-x-3">
                         <div className="relative">
                           <img
-                            src={profileImageGenerator.generateProfileImage(contributor.id, contributor.name)}
+                            src={profileImageGenerator.generateProfileImage(contributor.id, contributor.name, index + 1)}
                             alt={contributor.name}
                             className="w-10 h-10 rounded-full border border-gray-200"
                           />
