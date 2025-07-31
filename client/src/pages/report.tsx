@@ -211,24 +211,32 @@ export default function Report() {
 
   const startCamera = async () => {
     try {
-      // Use Cordova camera for APK, web camera for development
       console.log('Starting camera capture with Cordova...');
       const imageDataUrl = await cordovaCamera.capturePhoto();
       
       if (imageDataUrl) {
-        // Convert to File object for form submission
-        const response = await fetch(imageDataUrl);
-        const blob = await response.blob();
-        const file = new File([blob], 'evidence.jpg', { type: 'image/jpeg' });
-        
-        setSelectedFile(file);
-        setCapturedImage(imageDataUrl);
-        setCurrentStep('preview');
-        
-        toast({
-          title: "Photo Captured",
-          description: "Photo captured successfully. Add details to complete your report.",
-        });
+        try {
+          // Convert to File object for form submission
+          const response = await fetch(imageDataUrl);
+          const blob = await response.blob();
+          const file = new File([blob], 'evidence.jpg', { type: 'image/jpeg' });
+          
+          setSelectedFile(file);
+          setCapturedImage(imageDataUrl);
+          setCurrentStep('preview');
+          
+          toast({
+            title: "Photo Captured",
+            description: "Photo captured successfully. Add details to complete your report.",
+          });
+        } catch (conversionError) {
+          console.error('Error converting captured image:', conversionError);
+          toast({
+            title: "Image Processing Error",
+            description: "Failed to process captured image. Please try again.",
+            variant: "destructive",
+          });
+        }
       } else {
         throw new Error('No image captured');
       }
@@ -236,7 +244,7 @@ export default function Report() {
       console.error('Camera error:', error);
       toast({
         title: "Camera Error",
-        description: `Unable to capture photo: ${(error as Error).message}. Please try uploading from gallery.`,
+        description: `Unable to capture photo: ${(error as Error).message}. Please try selecting from gallery.`,
         variant: "destructive",
       });
     }

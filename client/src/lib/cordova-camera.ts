@@ -137,40 +137,39 @@ export class CordovaCameraManager {
   // Fallback for web environment during development
   async webCameraFallback(): Promise<string> {
     return new Promise((resolve, reject) => {
-      const video = document.createElement('video');
-      const canvas = document.createElement('canvas');
-      const context = canvas.getContext('2d');
-
-      navigator.mediaDevices.getUserMedia({ 
-        video: { 
-          width: { ideal: 800 }, 
-          height: { ideal: 600 },
-          facingMode: 'environment'
-        } 
-      })
-      .then(stream => {
-        video.srcObject = stream;
-        video.play();
-        
-        video.addEventListener('loadedmetadata', () => {
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
-          
-          setTimeout(() => {
-            context?.drawImage(video, 0, 0);
-            const imageData = canvas.toDataURL('image/jpeg', 0.8);
-            
-            // Stop the stream
-            stream.getTracks().forEach(track => track.stop());
-            
-            resolve(imageData);
-          }, 1000);
-        });
-      })
-      .catch(error => {
-        console.error('Web camera fallback failed:', error);
-        reject(error);
-      });
+      // Create file input for web fallback
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.capture = 'environment'; // Prefer camera if available
+      
+      input.onchange = (event) => {
+        const file = (event.target as HTMLInputElement).files?.[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const result = e.target?.result as string;
+            if (result) {
+              resolve(result);
+            } else {
+              reject(new Error('Failed to read image file'));
+            }
+          };
+          reader.onerror = () => {
+            reject(new Error('Failed to read image file'));
+          };
+          reader.readAsDataURL(file);
+        } else {
+          reject(new Error('No file selected'));
+        }
+      };
+      
+      (input as any).oncancel = () => {
+        reject(new Error('File selection cancelled'));
+      };
+      
+      // Trigger file selection
+      input.click();
     });
   }
 

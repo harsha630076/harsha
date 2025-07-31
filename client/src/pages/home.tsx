@@ -269,24 +269,37 @@ export default function Home() {
       // Use Cordova camera for APK, web camera for development
       const imageData = await cordovaCamera.capturePhoto();
       
-      // Convert to File object for form submission
-      const response = await fetch(imageData);
-      const blob = await response.blob();
-      const file = new File([blob], 'evidence.jpg', { type: 'image/jpeg' });
-      
-      setSelectedFile(file);
-      setCapturedImage(imageData);
-      setCurrentStep('form');
-      
-      toast({
-        title: "Photo Captured",
-        description: "Photo captured successfully. Add details to submit your report.",
-      });
+      if (imageData) {
+        try {
+          // Convert to File object for form submission
+          const response = await fetch(imageData);
+          const blob = await response.blob();
+          const file = new File([blob], 'evidence.jpg', { type: 'image/jpeg' });
+          
+          setSelectedFile(file);
+          setCapturedImage(imageData);
+          setCurrentStep('form');
+          
+          toast({
+            title: "Photo Captured",
+            description: "Photo captured successfully. Add details to submit your report.",
+          });
+        } catch (conversionError) {
+          console.error("Error converting captured image:", conversionError);
+          toast({
+            title: "Image Processing Error",
+            description: "Failed to process captured image. Please try again.",
+            variant: "destructive",
+          });
+        }
+      } else {
+        throw new Error('No image data received');
+      }
     } catch (error) {
       console.error("Error accessing camera:", error);
       toast({
         title: "Camera Error",
-        description: "Could not access camera. Please upload a photo instead.",
+        description: "Could not access camera. Please try selecting a photo instead.",
         variant: "destructive",
       });
     }
