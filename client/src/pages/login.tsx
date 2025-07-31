@@ -67,7 +67,7 @@ export default function Login() {
       
       // Redirect to dashboard after successful verification
       setTimeout(() => {
-        setLocation('/');
+        setLocation('/dashboard');
       }, 1000);
     }, 1000);
   };

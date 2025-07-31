@@ -6,7 +6,16 @@ export default function Splash() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setLocation('/login');
+      // Check if user is already logged in
+      const userSession = localStorage.getItem('userSession');
+      
+      if (userSession) {
+        // User is already logged in, go to dashboard
+        setLocation('/dashboard');
+      } else {
+        // User is not logged in, go to login screen
+        setLocation('/login');
+      }
     }, 2500);
 
     return () => clearTimeout(timer);
