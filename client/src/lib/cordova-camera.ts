@@ -134,43 +134,156 @@ export class CordovaCameraManager {
     });
   }
 
-  // Fallback for web environment during development
+  // Fallback for web environment during development - tries camera first
   async webCameraFallback(): Promise<string> {
     return new Promise((resolve, reject) => {
-      // Create file input for web fallback
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      input.capture = 'environment'; // Prefer camera if available
-      
-      input.onchange = (event) => {
-        const file = (event.target as HTMLInputElement).files?.[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            const result = e.target?.result as string;
-            if (result) {
-              resolve(result);
-            } else {
-              reject(new Error('Failed to read image file'));
+      // Try getUserMedia first for true camera access
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        const video = document.createElement('video');
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        
+        navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: 'environment',
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          }
+        })
+        .then(stream => {
+          video.srcObject = stream;
+          video.autoplay = true;
+          video.muted = true;
+          video.playsInline = true;
+          
+          // Create a simple camera interface
+          const cameraContainer = document.createElement('div');
+          cameraContainer.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: black;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+          `;
+          
+          video.style.cssText = `
+            width: 100%;
+            height: 80%;
+            object-fit: cover;
+          `;
+          
+          const captureButton = document.createElement('button');
+          captureButton.innerText = 'Capture Photo';
+          captureButton.style.cssText = `
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+          `;
+          
+          const closeButton = document.createElement('button');
+          closeButton.innerText = '×';
+          closeButton.style.cssText = `
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+          `;
+          
+          cameraContainer.appendChild(video);
+          cameraContainer.appendChild(captureButton);
+          cameraContainer.appendChild(closeButton);
+          document.body.appendChild(cameraContainer);
+          
+          video.addEventListener('loadedmetadata', () => {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+          });
+          
+          const cleanup = () => {
+            stream.getTracks().forEach(track => track.stop());
+            document.body.removeChild(cameraContainer);
+          };
+          
+          captureButton.onclick = () => {
+            if (context && video.videoWidth && video.videoHeight) {
+              canvas.width = video.videoWidth;
+              canvas.height = video.videoHeight;
+              context.drawImage(video, 0, 0);
+              const imageData = canvas.toDataURL('image/jpeg', 0.8);
+              cleanup();
+              resolve(imageData);
             }
           };
-          reader.onerror = () => {
-            reject(new Error('Failed to read image file'));
+          
+          closeButton.onclick = () => {
+            cleanup();
+            reject(new Error('Camera cancelled'));
           };
-          reader.readAsDataURL(file);
-        } else {
-          reject(new Error('No file selected'));
-        }
-      };
-      
-      (input as any).oncancel = () => {
-        reject(new Error('File selection cancelled'));
-      };
-      
-      // Trigger file selection
-      input.click();
+        })
+        .catch(error => {
+          console.log('Camera access failed, falling back to file input:', error);
+          this.useFileInputFallback(resolve, reject);
+        });
+      } else {
+        // No camera API available, use file input
+        this.useFileInputFallback(resolve, reject);
+      }
     });
+  }
+  
+  private useFileInputFallback(resolve: (value: string) => void, reject: (reason: any) => void): void {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.capture = 'environment'; // Prefer camera if available
+    
+    input.onchange = (event) => {
+      const file = (event.target as HTMLInputElement).files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const result = e.target?.result as string;
+          if (result) {
+            resolve(result);
+          } else {
+            reject(new Error('Failed to read image file'));
+          }
+        };
+        reader.onerror = () => {
+          reject(new Error('Failed to read image file'));
+        };
+        reader.readAsDataURL(file);
+      } else {
+        reject(new Error('No file selected'));
+      }
+    };
+    
+    (input as any).oncancel = () => {
+      reject(new Error('File selection cancelled'));
+    };
+    
+    input.click();
   }
 
   // Universal camera method that works in both Cordova and web
