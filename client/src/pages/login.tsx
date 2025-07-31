@@ -26,32 +26,15 @@ export default function Login() {
       return;
     }
 
-    // Predefined test numbers with specific OTPs
-    const testUsers = {
-      '9876543210': { name: 'Rajesh Kumar', otp: '123456' },
-      '8765432109': { name: 'Priya Sharma', otp: '456789' },
-      '7654321098': { name: 'Arjun Patel', otp: '789012' }
-    };
-
-    if (!testUsers[phoneNumber as keyof typeof testUsers]) {
-      toast({
-        title: "Phone Number Not Found",
-        description: "Use test numbers: 9876543210, 8765432109, or 7654321098",
-        variant: "destructive"
-      });
-      return;
-    }
-
     setIsLoading(true);
     
     // Simulate API call delay
     setTimeout(() => {
       setIsLoading(false);
       setStep('otp');
-      const userData = testUsers[phoneNumber as keyof typeof testUsers];
       toast({
         title: "OTP Sent!",
-        description: `Hi ${userData.name}! Code sent to +91 ${phoneNumber}. Use OTP: ${userData.otp}`,
+        description: `Verification code sent to +91 ${phoneNumber}`,
       });
     }, 1500);
   };
@@ -66,31 +49,11 @@ export default function Login() {
       return;
     }
 
-    // Verify OTP against phone number specific codes
-    const testUsers = {
-      '9876543210': { name: 'Rajesh Kumar', otp: '123456', profile: 'Active Reporter' },
-      '8765432109': { name: 'Priya Sharma', otp: '456789', profile: 'Community Leader' },
-      '7654321098': { name: 'Arjun Patel', otp: '789012', profile: 'Safety Champion' }
-    };
-
-    const userData = testUsers[phoneNumber as keyof typeof testUsers];
-    
-    if (!userData || otp !== userData.otp) {
-      toast({
-        title: "Invalid OTP",
-        description: "The OTP you entered is incorrect. Please try again.",
-        variant: "destructive"
-      });
-      return;
-    }
-
     setIsLoading(true);
     
     // Store user session data
     localStorage.setItem('userSession', JSON.stringify({
       phone: phoneNumber,
-      name: userData.name,
-      profile: userData.profile,
       loginTime: new Date().toISOString()
     }));
     
@@ -99,12 +62,12 @@ export default function Login() {
       setIsLoading(false);
       toast({
         title: "Login Successful!",
-        description: `Welcome back, ${userData.name}! Redirecting to dashboard...`,
+        description: "Welcome to iPolice! Redirecting to dashboard...",
       });
       
       // Redirect to dashboard after successful verification
       setTimeout(() => {
-        setLocation('/dashboard');
+        setLocation('/');
       }, 1000);
     }, 1000);
   };
@@ -115,27 +78,28 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-blue-700 flex items-center justify-center p-4">
-      <div className="w-full max-w-md space-y-6">
-        {/* Header */}
-        <div className="text-center space-y-2">
-          <div className="w-16 h-16 mx-auto bg-white rounded-full flex items-center justify-center shadow-lg">
-            <Shield className="w-8 h-8 text-blue-600" />
+    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-blue-700 flex items-center justify-center relative overflow-hidden">
+      {/* Mobile-safe container with proper padding */}
+      <div className="w-full max-w-sm mx-auto px-4 py-6 space-y-4 sm:space-y-6 relative z-10">
+        {/* Header - Mobile responsive */}
+        <div className="text-center space-y-3">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto bg-white rounded-full flex items-center justify-center shadow-lg">
+            <Shield className="w-7 h-7 sm:w-8 sm:h-8 text-blue-600" />
           </div>
-          <h1 className="text-2xl font-bold text-white">Welcome to iPolice</h1>
-          <p className="text-blue-100 text-sm">
+          <h1 className="text-xl sm:text-2xl font-bold text-white">Welcome to iPolice</h1>
+          <p className="text-sm sm:text-base text-blue-100">
             Secure login with mobile verification
           </p>
         </div>
 
-        {/* Login Card */}
-        <Card className="shadow-2xl border-0">
-          <CardHeader className="text-center pb-4">
-            <CardTitle className="text-xl flex items-center justify-center gap-2">
-              <Smartphone className="w-5 h-5" />
+        {/* Login Card - Mobile optimized */}
+        <Card className="shadow-2xl border-0 w-full">
+          <CardHeader className="text-center pb-3 px-4 sm:px-6">
+            <CardTitle className="text-lg sm:text-xl flex items-center justify-center gap-2">
+              <Smartphone className="w-4 h-4 sm:w-5 sm:h-5" />
               {step === 'phone' ? 'Enter Mobile Number' : 'Verify OTP'}
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-sm">
               {step === 'phone' 
                 ? 'We\'ll send you a verification code' 
                 : `Code sent to +91 ${phoneNumber}`
@@ -143,22 +107,14 @@ export default function Login() {
             </CardDescription>
           </CardHeader>
 
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 px-4 sm:px-6">
             {step === 'phone' ? (
               <>
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
-                  <p className="text-xs text-blue-800 font-medium mb-2">Test Users Available:</p>
-                  <div className="space-y-1 text-xs text-blue-700">
-                    <div>📱 9876543210 - Rajesh Kumar (OTP: 123456)</div>
-                    <div>📱 8765432109 - Priya Sharma (OTP: 456789)</div>
-                    <div>📱 7654321098 - Arjun Patel (OTP: 789012)</div>
-                  </div>
-                </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="phone">Mobile Number</Label>
-                  <div className="flex">
-                    <div className="flex items-center bg-gray-50 border border-r-0 border-gray-300 rounded-l-md px-3 text-sm text-gray-600">
+                  <Label htmlFor="phone" className="text-sm font-medium">Mobile Number</Label>
+                  <div className="flex w-full">
+                    <div className="flex items-center bg-gray-50 border border-r-0 border-gray-300 rounded-l-md px-3 text-sm text-gray-600 shrink-0">
                       +91
                     </div>
                     <Input
@@ -167,7 +123,7 @@ export default function Login() {
                       placeholder="Enter 10-digit number"
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                      className="rounded-l-none"
+                      className="rounded-l-none flex-1 text-base h-10"
                       maxLength={10}
                     />
                   </div>
@@ -191,18 +147,18 @@ export default function Login() {
             ) : (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="otp">Enter 6-Digit OTP</Label>
+                  <Label htmlFor="otp" className="text-sm font-medium">Enter 6-Digit OTP</Label>
                   <Input
                     id="otp"
                     type="text"
                     placeholder="000000"
                     value={otp}
                     onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    className="text-center text-lg tracking-widest"
+                    className="text-center text-lg tracking-widest h-12"
                     maxLength={6}
                   />
                   <p className="text-xs text-gray-500 text-center">
-                    Use the OTP for your selected number as shown above
+                    Enter the 6-digit code sent to your mobile number
                   </p>
                 </div>
 
