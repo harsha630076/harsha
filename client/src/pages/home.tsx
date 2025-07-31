@@ -34,6 +34,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { profileImageGenerator } from "@/lib/profile-images";
+import { cordovaCamera } from "@/lib/cordova-camera";
 
 // Mock current user ID for demo
 const CURRENT_USER_ID = 1;
@@ -265,11 +266,22 @@ export default function Home() {
 
   const startCamera = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
-      setCurrentStep('camera');
+      // Use Cordova camera for APK, web camera for development
+      const imageData = await cordovaCamera.capturePhoto();
+      
+      // Convert to File object for form submission
+      const response = await fetch(imageData);
+      const blob = await response.blob();
+      const file = new File([blob], 'evidence.jpg', { type: 'image/jpeg' });
+      
+      setSelectedFile(file);
+      setCapturedImage(imageData);
+      setCurrentStep('form');
+      
+      toast({
+        title: "Photo Captured",
+        description: "Photo captured successfully. Add details to submit your report.",
+      });
     } catch (error) {
       console.error("Error accessing camera:", error);
       toast({
@@ -305,11 +317,38 @@ export default function Home() {
     }
   };
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       setSelectedFile(file);
       setCurrentStep('form');
+    }
+  };
+
+  const selectFromGallery = async () => {
+    try {
+      const imageData = await cordovaCamera.selectPhoto();
+      
+      // Convert to File object for form submission
+      const response = await fetch(imageData);
+      const blob = await response.blob();
+      const file = new File([blob], 'evidence.jpg', { type: 'image/jpeg' });
+      
+      setSelectedFile(file);
+      setCapturedImage(imageData);
+      setCurrentStep('form');
+      
+      toast({
+        title: "Photo Selected",
+        description: "Photo selected from gallery. Add details to submit your report.",
+      });
+    } catch (error) {
+      console.error("Error selecting from gallery:", error);
+      toast({
+        title: "Gallery Error",
+        description: "Could not select photo from gallery.",
+        variant: "destructive",
+      });
     }
   };
 

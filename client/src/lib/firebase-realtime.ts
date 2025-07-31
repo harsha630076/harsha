@@ -18,6 +18,7 @@ import {
   DataSnapshot
 } from 'firebase/database';
 import type { User, Report, Reward, Activity, InsertUser, InsertReport, InsertReward, InsertActivity } from '@shared/types';
+import { apkEnvironment } from './apk-environment-fix';
 
 // Check if we're in browser environment and have Firebase secrets
 const isFirebaseAvailable = () => {

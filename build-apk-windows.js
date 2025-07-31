@@ -133,12 +133,12 @@ const indexPath = path.join(wwwDir, 'index.html');
 if (fs.existsSync(indexPath)) {
   let indexContent = fs.readFileSync(indexPath, 'utf8');
   
-  // Add mobile meta tags and Cordova script
+  // Add mobile meta tags and Cordova script with Firebase-compatible CSP
   const mobileMetaTags = `
     <meta name="format-detection" content="telephone=no">
     <meta name="msapplication-tap-highlight" content="no">
     <meta name="viewport" content="initial-scale=1, width=device-width, height=device-height, viewport-fit=cover">
-    <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: gap: content:">
+    <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: gap: content: https://firebaseio.com https://*.firebaseio.com https://firebase.google.com https://*.googleapis.com wss://*.firebaseio.com;">
     <script type="text/javascript" src="cordova.js"></script>
   `;
   

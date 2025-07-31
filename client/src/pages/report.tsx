@@ -211,31 +211,23 @@ export default function Report() {
 
   const startCamera = async () => {
     try {
-      // Check camera permissions first
-      const hasPermission = await mobileFileManager.checkCameraPermissions();
-      if (!hasPermission) {
-        const granted = await mobileFileManager.requestCameraPermissions();
-        if (!granted) {
-          toast({
-            title: "Camera Permission Required",
-            description: "Please allow camera access to take photos.",
-            variant: "destructive",
-          });
-          return;
-        }
-      }
-
-      // Use Cordova camera for APK environment
+      // Use Cordova camera for APK, web camera for development
       console.log('Starting camera capture with Cordova...');
       const imageDataUrl = await cordovaCamera.capturePhoto();
       
       if (imageDataUrl) {
+        // Convert to File object for form submission
+        const response = await fetch(imageDataUrl);
+        const blob = await response.blob();
+        const file = new File([blob], 'evidence.jpg', { type: 'image/jpeg' });
+        
+        setSelectedFile(file);
         setCapturedImage(imageDataUrl);
         setCurrentStep('preview');
         
         toast({
           title: "Photo Captured",
-          description: "Photo captured successfully",
+          description: "Photo captured successfully. Add details to complete your report.",
         });
       } else {
         throw new Error('No image captured');
@@ -244,7 +236,7 @@ export default function Report() {
       console.error('Camera error:', error);
       toast({
         title: "Camera Error",
-        description: `Unable to capture photo: ${(error as Error).message}`,
+        description: `Unable to capture photo: ${(error as Error).message}. Please try uploading from gallery.`,
         variant: "destructive",
       });
     }
@@ -253,9 +245,15 @@ export default function Report() {
   const openGallery = async () => {
     try {
       console.log('Opening gallery with Cordova fallback...');
-      const imageDataUrl = await cordovaCamera.capturePhotoWithFilePicker();
+      const imageDataUrl = await cordovaCamera.selectPhoto();
       
       if (imageDataUrl) {
+        // Convert to File object for form submission
+        const response = await fetch(imageDataUrl);
+        const blob = await response.blob();
+        const file = new File([blob], 'evidence.jpg', { type: 'image/jpeg' });
+        
+        setSelectedFile(file);
         setCapturedImage(imageDataUrl);
         setCurrentStep('preview');
         
@@ -323,25 +321,35 @@ export default function Report() {
     }
   }, [currentStep, selectedFile]);
 
-  const capturePhoto = () => {
-    if (videoRef.current && canvasRef.current) {
-      // Use mobile file manager for enhanced photo capture
-      const imageDataUrl = mobileFileManager.capturePhotoFromVideo(videoRef.current);
+  const selectFromGallery = async () => {
+    try {
+      console.log('Selecting photo from gallery...');
+      const imageDataUrl = await cordovaCamera.selectPhoto();
       
       if (imageDataUrl) {
+        // Convert to File object for form submission
+        const response = await fetch(imageDataUrl);
+        const blob = await response.blob();
+        const file = new File([blob], 'evidence.jpg', { type: 'image/jpeg' });
+        
+        setSelectedFile(file);
         setCapturedImage(imageDataUrl);
         setCurrentStep('preview');
         
-        // Stop camera stream
-        const stream = videoRef.current.srcObject as MediaStream;
-        mobileFileManager.stopCameraStream(stream);
-      } else {
         toast({
-          title: "Capture Failed",
-          description: "Unable to capture photo. Please try again.",
-          variant: "destructive",
+          title: "Photo Selected",
+          description: "Photo selected from gallery. Add details to complete your report.",
         });
+      } else {
+        throw new Error('No image selected');
       }
+    } catch (error) {
+      console.error('Gallery selection error:', error);
+      toast({
+        title: "Gallery Error",
+        description: `Unable to select photo: ${(error as Error).message}`,
+        variant: "destructive",
+      });
     }
   };
 
