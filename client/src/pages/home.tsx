@@ -581,7 +581,7 @@ export default function Home() {
                 </div>
               ) : (
                 <div className="max-h-56 overflow-y-scroll scroll-smooth scrollbar-hide">
-                  {leaderboard?.slice(0, 8).map((contributor: any, index: number) => (
+                  {Array.isArray(leaderboard) ? leaderboard.slice(0, 8).map((contributor: any, index: number) => (
                     <div 
                       key={contributor.id} 
                       className="flex items-center justify-between p-3 border-b border-gray-100 last:border-b-0"
@@ -611,7 +611,11 @@ export default function Home() {
                         <div className="text-xs text-gray-500">{contributor.reportCount || 0} reports</div>
                       </div>
                     </div>
-                  ))}
+                  )) : (
+                    <div className="p-8 text-center text-gray-500">
+                      <p>No contributors data available</p>
+                    </div>
+                  )}
                 </div>
               )}
             </CardContent>

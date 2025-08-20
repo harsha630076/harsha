@@ -89,7 +89,7 @@ export class FirebaseStorage {
     const newReportRef = push(reportsRef);
     const id = parseInt(newReportRef.key!.replace(/[^0-9]/g, '').slice(-6)) || Date.now() % 1000000;
     
-    const newReport = { ...report, id, createdAt: new Date() };
+    const newReport = { ...report, id, createdAt: new Date().toISOString() };
     await set(newReportRef, newReport);
     return newReport;
   }
@@ -167,7 +167,7 @@ export class FirebaseStorage {
   async updateReportStatus(id: number, status: string, points?: number): Promise<Report | undefined> {
     const updates: Partial<Report> = { status };
     if (status === 'verified') {
-      updates.verifiedAt = new Date();
+      updates.verifiedAt = new Date().toISOString();
       if (points) {
         // Also update user points
         const report = await this.getReportById(id);
@@ -234,7 +234,7 @@ export class FirebaseStorage {
     const newActivityRef = push(activitiesRef);
     const id = parseInt(newActivityRef.key!.replace(/[^0-9]/g, '').slice(-6)) || Date.now() % 1000000;
     
-    const newActivity = { ...activity, id, createdAt: new Date() };
+    const newActivity = { ...activity, id, createdAt: new Date().toISOString() };
     await set(newActivityRef, newActivity);
     return newActivity;
   }
