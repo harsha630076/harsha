@@ -699,7 +699,7 @@ export default function Home() {
                 </Card>
               ))
             ) : (
-              activities?.map((activity: any) => {
+              Array.isArray(activities) ? activities.map((activity: any) => {
                 const getActivityIcon = (type: string) => {
                   switch (type) {
                     case 'report_verified':
@@ -742,7 +742,11 @@ export default function Home() {
                     </CardContent>
                   </Card>
                 );
-              })
+              }) : (
+                <div className="p-8 text-center text-gray-500">
+                  <p>No activities available</p>
+                </div>
+              )
             )}
           </div>
         </section>
