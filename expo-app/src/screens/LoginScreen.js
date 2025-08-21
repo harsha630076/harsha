@@ -52,7 +52,7 @@ export default function LoginScreen({ navigation }) {
       setTimeout(() => {
         setIsLoading(false);
         Alert.alert('Login Successful!', 'Welcome to iPolice!', [
-          { text: 'OK', onPress: () => navigation.replace('Home') }
+          { text: 'OK', onPress: () => navigation.replace('Main') }
         ]);
       }, 1000);
     } catch (error) {

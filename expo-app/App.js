@@ -8,11 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // Import screens
 import SplashScreen from './src/screens/SplashScreen';
 import LoginScreen from './src/screens/LoginScreen';
-import HomeScreen from './src/screens/HomeScreen';
-import ReportScreen from './src/screens/ReportScreen';
-import ViewReportsScreen from './src/screens/ViewReportsScreen';
-import RewardsScreen from './src/screens/RewardsScreen';
-import ProfileScreen from './src/screens/ProfileScreen';
+import MainTabNavigator from './src/components/MainTabNavigator';
 
 // Firebase configuration
 const firebaseConfig = {
@@ -57,7 +53,7 @@ export default function App() {
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName={isLoggedIn ? "Home" : "Splash"}
+        initialRouteName={isLoggedIn ? "Main" : "Splash"}
         screenOptions={{
           headerShown: false,
           gestureEnabled: false
@@ -65,11 +61,7 @@ export default function App() {
       >
         <Stack.Screen name="Splash" component={SplashScreen} />
         <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="Home" component={HomeScreen} />
-        <Stack.Screen name="Report" component={ReportScreen} />
-        <Stack.Screen name="ViewReports" component={ViewReportsScreen} />
-        <Stack.Screen name="Rewards" component={RewardsScreen} />
-        <Stack.Screen name="Profile" component={ProfileScreen} />
+        <Stack.Screen name="Main" component={MainTabNavigator} />
       </Stack.Navigator>
     </NavigationContainer>
   );
