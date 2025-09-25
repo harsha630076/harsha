@@ -56,11 +56,11 @@ export default function ReportScreen({ navigation }) {
       if (reverseGeocode.length > 0) {
         const address = reverseGeocode[0];
         const locationString = `${address.street || ''} ${address.city || ''}, ${address.region || ''}`.trim();
-        setLocationText(locationString || 'Bengaluru, Karnataka');
+        setLocationText(locationString || 'Location not detected');
       }
     } catch (error) {
       console.error('Error getting location:', error);
-      setLocationText('Bengaluru, Karnataka'); // Default fallback
+      setLocationText('Location not detected'); // Default fallback
     }
   };
 

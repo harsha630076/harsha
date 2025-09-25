@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import TopHUD from "@/components/layout/top-hud";
 import BottomNavigation from "@/components/layout/bottom-navigation";
 import EvidencePopup from "@/components/shared/evidence-popup";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/lib/i18n";
+import { LocationService } from "@/lib/location-service";
 import { 
   AlertDialog,
   AlertDialogAction,
@@ -39,16 +41,65 @@ import {
 } from "lucide-react";
 import { profileImageGenerator } from "@/lib/profile-images";
 
-// Mock current user ID
-const CURRENT_USER_ID = 1;
+// Custom hook to get current user from session
+const useCurrentUser = () => {
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const session = localStorage.getItem('userSession');
+      if (session) {
+        const sessionData = JSON.parse(session);
+        return sessionData.user || { id: 1, name: 'Demo User', points: 0, level: 1 };
+      }
+    } catch (error) {
+      console.error('Error getting user session:', error);
+    }
+    return { id: 1, name: 'Demo User', points: 0, level: 1 };
+  });
+
+  // Listen for storage changes to update user when login happens
+  useEffect(() => {
+    const handleStorageChange = () => {
+      try {
+        const session = localStorage.getItem('userSession');
+        if (session) {
+          const sessionData = JSON.parse(session);
+          if (sessionData.user) {
+            setCurrentUser(sessionData.user);
+          }
+        }
+      } catch (error) {
+        console.error('Error updating user session:', error);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
+  return currentUser;
+};
 
 export default function Rewards() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState("store");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [showEvidencePopup, setShowEvidencePopup] = useState(false);
   const [favorites, setFavorites] = useState<number[]>([]);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Get current user from session
+  const CURRENT_USER = useCurrentUser();
+  const CURRENT_USER_ID = CURRENT_USER.id;
+
+  // Invalidate queries when user changes
+  useEffect(() => {
+    if (queryClient) {
+      queryClient.invalidateQueries({ queryKey: ["/api/users"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/rewards"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/leaderboard"] });
+    }
+  }, [CURRENT_USER_ID, queryClient]);
 
   const { data: rewards, isLoading: isLoadingRewards } = useQuery<any[]>({
     queryKey: ["/api/rewards"],
@@ -240,7 +291,7 @@ export default function Rewards() {
                   variant="ghost"
                 >
                   <Gift className={`h-5 w-5 mr-2 ${activeTab === "store" ? "animate-bounce" : ""} stroke-2`} />
-                  <span className="text-sm">Reward Store</span>
+                  <span className="text-sm">{t('rewards.rewardStore')}</span>
                 </Button>
                 <Button
                   onClick={() => setActiveTab("leaderboard")}
@@ -252,7 +303,7 @@ export default function Rewards() {
                   variant="ghost"
                 >
                   <Trophy className={`h-5 w-5 mr-2 ${activeTab === "leaderboard" ? "animate-bounce" : ""} stroke-2`} />
-                  <span className="text-sm">Leaderboard</span>
+                  <span className="text-sm">{t('rewards.leaderboard')}</span>
                 </Button>
               </div>
             </div>
@@ -291,7 +342,7 @@ export default function Rewards() {
                     </div>
                     <div className="flex-1">
                       <h2 className="text-lg font-black text-white">
-                        Karan Shetty
+                        {user?.name || "User"}
                       </h2>
                       <div className="flex items-center space-x-2">
                         <Crown className="h-3 w-3 text-yellow-300" />
@@ -315,13 +366,13 @@ export default function Rewards() {
                   <div className="flex items-center space-x-1">
                     <Coins className="h-4 w-4 text-yellow-300" />
                     <span className="text-lg font-black text-yellow-300">{(userStats as any)?.points || 0}</span>
-                    <span className="text-xs text-blue-100">points</span>
+                    <span className="text-xs text-blue-100">{t('rewards.points')}</span>
                   </div>
                   <div className="w-px h-6 bg-white/20"></div>
                   <div className="flex items-center space-x-1">
                     <FileText className="h-4 w-4 text-orange-300" />
                     <span className="text-lg font-black text-orange-300">{(userStats as any)?.totalReports || 0}</span>
-                    <span className="text-xs text-blue-100">reports</span>
+                    <span className="text-xs text-blue-100">{t('navigation.reports')}</span>
                   </div>
                   <div className="w-px h-6 bg-white/20"></div>
                   <div className="flex items-center space-x-1">
@@ -336,7 +387,7 @@ export default function Rewards() {
                   <div className="flex justify-between items-center mb-2">
                     <div className="flex items-center space-x-1">
                       <Zap className="h-3 w-3 text-yellow-300" />
-                      <span className="text-xs font-bold">Next - Level 6</span>
+                      <span className="text-xs font-bold">{t('rewards.nextLevel', { level: 6 })}</span>
                     </div>
                     <span className="text-xs text-blue-100">
                       {(userStats as any)?.points || 0} / {(((userStats as any)?.level || 1) + 1) * 500}
@@ -364,7 +415,7 @@ export default function Rewards() {
                       : "text-gray-600 hover:text-[var(--police-blue)] bg-white"
                   }`}
                 >
-                  {category === "all" ? "All" : category}
+                  {category === "all" ? t('rewards.all') : t(`rewards.categories.${category.toLowerCase().replace(/\s+/g, '')}`)}
                 </Button>
               ))}
             </div>
@@ -373,7 +424,7 @@ export default function Rewards() {
             <div className="space-y-4">
               <div className="flex items-center space-x-2">
                 <Gift className="h-5 w-5 text-[var(--police-blue)]" />
-                <h3 className="text-lg font-bold text-gray-900">All Rewards</h3>
+                <h3 className="text-lg font-bold text-gray-900">{t('rewards.allRewards')}</h3>
               </div>
               
               <div className="max-h-96 overflow-y-auto scrollbar-hide">
@@ -425,7 +476,7 @@ export default function Rewards() {
                                   50,000
                                 </span>
                                 <Zap className="h-3 w-3" />
-                                <span>Redeem</span>
+                                <span>{t('rewards.redeem')}</span>
                               </div>
                             ) : (
                               <div className="flex items-center justify-center w-full space-x-2">
@@ -440,15 +491,15 @@ export default function Rewards() {
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Redeem iPhone 15 Pro?</AlertDialogTitle>
+                            <AlertDialogTitle>{t('rewards.redeemConfirm', { item: 'iPhone 15 Pro' })}</AlertDialogTitle>
                             <AlertDialogDescription>
-                              This will deduct 50,000 points from your account. The iPhone 15 Pro will be added to your profile and shipped to your registered address.
+                              {t('rewards.redeemDescription', { points: '50,000', item: 'iPhone 15 Pro' })}
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
                             <AlertDialogAction onClick={() => handleRedeemReward({id: 999, name: "iPhone 15 Pro", cost: 50000})}>
-                              Redeem Now
+                              {t('rewards.redeemNow')}
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
@@ -496,7 +547,7 @@ export default function Rewards() {
                               15,000
                             </span>
                             <Zap className="h-3 w-3" />
-                            <span>Redeem</span>
+                            <span>{t('rewards.redeem')}</span>
                           </div>
                         ) : (
                           <div className="flex items-center justify-center w-full space-x-2">
@@ -504,7 +555,7 @@ export default function Rewards() {
                               15,000
                             </span>
                             <Lock className="h-3 w-3" />
-                            <span>Locked</span>
+                            <span>{t('rewards.locked')}</span>
                           </div>
                         )}
                       </Button>
@@ -559,7 +610,7 @@ export default function Rewards() {
                                   {reward.pointsCost}
                                 </span>
                                 <Zap className="h-3 w-3" />
-                                <span>Redeem</span>
+                                <span>{t('rewards.redeem')}</span>
                               </div>
                             ) : (
                               <div className="flex items-center justify-center w-full space-x-2">
@@ -567,22 +618,22 @@ export default function Rewards() {
                                   {reward.pointsCost}
                                 </span>
                                 <Shield className="h-3 w-3" />
-                                <span>Need More</span>
+                                <span>{t('rewards.needMore')}</span>
                               </div>
                             )}
                           </Button>
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Redeem {reward.name}?</AlertDialogTitle>
+                            <AlertDialogTitle>{t('rewards.redeemConfirm', { item: reward.name })}</AlertDialogTitle>
                             <AlertDialogDescription>
-                              This will deduct {reward.pointsCost} points from your account. The item will be added to your profile and processed for delivery.
+                              {t('rewards.redeemDescription', { points: reward.pointsCost, item: reward.name })}
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
                             <AlertDialogAction onClick={() => handleRedeemReward(reward)}>
-                              {redeemRewardMutation.isPending ? "Processing..." : "Redeem Now"}
+                              {redeemRewardMutation.isPending ? t('rewards.processing') : t('rewards.redeemNow')}
                             </AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
@@ -596,10 +647,10 @@ export default function Rewards() {
             {/* How to Earn Points - Compact */}
             <Card className="border border-green-100 bg-green-50">
               <CardContent className="p-3">
-                <h4 className="text-sm font-medium text-green-800 mb-2">How to Earn Points?</h4>
+                <h4 className="text-sm font-medium text-green-800 mb-2">{t('rewards.howToEarnPoints')}</h4>
                 <ul className="text-xs text-green-700 space-y-0.5">
-                  <li>• Submit reports: +10 pts • Verified: +25 pts bonus</li>
-                  <li>• Quality evidence: +5 pts • Regular use: Weekly bonus</li>
+                  <li>{t('rewards.earnPointsTips1')}</li>
+                  <li>{t('rewards.earnPointsTips2')}</li>
                 </ul>
               </CardContent>
             </Card>
@@ -615,7 +666,7 @@ export default function Rewards() {
                 <div className="flex items-center justify-between mb-2">
                   <h2 className="text-base font-bold text-blue-900 flex items-center space-x-1">
                     <Trophy className="h-4 w-4 text-blue-700" />
-                    <span>Bengaluru Champions</span>
+                    <span>{t('rewards.indiaChampions')}</span>
                   </h2>
                   <span className="text-xs text-blue-800 font-medium">Safety Heroes</span>
                 </div>
@@ -627,7 +678,7 @@ export default function Rewards() {
                       <Shield className="h-3 w-3 text-blue-700" />
                       <span className="text-sm font-bold text-blue-900">28.9k</span>
                     </div>
-                    <div className="text-xs text-blue-700">Reports</div>
+                    <div className="text-xs text-blue-700">{t('navigation.reports')}</div>
                   </div>
                   <div className="bg-white/60 backdrop-blur-sm rounded-md px-2 py-1.5 text-center flex-1">
                     <div className="flex items-center justify-center space-x-1">
@@ -652,18 +703,14 @@ export default function Rewards() {
               <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-3">
                 <h3 className="text-white font-bold text-center flex items-center justify-center space-x-2">
                   <Trophy className="h-5 w-5 text-yellow-300" />
-                  <span>Leaderboard</span>
+                  <span>{t('rewards.leaderboard')}</span>
                   <Crown className="h-5 w-5 text-yellow-300" />
                 </h3>
               </div>
               
               <div className="h-[calc(100vh-380px)] overflow-y-auto scrollbar-hide pb-20">
                 {/* Enhanced Top 3 rankings */}
-                {[
-                  { rank: 1, name: "Rajesh Kumar", area: "Whitefield", points: 8750, reports: 185, isTopRank: true, id: 101 },
-                  { rank: 2, name: "Priya Sharma", area: "Koramangala", points: 8420, reports: 168, isTopRank: true, id: 102 },
-                  { rank: 3, name: "Sneha Reddy", area: "Indiranagar", points: 7980, reports: 159, isTopRank: true, id: 103 },
-                ].map((contributor) => (
+                {LocationService.generateIndianLeaderboardData(3).map((contributor) => (
                   <div 
                     key={contributor.rank} 
                     className={`p-4 border-b-2 border-gray-200 transition-all hover:scale-[1.02] ${
@@ -705,7 +752,7 @@ export default function Rewards() {
                             </span>
                           </div>
                           <div className="text-sm font-medium text-gray-600">{contributor.area}</div>
-                          <div className="text-xs text-gray-500 font-medium">{contributor.reports} reports submitted</div>
+                          <div className="text-xs text-gray-500 font-medium">{t('rewards.reportsSubmitted', { count: contributor.reports })}</div>
                         </div>
                       </div>
                       <div className="text-right">
@@ -716,7 +763,7 @@ export default function Rewards() {
                         }`}>
                           {contributor.points.toLocaleString()}
                         </div>
-                        <div className="text-sm font-semibold text-gray-600">points</div>
+                        <div className="text-sm font-semibold text-gray-600">{t('rewards.points')}</div>
                       </div>
                     </div>
                   </div>
@@ -729,8 +776,8 @@ export default function Rewards() {
                       <div className="relative">
                         <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-400 to-purple-500 p-0.5">
                           <img
-                            src={profileImageGenerator.generateProfileImage(23, "Karan Shetty")}
-                            alt="Karan Shetty"
+                            src={user?.profilePicture || profileImageGenerator.generateProfileImage(CURRENT_USER_ID, user?.name || "User")}
+                            alt={user?.name || "User"}
                             className="w-full h-full rounded-full object-cover"
                           />
                         </div>
@@ -741,49 +788,22 @@ export default function Rewards() {
                       </div>
                       <div>
                         <div className="font-bold text-gray-800 flex items-center space-x-2">
-                          <span>Karan Shetty</span>
+                          <span>{user?.name || "User"}</span>
                           <span className="bg-blue-500 text-white px-2 py-0.5 rounded-full text-xs font-bold">YOU</span>
                         </div>
-                        <div className="text-sm text-gray-600">Electronic City</div>
-                        <div className="text-xs text-gray-500">33 reports • Platinum | Star Contributor</div>
+                        <div className="text-sm text-gray-600">{typeof user?.location === 'string' ? user.location : 'India'}</div>
+                        <div className="text-xs text-gray-500">{t('rewards.userStats', { reports: userStats?.totalReports || 0 })}</div>
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="font-bold text-blue-600 text-lg">1,650</div>
-                      <div className="text-xs text-gray-500">points</div>
+                      <div className="text-xs text-gray-500">{t('rewards.points')}</div>
                     </div>
                   </div>
                 </div>
 
                 {/* Rest of the rankings */}
-                {[
-                  { rank: 4, name: "Arjun Nair", area: "HSR Layout", points: 7650, reports: 153, id: 104 },
-                  { rank: 5, name: "Deepika Singh", area: "Marathahalli", points: 7320, reports: 146, id: 105 },
-                  { rank: 6, name: "Vikram Patel", area: "Banashankari", points: 6980, reports: 139, id: 106 },
-                  { rank: 7, name: "Ananya Iyer", area: "Jayanagar", points: 6750, reports: 135, id: 107 },
-                  { rank: 8, name: "Rohit Krishnan", area: "Malleshwaram", points: 6420, reports: 128, id: 108 },
-                  { rank: 9, name: "Kavya Rao", area: "Rajajinagar", points: 6150, reports: 123, id: 109 },
-                  { rank: 10, name: "Suresh Gowda", area: "Basavanagudi", points: 5850, reports: 117, id: 110 },
-                  { rank: 11, name: "Meera Joshi", area: "BTM Layout", points: 5540, reports: 111, id: 111 },
-                  { rank: 12, name: "Ravi Shankar", area: "Yelahanka", points: 5280, reports: 106, id: 112 },
-                  { rank: 13, name: "Pooja Hegde", area: "Sarjapur", points: 4950, reports: 99, id: 113 },
-                  { rank: 14, name: "Kiran Kumar", area: "Hebbal", points: 4680, reports: 94, id: 114 },
-                  { rank: 15, name: "Lakshmi Nair", area: "JP Nagar", points: 4420, reports: 88, id: 115 },
-                  { rank: 16, name: "Manoj Gowda", area: "Vijayanagar", points: 4180, reports: 84, id: 116 },
-                  { rank: 17, name: "Divya Rao", area: "RT Nagar", points: 3950, reports: 79, id: 117 },
-                  { rank: 18, name: "Sanjay Reddy", area: "Yeshwanthpur", points: 3720, reports: 74, id: 118 },
-                  { rank: 19, name: "Neha Patel", area: "Banaswadi", points: 3480, reports: 70, id: 119 },
-                  { rank: 20, name: "Ramesh Kumar", area: "Nagarbhavi", points: 3250, reports: 65, id: 120 },
-                  { rank: 21, name: "Sowmya Iyer", area: "Chandapura", points: 3020, reports: 60, id: 121 },
-                  { rank: 22, name: "Gopal Singh", area: "Bommanahalli", points: 2800, reports: 56, id: 122 },
-                  { rank: 24, name: "Rashid Ahmed", area: "Frazer Town", points: 1580, reports: 32, id: 124 },
-                  { rank: 25, name: "Varsha Joshi", area: "Domlur", points: 1520, reports: 30, id: 125 },
-                  { rank: 26, name: "Harish Gowda", area: "KR Puram", points: 1460, reports: 29, id: 126 },
-                  { rank: 27, name: "Shweta Sharma", area: "Attiguppe", points: 1400, reports: 28, id: 127 },
-                  { rank: 28, name: "Naveen Kumar", area: "Hongasandra", points: 1340, reports: 27, id: 128 },
-                  { rank: 29, name: "Preethi Rao", area: "Kumaraswamy Layout", points: 1280, reports: 26, id: 129 },
-                  { rank: 30, name: "Sunil Reddy", area: "Begur", points: 1220, reports: 24, id: 130 },
-                ].map((contributor) => (
+                {LocationService.generateIndianLeaderboardData(30).slice(3).map((contributor) => (
                   <div 
                     key={contributor.rank} 
                     className="p-3 border-b border-gray-100 hover:bg-gray-50 transition-colors"
@@ -807,14 +827,14 @@ export default function Rewards() {
                             <span>{contributor.name}</span>
                           </div>
                           <div className="text-sm text-gray-600">{contributor.area}</div>
-                          <div className="text-xs text-gray-500">{contributor.reports} reports</div>
+                          <div className="text-xs text-gray-500">{t('rewards.reportsCount', { count: contributor.reports })}</div>
                         </div>
                       </div>
                       <div className="text-right">
                         <div className="font-bold text-lg text-gray-700">
                           {contributor.points}
                         </div>
-                        <div className="text-xs text-gray-500">points</div>
+                        <div className="text-xs text-gray-500">{t('rewards.points')}</div>
                       </div>
                     </div>
                   </div>
@@ -835,8 +855,8 @@ export default function Rewards() {
                   <UserPlus className="h-4 w-4 text-white" />
                 </div>
                 <div>
-                  <h3 className="text-white font-bold text-xs">Refer a Friend</h3>
-                  <p className="text-white/90 text-xs">Get 500 bonus points each!</p>
+                  <h3 className="text-white font-bold text-xs">{t('rewards.referFriend')}</h3>
+                  <p className="text-white/90 text-xs">{t('rewards.bonusPoints')}</p>
                 </div>
               </div>
               <div className="flex items-center space-x-2">

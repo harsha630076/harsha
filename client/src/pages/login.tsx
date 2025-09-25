@@ -34,7 +34,7 @@ export default function Login() {
       setStep('otp');
       toast({
         title: "OTP Sent!",
-        description: `Verification code sent to +91 ${phoneNumber}`,
+        description: `Verification code sent to +91 ${phoneNumber}. Test OTP: 123456`,
       });
     }, 1500);
   };
@@ -49,27 +49,70 @@ export default function Login() {
       return;
     }
 
+    // Validate OTP (use 123456 for testing)
+    if (otp !== "123456") {
+      toast({
+        title: "Invalid OTP",
+        description: "Please enter the correct OTP. Test OTP: 123456",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsLoading(true);
-    
-    // Store user session data
-    localStorage.setItem('userSession', JSON.stringify({
-      phone: phoneNumber,
-      loginTime: new Date().toISOString()
-    }));
-    
-    // Simulate verification delay
-    setTimeout(() => {
+
+    try {
+      // Call mobile login API
+      const response = await fetch('/api/auth/mobile-login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          mobile: phoneNumber
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+
+        if (data.success && data.user) {
+          const user = data.user;
+
+          // Store user session data
+          localStorage.setItem('userSession', JSON.stringify({
+            user: user,
+            phone: phoneNumber,
+            loginTime: new Date().toISOString()
+          }));
+
+          setIsLoading(false);
+          toast({
+            title: "Login Successful!",
+            description: `Welcome ${user.name}! Redirecting to home...`,
+          });
+
+          // Redirect to dashboard after successful verification
+          setTimeout(() => {
+            setLocation('/dashboard');
+          }, 1000);
+        } else {
+          throw new Error(data.message || 'Login failed');
+        }
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Login failed');
+      }
+
+    } catch (error) {
+      console.error('Login error:', error);
       setIsLoading(false);
       toast({
-        title: "Login Successful!",
-        description: "Welcome to iPolice! Redirecting to dashboard...",
+        title: "Login Error",
+        description: "Unable to login. Please check if you are registered.",
+        variant: "destructive"
       });
-      
-      // Redirect to dashboard after successful verification
-      setTimeout(() => {
-        setLocation('/dashboard');
-      }, 1000);
-    }, 1000);
+    }
   };
 
   const handleBackToPhone = () => {
@@ -207,7 +250,17 @@ export default function Login() {
         {/* Footer */}
         <div className="text-center text-sm text-blue-200/80">
           <p>Secure • Fast • Reliable</p>
-          <p className="text-xs mt-1">Powered by Bengaluru Traffic Police</p>
+          <p className="text-xs mt-1">Powered by Traffic Police</p>
+
+          {/* Register Button */}
+          <div className="mt-4">
+            <button
+              onClick={() => window.location.href = '/register'}
+              className="text-white/90 hover:text-white text-sm underline underline-offset-2 hover:underline-offset-4 transition-all duration-200"
+            >
+              New User? Register Here
+            </button>
+          </div>
         </div>
       </div>
     </div>

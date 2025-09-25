@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { LocationService, type LocationData } from "@/lib/location-service";
 import { 
   Camera, 
   FileText, 
@@ -35,9 +36,45 @@ import {
 import { Link } from "wouter";
 import { profileImageGenerator } from "@/lib/profile-images";
 import { cordovaCamera } from "@/lib/cordova-camera";
+import { useTranslation } from "@/lib/i18n";
 
-// Mock current user ID for demo
-const CURRENT_USER_ID = 1;
+// Custom hook to get current user from session
+const useCurrentUser = () => {
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const session = localStorage.getItem('userSession');
+      if (session) {
+        const sessionData = JSON.parse(session);
+        return sessionData.user || { id: 1, name: 'Demo User', points: 0, level: 1 };
+      }
+    } catch (error) {
+      console.error('Error getting user session:', error);
+    }
+    return { id: 1, name: 'Demo User', points: 0, level: 1 };
+  });
+
+  // Listen for storage changes to update user when login happens
+  useEffect(() => {
+    const handleStorageChange = () => {
+      try {
+        const session = localStorage.getItem('userSession');
+        if (session) {
+          const sessionData = JSON.parse(session);
+          if (sessionData.user) {
+            setCurrentUser(sessionData.user);
+          }
+        }
+      } catch (error) {
+        console.error('Error updating user session:', error);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
+  return currentUser;
+};
 
 // Report form schema
 const reportSchema = z.object({
@@ -48,9 +85,25 @@ const reportSchema = z.object({
 });
 
 type ReportFormData = z.infer<typeof reportSchema>;
-type ReportStep = 'selection' | 'camera' | 'preview' | 'form';
+type ReportStep = 'selection';
 
 export default function Home() {
+  const { t } = useTranslation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Get current user from session
+  const CURRENT_USER = useCurrentUser();
+  const CURRENT_USER_ID = CURRENT_USER.id;
+
+  // Invalidate queries when user changes
+  useEffect(() => {
+    if (queryClient) {
+      queryClient.invalidateQueries({ queryKey: ["/api/users"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/activities"] });
+    }
+  }, [CURRENT_USER_ID, queryClient]);
+
   // Report overlay states
   const [showReportOverlay, setShowReportOverlay] = useState<boolean>(false);
   const [currentStep, setCurrentStep] = useState<ReportStep>('selection');
@@ -63,8 +116,6 @@ export default function Home() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
 
   // Report form
   const form = useForm<ReportFormData>({
@@ -77,29 +128,87 @@ export default function Home() {
     },
   });
 
-  const { data: userStats, isLoading: isLoadingStats } = useQuery({
+  const { data: userStats, isLoading: isLoadingStats, error: statsError } = useQuery({
     queryKey: ["/api/users", CURRENT_USER_ID, "stats"],
+    queryFn: () => fetch(`/api/users/${CURRENT_USER_ID}/stats`).then(res => {
+      if (!res.ok) throw new Error('Failed to fetch stats');
+      return res.json();
+    }),
+    retry: 1,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    onError: (error) => {
+      console.error('Error fetching user stats:', error);
+    }
   });
 
-  const { data: user, isLoading: isLoadingUser, refetch: refetchUser } = useQuery({
+  const { data: user, isLoading: isLoadingUser, refetch: refetchUser, error: userError } = useQuery({
     queryKey: ["/api/users", CURRENT_USER_ID],
+    queryFn: () => fetch(`/api/users/${CURRENT_USER_ID}`).then(res => {
+      if (!res.ok) throw new Error('Failed to fetch user');
+      return res.json();
+    }),
     refetchOnMount: 'always',
     refetchOnWindowFocus: true,
+    retry: 1,
+    staleTime: 5 * 60 * 1000,
+    onError: (error) => {
+      console.error('Error fetching user:', error);
+    }
   });
 
   const { data: leaderboard, isLoading: isLoadingLeaderboard } = useQuery({
     queryKey: ["/api/leaderboard"],
-    queryFn: () => fetch("/api/leaderboard?limit=10").then(res => res.json()),
+    queryFn: () => fetch("/api/leaderboard?limit=10").then(res => {
+      if (!res.ok) throw new Error('Failed to fetch leaderboard');
+      return res.json();
+    }),
+    retry: 1,
+    staleTime: 5 * 60 * 1000,
+    onError: (error) => {
+      console.error('Error fetching leaderboard:', error);
+    }
   });
 
   const { data: rewards, isLoading: isLoadingRewards } = useQuery({
     queryKey: ["/api/rewards"],
+    queryFn: () => fetch("/api/rewards").then(res => {
+      if (!res.ok) throw new Error('Failed to fetch rewards');
+      return res.json();
+    }),
+    retry: 1,
+    staleTime: 5 * 60 * 1000,
+    onError: (error) => {
+      console.error('Error fetching rewards:', error);
+    }
   });
 
   const { data: activities, isLoading: isLoadingActivities } = useQuery({
     queryKey: ["/api/activities/user", CURRENT_USER_ID, showAllActivities ? 'all' : 'limited'],
-    queryFn: () => fetch(`/api/activities/user/${CURRENT_USER_ID}?limit=${showAllActivities ? 10 : 3}`).then(res => res.json()),
+    queryFn: () => fetch(`/api/activities/user/${CURRENT_USER_ID}?limit=${showAllActivities ? 10 : 3}`).then(res => {
+      if (!res.ok) throw new Error('Failed to fetch activities');
+      return res.json();
+    }),
+    retry: 1,
+    staleTime: 5 * 60 * 1000,
+    onError: (error) => {
+      console.error('Error fetching activities:', error);
+    }
   });
+
+  // Fallback data when API calls fail
+  const safeUser = user || CURRENT_USER;
+  const safeUserStats = userStats || {
+    totalReports: 0,
+    verifiedReports: 0,
+    pendingReports: 0,
+    points: safeUser.points || 0,
+    rank: safeUser.rank || 0,
+    level: safeUser.level || 1,
+    pointsToNextLevel: 500
+  };
+  const safeLeaderboard = Array.isArray(leaderboard) ? leaderboard : [];
+  const safeRewards = Array.isArray(rewards) ? rewards : [];
+  const safeActivities = Array.isArray(activities) ? activities : [];
 
   // Report submission mutation
   const createReportMutation = useMutation({
@@ -155,112 +264,71 @@ export default function Home() {
     },
   });
 
-  // Bengaluru coordinate boundaries and areas
-  const BENGALURU_BOUNDS = {
-    north: 13.1394, // North boundary
-    south: 12.7348, // South boundary  
-    east: 77.8746,  // East boundary
-    west: 77.4106   // West boundary
-  };
+  // India-wide location support - removed Bengaluru restrictions
 
-  const BENGALURU_AREAS = [
-    'Koramangala, Bengaluru',
-    'Indiranagar, Bengaluru', 
-    'Whitefield, Bengaluru',
-    'Electronic City, Bengaluru',
-    'Marathahalli, Bengaluru',
-    'HSR Layout, Bengaluru',
-    'BTM Layout, Bengaluru',
-    'Jayanagar, Bengaluru',
-    'Rajajinagar, Bengaluru',
-    'Malleshwaram, Bengaluru',
-    'Yelahanka, Bengaluru',
-    'Sarjapur Road, Bengaluru',
-    'Bannerghatta Road, Bengaluru',
-    'Hebbal, Bengaluru',
-    'JP Nagar, Bengaluru',
-    'Kengeri, Bengaluru',
-    'Majestic, Bengaluru',
-    'MG Road, Bengaluru',
-    'Brigade Road, Bengaluru',
-    'Commercial Street, Bengaluru'
-  ];
+  // Camera and location functions - India-wide support
+  const getCurrentLocation = async () => {
+    try {
+      const locationData = await LocationService.getCurrentLocation();
 
-  const isLocationInBengaluru = (lat: number, lng: number): boolean => {
-    return lat >= BENGALURU_BOUNDS.south && 
-           lat <= BENGALURU_BOUNDS.north && 
-           lng >= BENGALURU_BOUNDS.west && 
-           lng <= BENGALURU_BOUNDS.east;
-  };
+      if (locationData && locationData.isInIndia) {
+        setUserCoordinates(locationData.coordinates);
+        setUserLocation(locationData.fullAddress);
 
-  const getBengaluruAreaFromCoordinates = (lat: number, lng: number): string => {
-    // Map coordinate ranges to specific Bengaluru areas for better accuracy
-    if (lat >= 12.9200 && lat <= 12.9800 && lng >= 77.6000 && lng <= 77.6500) {
-      return 'Koramangala, Bengaluru';
-    } else if (lat >= 12.9600 && lat <= 13.0200 && lng >= 77.6200 && lng <= 77.6800) {
-      return 'Indiranagar, Bengaluru';
-    } else if (lat >= 12.9400 && lat <= 13.0000 && lng >= 77.7000 && lng <= 77.7600) {
-      return 'Whitefield, Bengaluru';
-    } else if (lat >= 12.8400 && lat <= 12.8800 && lng >= 77.6500 && lng <= 77.7000) {
-      return 'Electronic City, Bengaluru';
-    } else if (lat >= 12.9400 && lat <= 12.9800 && lng >= 77.6800 && lng <= 77.7300) {
-      return 'Marathahalli, Bengaluru';
-    } else if (lat >= 12.9000 && lat <= 12.9400 && lng >= 77.6300 && lng <= 77.6800) {
-      return 'HSR Layout, Bengaluru';
-    } else {
-      // Fallback to random Bengaluru area if coordinates don't match specific ranges
-      return BENGALURU_AREAS[Math.floor(Math.random() * BENGALURU_AREAS.length)];
+        toast({
+          title: "Location Captured",
+          description: `Location detected in ${locationData.city}, ${locationData.state}`,
+        });
+      } else if (locationData && !locationData.isInIndia) {
+        // Location is outside India
+        toast({
+          title: "Location Outside India",
+          description: "iPolice currently supports locations within India only.",
+          variant: "destructive",
+        });
+      } else {
+        // Location access failed
+        toast({
+          title: "Location Access Required",
+          description: "Please enable location access to report violations accurately.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error("Error getting location:", error);
+      toast({
+        title: "Location Error",
+        description: "Unable to detect location. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
-  // Camera and location functions
-  const getCurrentLocation = () => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          
-          // Check if location is within Bengaluru boundaries
-          if (isLocationInBengaluru(latitude, longitude)) {
-            setUserCoordinates(`${latitude.toFixed(6)},${longitude.toFixed(6)}`);
-            
-            // Get specific Bengaluru area based on coordinates
-            const bengaluruArea = getBengaluruAreaFromCoordinates(latitude, longitude);
-            setUserLocation(bengaluruArea);
-            
-            toast({
-              title: "Location Captured",
-              description: `Location detected in ${bengaluruArea}`,
-            });
-          } else {
-            // Location is outside Bengaluru
-            const defaultArea = 'Koramangala, Bengaluru';
-            const defaultCoords = '12.935000,77.625000';
-            setUserLocation(defaultArea);
-            setUserCoordinates(defaultCoords);
-            
-            toast({
-              title: "Location Restricted",
-              description: "iPolice is available only in Bengaluru. Using default location.",
-              variant: "destructive",
-            });
-          }
-        },
-        (error) => {
-          console.error("Error getting location:", error);
-          
-          // Fallback to default Bengaluru location
-          const defaultArea = 'Koramangala, Bengaluru';
-          const defaultCoords = '12.935000,77.625000';
-          setUserLocation(defaultArea);
-          setUserCoordinates(defaultCoords);
-          
-          toast({
-            title: "Location Access Required",
-            description: "Using default Bengaluru location. You can update it manually.",
-          });
-        }
-      );
+  // Start web camera stream
+  const startCameraStream = async () => {
+    try {
+      if (videoRef.current) {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' } // Use back camera on mobile
+        });
+        videoRef.current.srcObject = stream;
+      }
+    } catch (error) {
+      console.error('Error starting camera stream:', error);
+      toast({
+        title: "Camera Error",
+        description: "Unable to access camera. Please check permissions.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  // Stop camera stream
+  const stopCameraStream = () => {
+    if (videoRef.current && videoRef.current.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach(track => track.stop());
+      videoRef.current.srcObject = null;
     }
   };
 
@@ -268,11 +336,22 @@ export default function Home() {
     try {
       // Use Cordova camera for APK, web camera for development
       const imageData = await cordovaCamera.capturePhoto();
-      
+
       if (imageData) {
-        // Set the captured image directly without conversion for now
-        setCapturedImage(imageData);
-        setCurrentStep('form');
+        // Store image data in session storage for the report page
+        sessionStorage.setItem('reportImage', imageData);
+
+        // Store location data
+        if (userLocation) {
+          sessionStorage.setItem('reportLocation', userLocation);
+        }
+        if (userCoordinates) {
+          sessionStorage.setItem('reportCoordinates', userCoordinates);
+        }
+
+        // Close popup and navigate to report page
+        setShowReportOverlay(false);
+        window.location.href = '/report';
         
         // Create a simple blob from base64 for file submission
         try {
@@ -346,16 +425,22 @@ export default function Home() {
   const selectFromGallery = async () => {
     try {
       const imageData = await cordovaCamera.selectPhoto();
-      
-      // Convert to File object for form submission
-      const response = await fetch(imageData);
-      const blob = await response.blob();
-      const file = new File([blob], 'evidence.jpg', { type: 'image/jpeg' });
-      
-      setSelectedFile(file);
-      setCapturedImage(imageData);
-      setCurrentStep('form');
-      
+
+      // Store image data in session storage for the report page
+      sessionStorage.setItem('reportImage', imageData);
+
+      // Store location data
+      if (userLocation) {
+        sessionStorage.setItem('reportLocation', userLocation);
+      }
+      if (userCoordinates) {
+        sessionStorage.setItem('reportCoordinates', userCoordinates);
+      }
+
+      // Close popup and navigate to report page
+      setShowReportOverlay(false);
+      window.location.href = '/report';
+
       toast({
         title: "Photo Selected",
         description: "Photo selected from gallery. Add details to submit your report.",
@@ -401,8 +486,8 @@ export default function Home() {
     );
   }
 
-  const progressPercentage = userStats ? 
-    (((userStats as any).points % 500) / 500) * 100 : 0;
+  const progressPercentage = safeUserStats ?
+    ((safeUserStats.points % 500) / 500) * 100 : 0;
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -424,28 +509,28 @@ export default function Home() {
                   <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-green-400 rounded-full border-2 border-white"></div>
                 </div>
                 <div>
-                  <h2 className="font-bold text-lg text-white">{(user as any)?.name || "User"}</h2>
-                  <p className="text-blue-100 text-sm">Level {(userStats as any)?.level || 1} Contributor</p>
+                  <h2 className="font-bold text-lg text-white">{safeUser.name || "User"}</h2>
+                  <p className="text-blue-100 text-sm">{t('dashboard.levelContributor', { level: safeUserStats.level })}</p>
                 </div>
               </div>
               <div className="bg-white/15 backdrop-blur-sm rounded-xl p-2 text-center">
-                <div className="text-lg font-bold text-white">#{(userStats as any)?.rank || 0}</div>
-                <div className="text-xs text-blue-200">Rank</div>
+                <div className="text-lg font-bold text-white">#{safeUserStats.rank}</div>
+                <div className="text-xs text-blue-200">{t('dashboard.stats.rank')}</div>
               </div>
             </div>
             
             <div className="grid grid-cols-3 gap-3">
               <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 text-center">
-                <div className="text-xl font-bold text-white">{(userStats as any)?.points || 0}</div>
-                <div className="text-xs text-blue-200">Points</div>
+                <div className="text-xl font-bold text-white">{safeUserStats.points}</div>
+                <div className="text-xs text-blue-200">{t('dashboard.stats.points')}</div>
               </div>
               <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 text-center">
-                <div className="text-xl font-bold text-white">{(userStats as any)?.verifiedReports || 0}</div>
-                <div className="text-xs text-blue-200">Verified</div>
+                <div className="text-xl font-bold text-white">{safeUserStats.verifiedReports}</div>
+                <div className="text-xs text-blue-200">{t('dashboard.stats.verifiedReports')}</div>
               </div>
               <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 text-center">
-                <div className="text-xl font-bold text-white">{(userStats as any)?.totalReports || 0}</div>
-                <div className="text-xs text-blue-200">Reports</div>
+                <div className="text-xl font-bold text-white">{safeUserStats.totalReports}</div>
+                <div className="text-xs text-blue-200">{t('navigation.reports')}</div>
               </div>
             </div>
           </div>
@@ -470,14 +555,14 @@ export default function Home() {
           <Card className="border border-gray-100 shadow-sm bg-gradient-to-r from-blue-50 to-indigo-50">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-base font-semibold text-gray-800">Progress to Level {((userStats as any)?.level || 1) + 1}</h3>
+                <h3 className="text-base font-semibold text-gray-800">{t('dashboard.progressToLevel', { level: safeUserStats.level + 1 })}</h3>
                 <span className="text-sm text-[var(--police-blue)] font-medium">
-                  {(userStats as any)?.points || 0} / {(((userStats as any)?.level || 1) + 1) * 500}
+                  {safeUserStats.points} / {(safeUserStats.level + 1) * 500}
                 </span>
               </div>
               <Progress value={progressPercentage} className="h-3 mb-2" />
               <p className="text-xs text-gray-600">
-                {(userStats as any)?.pointsToNextLevel || 500} points to next level
+                {safeUserStats.pointsToNextLevel} {t('dashboard.pointsToNextLevel')}
               </p>
             </CardContent>
           </Card>
@@ -485,7 +570,7 @@ export default function Home() {
 
         {/* Quick Actions */}
         <section className="px-4 pb-6">
-          <h3 className="text-base font-semibold text-gray-800 mb-4">Quick Actions</h3>
+          <h3 className="text-base font-semibold text-gray-800 mb-4">{t('dashboard.quickActions')}</h3>
           <div className="space-y-3">
             {/* Primary Action - Report */}
             <Card 
@@ -499,8 +584,8 @@ export default function Home() {
                       <Camera className="h-6 w-6 text-white" />
                     </div>
                     <div>
-                      <div className="font-semibold text-white text-lg">Report Violation</div>
-                      <div className="text-blue-100 text-sm">Capture evidence now</div>
+                      <div className="font-semibold text-white text-lg">{t('dashboard.reportViolation')}</div>
+                      <div className="text-blue-100 text-sm">{t('dashboard.captureEvidence')}</div>
                     </div>
                   </div>
                   <ArrowRight className="h-5 w-5 text-white/70" />
@@ -516,32 +601,32 @@ export default function Home() {
                     <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-2">
                       <FileText className="h-5 w-5 text-green-600" />
                     </div>
-                    <div className="font-medium text-gray-800 text-sm">Reports</div>
-                    <div className="text-xs text-gray-500">{(userStats as any)?.totalReports || 0} total</div>
+                    <div className="font-medium text-gray-800 text-sm">{t('navigation.reports')}</div>
+                    <div className="text-xs text-gray-500">{safeUserStats.totalReports} {t('dashboard.total')}</div>
                   </CardContent>
                 </Card>
               </Link>
-              
+
               <Link href="/rewards">
                 <Card className="bg-white border border-gray-200 hover:shadow-md transition-all cursor-pointer hover:border-purple-300">
                   <CardContent className="p-3 text-center">
                     <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-2">
                       <Gift className="h-5 w-5 text-purple-600" />
                     </div>
-                    <div className="font-medium text-gray-800 text-sm">Rewards</div>
-                    <div className="text-xs text-gray-500">{(userStats as any)?.points || 0} pts</div>
+                    <div className="font-medium text-gray-800 text-sm">{t('navigation.rewards')}</div>
+                    <div className="text-xs text-gray-500">{safeUserStats.points} {t('dashboard.pts')}</div>
                   </CardContent>
                 </Card>
               </Link>
-              
+
               <Link href="/rewards">
                 <Card className="bg-white border border-gray-200 hover:shadow-md transition-all cursor-pointer hover:border-orange-300">
                   <CardContent className="p-3 text-center">
                     <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-2">
                       <Trophy className="h-5 w-5 text-orange-600" />
                     </div>
-                    <div className="font-medium text-gray-800 text-sm">Rank</div>
-                    <div className="text-xs text-gray-500">#{(userStats as any)?.rank || 0}</div>
+                    <div className="font-medium text-gray-800 text-sm">{t('dashboard.stats.rank')}</div>
+                    <div className="text-xs text-gray-500">#{safeUserStats.rank}</div>
                   </CardContent>
                 </Card>
               </Link>
@@ -552,10 +637,10 @@ export default function Home() {
         {/* Top Contributors */}
         <section className="px-4 pb-6">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-base font-semibold text-gray-800">Top Contributors</h3>
+            <h3 className="text-base font-semibold text-gray-800">{t('dashboard.topContributors')}</h3>
             <Link href="/rewards#leaderboard">
               <Button variant="ghost" size="sm" className="text-[var(--police-blue)] p-0 text-sm">
-                Leaderboard
+                {t('dashboard.leaderboard')}
               </Button>
             </Link>
           </div>
@@ -581,37 +666,39 @@ export default function Home() {
                 </div>
               ) : (
                 <div className="max-h-56 overflow-y-scroll scroll-smooth scrollbar-hide">
-                  {Array.isArray(leaderboard) ? leaderboard.slice(0, 8).map((contributor: any, index: number) => (
-                    <div 
-                      key={contributor.id} 
-                      className="flex items-center justify-between p-3 border-b border-gray-100 last:border-b-0"
-                      style={{ opacity: index === 3 ? 0.7 : 1 }}
-                    >
-                      <div className="flex items-center space-x-3">
-                        <div className="relative">
-                          <img
-                            src={profileImageGenerator.generateProfileImage(contributor.id, contributor.name, index + 1)}
-                            alt={contributor.name}
-                            className="w-10 h-10 rounded-full border border-gray-200"
-                          />
-                          <div className={`absolute -top-1 -right-1 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold ${
-                            index === 0 ? 'bg-[var(--warning)]' : 
-                            index === 1 ? 'bg-gray-400' : 'bg-orange-500'
-                          }`}>
-                            {index + 1}
+                  {safeLeaderboard.length > 0 ? (
+                    safeLeaderboard.slice(0, 8).map((contributor: any, index: number) => (
+                      <div
+                        key={contributor.id}
+                        className="flex items-center justify-between p-3 border-b border-gray-100 last:border-b-0"
+                        style={{ opacity: index === 3 ? 0.7 : 1 }}
+                      >
+                        <div className="flex items-center space-x-3">
+                          <div className="relative">
+                            <img
+                              src={profileImageGenerator.generateProfileImage(contributor.id, contributor.name, index + 1)}
+                              alt={contributor.name}
+                              className="w-10 h-10 rounded-full border border-gray-200"
+                            />
+                            <div className={`absolute -top-1 -right-1 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold ${
+                              index === 0 ? 'bg-[var(--warning)]' :
+                              index === 1 ? 'bg-gray-400' : 'bg-orange-500'
+                            }`}>
+                              {index + 1}
+                            </div>
+                          </div>
+                          <div>
+                            <div className="font-medium text-gray-800 text-sm">{contributor.name}</div>
+                            <div className="text-xs text-gray-500">{typeof contributor.location === 'string' ? contributor.location : 'India'}</div>
                           </div>
                         </div>
-                        <div>
-                          <div className="font-medium text-gray-800 text-sm">{contributor.name}</div>
-                          <div className="text-xs text-gray-500">{contributor.location}</div>
+                        <div className="text-right">
+                          <div className="font-semibold text-[var(--police-blue)] text-sm">{contributor.points}</div>
+                          <div className="text-xs text-gray-500">{contributor.reportCount || 0} {t('navigation.reports')}</div>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <div className="font-semibold text-[var(--police-blue)] text-sm">{contributor.points}</div>
-                        <div className="text-xs text-gray-500">{contributor.reportCount || 0} reports</div>
-                      </div>
-                    </div>
-                  )) : (
+                    ))
+                  ) : (
                     <div className="p-8 text-center text-gray-500">
                       <p>No contributors data available</p>
                     </div>
@@ -625,10 +712,10 @@ export default function Home() {
         {/* Rewards Store Snippets */}
         <section className="px-4 pb-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-800">Rewards Store</h3>
+            <h3 className="text-lg font-semibold text-gray-800">{t('dashboard.rewardsStore')}</h3>
             <Link href="/rewards">
               <Button variant="ghost" size="sm" className="text-[var(--police-blue)] p-0">
-                View Store
+                {t('dashboard.viewStore')}
               </Button>
             </Link>
           </div>
@@ -645,7 +732,7 @@ export default function Home() {
                 </div>
               ))
             ) : (
-              (rewards as any)?.slice(0, 5).map((reward: any, index: number) => (
+              safeRewards.slice(0, 5).map((reward: any, index: number) => (
                 <Card 
                   key={reward.id} 
                   className="flex-shrink-0 w-28 shadow-md border border-gray-100 hover:shadow-lg transition-all cursor-pointer"
@@ -659,7 +746,7 @@ export default function Home() {
                     />
                     <div className="text-xs font-medium text-gray-800 line-clamp-1">{reward.name}</div>
                     <div className="text-xs text-[var(--police-blue)] font-semibold">
-                      {reward.pointsCost} pts
+                      {reward.pointsCost} {t('dashboard.pts')}
                     </div>
                   </CardContent>
                 </Card>
@@ -671,14 +758,14 @@ export default function Home() {
         {/* Recent Activity */}
         <section className="px-4 pb-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-semibold text-gray-800">Recent Activity</h3>
+            <h3 className="text-base font-semibold text-gray-800">{t('dashboard.recentActivity')}</h3>
             <Button 
               variant="ghost" 
               size="sm" 
               className="text-[var(--police-blue)] p-0 text-sm"
               onClick={() => setShowAllActivities(!showAllActivities)}
             >
-              {showAllActivities ? 'Show Less' : 'View All Activity'}
+              {showAllActivities ? t('dashboard.showLess') : t('dashboard.viewAllActivity')}
             </Button>
           </div>
           
@@ -699,7 +786,7 @@ export default function Home() {
                 </Card>
               ))
             ) : (
-              Array.isArray(activities) ? activities.map((activity: any) => {
+              safeActivities.length > 0 ? safeActivities.map((activity: any) => {
                 const getActivityIcon = (type: string) => {
                   switch (type) {
                     case 'report_verified':
@@ -731,10 +818,10 @@ export default function Home() {
                           <p className="text-xs text-gray-600 mb-2">{activity.description}</p>
                           <div className="flex items-center space-x-4 text-xs">
                             {activity.points > 0 && (
-                              <span className="text-[var(--success)] font-medium">+{activity.points} points</span>
+                              <span className="text-[var(--success)] font-medium">+{activity.points} {t('dashboard.stats.points')}</span>
                             )}
                             {activity.metadata && JSON.parse(activity.metadata).location && (
-                              <span className="text-gray-500">{JSON.parse(activity.metadata).location}</span>
+                              <span className="text-gray-500">{typeof JSON.parse(activity.metadata).location === 'string' ? JSON.parse(activity.metadata).location : 'India'}</span>
                             )}
                           </div>
                         </div>
@@ -744,7 +831,7 @@ export default function Home() {
                 );
               }) : (
                 <div className="p-8 text-center text-gray-500">
-                  <p>No activities available</p>
+                  <p>{t('dashboard.noActivity')}</p>
                 </div>
               )
             )}
@@ -780,10 +867,14 @@ export default function Home() {
               
               <div className="space-y-4">
                 <Button
-                  onClick={() => {
-                    setShowReportOverlay(false);
-                    // Navigate to camera functionality
-                    window.location.href = '/report';
+                  onClick={async () => {
+                    try {
+                      getCurrentLocation();
+                      await startCamera();
+                      // startCamera will handle the camera and go to preview step
+                    } catch (error) {
+                      console.error('Camera error:', error);
+                    }
                   }}
                   className="w-full h-20 text-lg bg-gradient-to-br from-blue-500 via-blue-600 to-indigo-600 hover:from-blue-600 hover:via-blue-700 hover:to-indigo-700 text-white flex items-center justify-between px-8 shadow-xl rounded-2xl transform hover:scale-[1.02] transition-all duration-200 border border-blue-400/20"
                 >
@@ -806,8 +897,35 @@ export default function Home() {
                 <Button
                   onClick={() => {
                     setShowReportOverlay(false);
-                    // Navigate to gallery functionality
-                    window.location.href = '/report';
+                    // Trigger file input for gallery selection
+                    const fileInput = document.createElement('input');
+                    fileInput.type = 'file';
+                    fileInput.accept = 'image/*';
+                    fileInput.onchange = (e) => {
+                      const file = (e.target as HTMLInputElement).files?.[0];
+                      if (file) {
+                        // Convert file to base64 and store in session storage
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          sessionStorage.setItem('reportImage', reader.result as string);
+
+                          // Store location data
+                          if (userLocation) {
+                            sessionStorage.setItem('reportLocation', userLocation);
+                          }
+                          if (userCoordinates) {
+                            sessionStorage.setItem('reportCoordinates', userCoordinates);
+                          }
+
+                          // Close popup and navigate to report page
+                          setShowReportOverlay(false);
+                          window.location.href = '/report';
+                        };
+                        reader.readAsDataURL(file);
+                        getCurrentLocation();
+                      }
+                    };
+                    fileInput.click();
                   }}
                   variant="outline"
                   className="w-full h-20 text-lg border-2 border-purple-300/40 bg-gradient-to-br from-purple-50 via-purple-100 to-pink-50 hover:from-purple-100 hover:via-purple-150 hover:to-pink-100 text-purple-800 flex items-center justify-between px-8 rounded-2xl transform hover:scale-[1.02] transition-all duration-200 shadow-lg hover:shadow-xl"
@@ -836,6 +954,10 @@ export default function Home() {
                   Cancel
                 </Button>
               </div>
+
+
+
+
             </div>
           </div>
         </div>

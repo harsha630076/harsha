@@ -1,0 +1,423 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i Police - Traffic Violation Reporting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'roboto': ['Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#1976D2',
+                        secondary: '#FFA726',
+                        success: '#388E3C',
+                        warning: '#F57C00',
+                        danger: '#D32F2F',
+                        surface: '#FFFFFF',
+                        background: '#FAFAFA',
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="font-roboto bg-background text-gray-900">
+    <!-- @COMPONENT: AppShell -->
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <!-- @COMPONENT: Header -->
+        <header class="bg-primary text-white shadow-lg">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-shield-alt text-2xl"></i>
+                        <h1 class="text-xl font-bold">i Police</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="hidden md:flex items-center space-x-2 bg-blue-800 px-3 py-1 rounded-full">
+                            <i class="fas fa-coins text-secondary"></i>
+                            <span class="text-sm font-medium" data-bind="user.points">1,247 pts</span>
+                        </div>
+                        <button class="p-2 hover:bg-blue-800 rounded-full transition-colors">
+                            <i class="fas fa-user"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <!-- @END_COMPONENT: Header -->
+
+        <!-- Main Content -->
+        <main class="flex-1">
+            <!-- @COMPONENT: HomePage -->
+            <div class="container mx-auto px-4 py-6 max-w-7xl">
+                <!-- Welcome Section -->
+                <div class="bg-surface rounded-lg shadow-md p-6 mb-6">
+                    <div class="flex items-center justify-between flex-wrap gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-900 mb-2">Welcome back, <span data-bind="user.name" data-mock="true">Rajesh Kumar</span>!</h2>
+                            <p class="text-gray-600">Help make our roads safer by reporting traffic violations.</p>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-primary" data-bind="user.ranking" data-mock="true">#23</div>
+                                <div class="text-sm text-gray-500">Ranking</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-secondary" data-bind="user.points" data-mock="true">1,247</div>
+                                <div class="text-sm text-gray-500">Points</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                    <!-- @MAP: statsCards.map(card => ( -->
+                    <div class="bg-surface rounded-lg shadow-md p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500 mb-1">Reports Submitted</p>
+                                <p class="text-3xl font-bold text-gray-900" data-bind="stats.submitted" data-mock="true">47</p>
+                            </div>
+                            <div class="bg-blue-100 p-3 rounded-full">
+                                <i class="fas fa-file-alt text-primary text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface rounded-lg shadow-md p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500 mb-1">Verified Reports</p>
+                                <p class="text-3xl font-bold text-success" data-bind="stats.verified" data-mock="true">32</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-full">
+                                <i class="fas fa-check-circle text-success text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface rounded-lg shadow-md p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500 mb-1">Pending Review</p>
+                                <p class="text-3xl font-bold text-warning" data-bind="stats.pending" data-mock="true">8</p>
+                            </div>
+                            <div class="bg-orange-100 p-3 rounded-full">
+                                <i class="fas fa-clock text-warning text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface rounded-lg shadow-md p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-500 mb-1">Success Rate</p>
+                                <p class="text-3xl font-bold text-success" data-bind="stats.successRate" data-mock="true">68%</p>
+                            </div>
+                            <div class="bg-green-100 p-3 rounded-full">
+                                <i class="fas fa-percentage text-success text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-surface rounded-lg shadow-md p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <button data-event="click:openReportModal" class="flex items-center space-x-3 p-4 bg-primary text-white rounded-lg hover:bg-blue-800 transition-colors">
+                            <i class="fas fa-plus-circle text-xl"></i>
+                            <span class="font-medium">New Report</span>
+                        </button>
+                        <button data-event="click:navigateToReports" class="flex items-center space-x-3 p-4 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">
+                            <i class="fas fa-list text-xl"></i>
+                            <span class="font-medium">View Reports</span>
+                        </button>
+                        <button data-event="click:navigateToStore" class="flex items-center space-x-3 p-4 bg-secondary text-white rounded-lg hover:bg-orange-600 transition-colors">
+                            <i class="fas fa-gift text-xl"></i>
+                            <span class="font-medium">Rewards Store</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Activity & Top Contributors -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Recent Activity -->
+                    <div class="bg-surface rounded-lg shadow-md p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
+                        <!-- @MAP: recentActivity.map(activity => ( -->
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-success p-2 rounded-full">
+                                    <i class="fas fa-check text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-gray-900" data-mock="true">Report #VR-2024-001 Verified</p>
+                                    <p class="text-sm text-gray-500" data-mock="true">+10 points • 2 hours ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-warning p-2 rounded-full">
+                                    <i class="fas fa-clock text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-gray-900" data-mock="true">Report #VR-2024-002 Under Review</p>
+                                    <p class="text-sm text-gray-500" data-mock="true">1 day ago</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-secondary p-2 rounded-full">
+                                    <i class="fas fa-gift text-white text-sm"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-gray-900" data-mock="true">Redeemed Amazon Voucher</p>
+                                    <p class="text-sm text-gray-500" data-mock="true">-500 points • 3 days ago</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+
+                    <!-- Top Contributors -->
+                    <div class="bg-surface rounded-lg shadow-md p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Top Contributors</h3>
+                            <button data-event="click:navigateToLeaderboard" class="text-primary hover:text-blue-800 font-medium text-sm">View All</button>
+                        </div>
+                        <!-- @MAP: topContributors.map((user, index) => ( -->
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-yellow-400 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">1</div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-gray-900" data-mock="true">Priya Sharma</p>
+                                    <p class="text-sm text-gray-500" data-mock="true">3,245 points • 156 reports</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-gray-400 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">2</div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-gray-900" data-mock="true">Amit Patel</p>
+                                    <p class="text-sm text-gray-500" data-mock="true">2,987 points • 142 reports</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                <div class="bg-orange-400 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm">3</div>
+                                <div class="flex-1">
+                                    <p class="font-medium text-gray-900" data-mock="true">Sanjay Kumar</p>
+                                    <p class="text-sm text-gray-500" data-mock="true">2,156 points • 98 reports</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: HomePage -->
+        </main>
+
+        <!-- Bottom Navigation (Mobile) -->
+        <!-- @COMPONENT: BottomNavigation -->
+        <nav class="lg:hidden bg-surface border-t border-gray-200 px-4 py-2">
+            <div class="flex justify-around">
+                <button data-event="click:navigateToHome" class="flex flex-col items-center space-y-1 py-2 px-3 text-primary">
+                    <i class="fas fa-home text-xl"></i>
+                    <span class="text-xs font-medium">Home</span>
+                </button>
+                <button data-event="click:navigateToReports" class="flex flex-col items-center space-y-1 py-2 px-3 text-gray-500">
+                    <i class="fas fa-list text-xl"></i>
+                    <span class="text-xs font-medium">Reports</span>
+                </button>
+                <button data-event="click:openReportModal" class="flex flex-col items-center space-y-1 py-2 px-3 text-gray-500">
+                    <div class="bg-primary text-white p-2 rounded-full">
+                        <i class="fas fa-plus text-xl"></i>
+                    </div>
+                </button>
+                <button data-event="click:navigateToLeaderboard" class="flex flex-col items-center space-y-1 py-2 px-3 text-gray-500">
+                    <i class="fas fa-trophy text-xl"></i>
+                    <span class="text-xs font-medium">Leaderboard</span>
+                </button>
+                <button data-event="click:navigateToStore" class="flex flex-col items-center space-y-1 py-2 px-3 text-gray-500">
+                    <i class="fas fa-gift text-xl"></i>
+                    <span class="text-xs font-medium">Store</span>
+                </button>
+            </div>
+        </nav>
+        <!-- @END_COMPONENT: BottomNavigation -->
+
+        <!-- Desktop Sidebar (Hidden on mobile) -->
+        <!-- @COMPONENT: DesktopSidebar -->
+        <div class="hidden lg:fixed lg:left-0 lg:top-20 lg:h-full lg:w-64 lg:bg-surface lg:shadow-lg lg:z-10">
+            <nav class="p-4">
+                <ul class="space-y-2">
+                    <li>
+                        <button data-event="click:navigateToHome" class="w-full flex items-center space-x-3 px-4 py-3 text-left bg-blue-50 text-primary rounded-lg font-medium">
+                            <i class="fas fa-home"></i>
+                            <span>Dashboard</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button data-event="click:navigateToReports" class="w-full flex items-center space-x-3 px-4 py-3 text-left text-gray-700 hover:bg-gray-50 rounded-lg">
+                            <i class="fas fa-list"></i>
+                            <span>My Reports</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button data-event="click:navigateToLeaderboard" class="w-full flex items-center space-x-3 px-4 py-3 text-left text-gray-700 hover:bg-gray-50 rounded-lg">
+                            <i class="fas fa-trophy"></i>
+                            <span>Leaderboard</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button data-event="click:navigateToStore" class="w-full flex items-center space-x-3 px-4 py-3 text-left text-gray-700 hover:bg-gray-50 rounded-lg">
+                            <i class="fas fa-gift"></i>
+                            <span>Rewards Store</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button data-event="click:navigateToProfile" class="w-full flex items-center space-x-3 px-4 py-3 text-left text-gray-700 hover:bg-gray-50 rounded-lg">
+                            <i class="fas fa-user"></i>
+                            <span>Profile</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <!-- @END_COMPONENT: DesktopSidebar -->
+    </div>
+    <!-- @END_COMPONENT: AppShell -->
+
+    <!-- Report Modal -->
+    <!-- @COMPONENT: ReportModal -->
+    <div id="reportModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-surface rounded-lg shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-gray-900">Report Traffic Violation</h2>
+                    <button data-event="click:closeReportModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <form data-event="submit:handleReportSubmit" class="space-y-6">
+                    <!-- Violation Type -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Violation Type</label>
+                        <select data-bind="report.violationType" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" data-mock="true">
+                            <option value="">Select violation type</option>
+                            <option value="speeding">Speeding</option>
+                            <option value="wrong-lane">Wrong Lane Usage</option>
+                            <option value="signal-jump">Signal Jumping</option>
+                            <option value="no-helmet">No Helmet</option>
+                            <option value="parking">Illegal Parking</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Location -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                        <input type="text" data-bind="report.location" placeholder="Enter location or address" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" data-mock="true" />
+                    </div>
+
+                    <!-- Date & Time -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                            <input type="date" data-bind="report.date" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" data-mock="true" />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Time</label>
+                            <input type="time" data-bind="report.time" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" data-mock="true" />
+                        </div>
+                    </div>
+
+                    <!-- File Upload -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Evidence (Photo/Video)</label>
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-primary transition-colors">
+                            <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-3"></i>
+                            <p class="text-gray-600 mb-2">Drag and drop files here, or click to select</p>
+                            <input type="file" accept="image/*,video/*" multiple class="hidden" data-implementation="Use FileUpload component here" data-mock-image="true" />
+                            <button type="button" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-800 transition-colors">Choose Files</button>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description (Optional)</label>
+                        <textarea data-bind="report.description" rows="4" placeholder="Additional details about the violation..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" data-mock="true"></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="flex space-x-4">
+                        <button type="button" data-event="click:closeReportModal" class="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">Cancel</button>
+                        <button type="submit" class="flex-1 px-6 py-3 bg-primary text-white rounded-lg hover:bg-blue-800 transition-colors font-medium" data-implementation="Should validate form before submission">Submit Report</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ReportModal -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        (function() {
+            // Basic modal functionality
+            function openModal(modalId) {
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                }
+            }
+
+            function closeModal(modalId) {
+                const modal = document.getElementById(modalId);
+                if (modal) {
+                    modal.classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                }
+            }
+
+            // Event listeners for modal controls
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('[data-event*="openReportModal"]')) {
+                    e.preventDefault();
+                    openModal('reportModal');
+                }
+                
+                if (e.target.closest('[data-event*="closeReportModal"]')) {
+                    e.preventDefault();
+                    closeModal('reportModal');
+                }
+            });
+
+            // Close modal when clicking outside
+            document.getElementById('reportModal')?.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal('reportModal');
+                }
+            });
+
+            // Navigation placeholder functionality
+            document.addEventListener('click', function(e) {
+                const button = e.target.closest('[data-event*="navigate"]');
+                if (button) {
+                    e.preventDefault();
+                    console.log('Navigation event:', button.getAttribute('data-event'));
+                    // TODO: Implement actual navigation logic
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

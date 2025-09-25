@@ -6,7 +6,22 @@ export default function Splash() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      // Always go to login screen after splash
+      // Check if user is already logged in
+      const userSession = localStorage.getItem('userSession');
+      if (userSession) {
+        try {
+          const sessionData = JSON.parse(userSession);
+          if (sessionData.user) {
+            // User is logged in, go to dashboard
+            setLocation('/dashboard');
+            return;
+          }
+        } catch (error) {
+          console.error('Error parsing user session:', error);
+        }
+      }
+
+      // No valid session, go to login screen
       setLocation('/login');
     }, 2500);
 

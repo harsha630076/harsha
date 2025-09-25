@@ -24,24 +24,32 @@ export class ProfileImageGenerator {
 
   // Generate dynamic AI-style profile avatar based on user data
   static generateProfileImage(userId: number, userName: string, userRank?: number): string {
-    const canvas = document.createElement('canvas');
-    canvas.width = 120;
-    canvas.height = 120;
-    const ctx = canvas.getContext('2d');
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 120;
+      canvas.height = 120;
+      const ctx = canvas.getContext('2d');
 
-    if (!ctx) return this.getFallbackAvatar(userName, userRank);
+      if (!ctx) return this.getFallbackAvatar(userName, userRank);
 
     // Create more sophisticated selection based on user data
     const nameHash = this.getStringHash(userName);
     const combinedSeed = userId + nameHash;
     
-    const gradientIndex = combinedSeed % this.gradientPairs.length;
-    const styleIndex = combinedSeed % this.avatarStyles.length;
-    const patternIndex = combinedSeed % this.backgroundPatterns.length;
-    
-    const [primaryColor, secondaryColor] = this.gradientPairs[gradientIndex];
-    const style = this.avatarStyles[styleIndex];
-    const pattern = this.backgroundPatterns[patternIndex];
+    // Ensure indices are within bounds and handle negative values
+    const gradientIndex = Math.abs(combinedSeed) % this.gradientPairs.length;
+    const styleIndex = Math.abs(combinedSeed) % this.avatarStyles.length;
+    const patternIndex = Math.abs(combinedSeed) % this.backgroundPatterns.length;
+
+    // Safe array access with fallback
+    const gradientPair = this.gradientPairs[gradientIndex] || this.gradientPairs[0];
+    if (!gradientPair || !Array.isArray(gradientPair)) {
+      return this.getFallbackAvatar(userName, userRank);
+    }
+
+    const [primaryColor, secondaryColor] = gradientPair;
+    const style = this.avatarStyles[styleIndex] || this.avatarStyles[0];
+    const pattern = this.backgroundPatterns[patternIndex] || this.backgroundPatterns[0];
 
     // Create sophisticated gradient background
     this.createDynamicBackground(ctx, primaryColor, secondaryColor, style, pattern, combinedSeed);
@@ -60,7 +68,11 @@ export class ProfileImageGenerator {
     // Add subtle highlight effects
     this.addHighlightEffects(ctx, combinedSeed, userRank);
 
-    return canvas.toDataURL('image/png');
+      return canvas.toDataURL('image/png');
+    } catch (error) {
+      console.error('Error generating profile image:', error);
+      return this.getFallbackAvatar(userName, userRank);
+    }
   }
 
   // Create dynamic background with multiple gradient styles
@@ -535,12 +547,23 @@ export class ProfileImageGenerator {
 
   // Generate reward item images
   static generateRewardImage(rewardTitle: string, category: string): string {
-    const canvas = document.createElement('canvas');
-    canvas.width = 200;
-    canvas.height = 150;
-    const ctx = canvas.getContext('2d');
+    try {
+      // Validate inputs
+      if (!rewardTitle || typeof rewardTitle !== 'string') {
+        console.warn('Invalid rewardTitle provided:', rewardTitle);
+        rewardTitle = 'Reward Item';
+      }
+      if (!category || typeof category !== 'string') {
+        console.warn('Invalid category provided:', category);
+        category = 'general';
+      }
 
-    if (!ctx) return this.getFallbackRewardImage(rewardTitle, category);
+      const canvas = document.createElement('canvas');
+      canvas.width = 200;
+      canvas.height = 150;
+      const ctx = canvas.getContext('2d');
+
+      if (!ctx) return this.getFallbackRewardImage(rewardTitle, category);
 
     // Category-based colors and icons
     const categoryConfig = this.getRewardCategoryConfig(category);
@@ -590,6 +613,10 @@ export class ProfileImageGenerator {
     }
 
     return canvas.toDataURL('image/png');
+    } catch (error) {
+      console.error('Error generating reward image:', error);
+      return this.getFallbackRewardImage(rewardTitle || 'Reward', category || 'general');
+    }
   }
 
   private static getRewardCategoryConfig(category: string) {

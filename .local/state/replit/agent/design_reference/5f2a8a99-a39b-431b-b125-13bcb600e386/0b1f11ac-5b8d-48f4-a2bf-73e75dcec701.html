@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i Police - Traffic Violation Reporting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    'inter': ['Inter', 'sans-serif'],
+                },
+                colors: {
+                    'primary-blue': '#1E40AF',
+                    'secondary-blue': '#3B82F6',
+                    'light-blue': '#EBF4FF',
+                    'success-green': '#10B981',
+                    'warning-orange': '#F59E0B',
+                }
+            }
+        }
+    };
+    </script>
+</head>
+<body class="font-inter bg-gray-50 min-h-screen">
+    <!-- @COMPONENT: TopHUD -->
+    <div class="bg-primary-blue text-white px-4 py-3 flex justify-between items-center sticky top-0 z-50">
+        <div class="flex items-center space-x-2">
+            <i class="fas fa-shield-alt text-xl"></i>
+            <span class="font-bold text-lg">i Police</span>
+        </div>
+        <div class="relative">
+            <i class="fas fa-bell text-xl cursor-pointer hover:text-blue-200 transition-colors"></i>
+            <span class="absolute -top-1 -right-1 bg-red-500 text-xs rounded-full w-4 h-4 flex items-center justify-center" data-mock="true">3</span>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: TopHUD -->
+
+    <!-- @COMPONENT: WelcomeSection -->
+    <div class="bg-white px-4 py-3 border-b border-gray-100">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="font-semibold text-gray-800" data-bind="user.name">Welcome, Rajesh Kumar</h2>
+                <div class="flex items-center text-sm text-gray-600 mt-1">
+                    <i class="fas fa-map-marker-alt mr-1"></i>
+                    <span data-bind="user.location">Mumbai, Maharashtra</span>
+                </div>
+            </div>
+            <!-- Indian professional face 1 -->
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" 
+                 alt="User profile" class="w-12 h-12 rounded-full border-2 border-secondary-blue" data-mock="true" />
+        </div>
+    </div>
+    <!-- @END_COMPONENT: WelcomeSection -->
+
+    <div class="pb-20"> <!-- Bottom padding for navigation -->
+        
+        <!-- @COMPONENT: ImpactCard -->
+        <div class="px-4 py-4">
+            <div class="bg-gradient-to-r from-primary-blue to-secondary-blue rounded-xl p-4 text-white">
+                <h3 class="font-semibold text-lg mb-3">Your Impact</h3>
+                <div class="grid grid-cols-3 gap-4 mb-4">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold" data-bind="user.stats.reported">47</div>
+                        <div class="text-xs opacity-90">Reported</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold" data-bind="user.stats.verified">34</div>
+                        <div class="text-xs opacity-90">Verified</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold" data-bind="user.stats.rank">#127</div>
+                        <div class="text-xs opacity-90">Rank</div>
+                    </div>
+                </div>
+                <div class="bg-white/20 rounded-full h-2 mb-2">
+                    <div class="bg-white rounded-full h-2" style="width: 65%" data-bind="user.progress"></div>
+                </div>
+                <div class="text-xs opacity-90 text-center">
+                    <span data-bind="user.pointsToNext">350</span> points to next level
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ImpactCard -->
+
+        <!-- @COMPONENT: QuickActions -->
+        <div class="px-4 py-2">
+            <h3 class="font-semibold text-gray-800 mb-3">Quick Actions</h3>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-light-blue rounded-lg p-4 cursor-pointer hover:bg-blue-100 transition-colors" data-event="click:navigateToReport">
+                    <div class="flex items-center justify-between mb-2">
+                        <i class="fas fa-camera text-secondary-blue text-xl"></i>
+                        <i class="fas fa-arrow-right text-gray-400"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-800">Report Violation</h4>
+                    <p class="text-xs text-gray-600 mt-1">Capture & report incidents</p>
+                </div>
+                <div class="bg-green-50 rounded-lg p-4 cursor-pointer hover:bg-green-100 transition-colors" data-event="click:navigateToReports">
+                    <div class="flex items-center justify-between mb-2">
+                        <i class="fas fa-list-alt text-success-green text-xl"></i>
+                        <i class="fas fa-arrow-right text-gray-400"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-800">My Reports</h4>
+                    <p class="text-xs text-gray-600 mt-1">Track your submissions</p>
+                </div>
+                <div class="bg-orange-50 rounded-lg p-4 cursor-pointer hover:bg-orange-100 transition-colors" data-event="click:navigateToRewards">
+                    <div class="flex items-center justify-between mb-2">
+                        <i class="fas fa-gift text-warning-orange text-xl"></i>
+                        <i class="fas fa-arrow-right text-gray-400"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-800">Rewards Store</h4>
+                    <p class="text-xs text-gray-600 mt-1">Redeem your points</p>
+                </div>
+                <div class="bg-purple-50 rounded-lg p-4 cursor-pointer hover:bg-purple-100 transition-colors" data-event="click:navigateToLeaderboard">
+                    <div class="flex items-center justify-between mb-2">
+                        <i class="fas fa-trophy text-purple-600 text-xl"></i>
+                        <i class="fas fa-arrow-right text-gray-400"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-800">Leaderboard</h4>
+                    <p class="text-xs text-gray-600 mt-1">See top contributors</p>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: QuickActions -->
+
+        <!-- @COMPONENT: TopContributors -->
+        <div class="px-4 py-4">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-semibold text-gray-800">Top Contributors</h3>
+                <button class="text-secondary-blue text-sm font-medium" data-event="click:viewAllContributors">View All</button>
+            </div>
+            <div class="bg-white rounded-lg p-4 space-y-3">
+                <!-- @MAP: topContributors.map(contributor => ( -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="relative">
+                            <!-- Indian professional face 2 -->
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" 
+                                 alt="Contributor" class="w-10 h-10 rounded-full" data-mock="true" />
+                            <div class="absolute -top-1 -right-1 bg-yellow-400 text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">1</div>
+                        </div>
+                        <div>
+                            <div class="font-medium text-gray-800" data-mock="true">Priya Sharma</div>
+                            <div class="text-xs text-gray-600" data-mock="true">Mumbai • Active today</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-semibold text-secondary-blue" data-mock="true">156</div>
+                        <div class="text-xs text-gray-600">reports</div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="relative">
+                            <!-- Indian professional face 3 -->
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" 
+                                 alt="Contributor" class="w-10 h-10 rounded-full" data-mock="true" />
+                            <div class="absolute -top-1 -right-1 bg-gray-400 text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold text-white">2</div>
+                        </div>
+                        <div>
+                            <div class="font-medium text-gray-800" data-mock="true">Arjun Patel</div>
+                            <div class="text-xs text-gray-600" data-mock="true">Delhi • 2 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-semibold text-secondary-blue" data-mock="true">142</div>
+                        <div class="text-xs text-gray-600">reports</div>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="relative">
+                            <!-- Indian professional face 4 -->
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" 
+                                 alt="Contributor" class="w-10 h-10 rounded-full" data-mock="true" />
+                            <div class="absolute -top-1 -right-1 bg-orange-500 text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold text-white">3</div>
+                        </div>
+                        <div>
+                            <div class="font-medium text-gray-800" data-mock="true">Kavya Singh</div>
+                            <div class="text-xs text-gray-600" data-mock="true">Bangalore • 5 hours ago</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-semibold text-secondary-blue" data-mock="true">138</div>
+                        <div class="text-xs text-gray-600">reports</div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+        </div>
+        <!-- @END_COMPONENT: TopContributors -->
+
+        <!-- @COMPONENT: RewardsPreview -->
+        <div class="px-4 py-2">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-semibold text-gray-800">Rewards Store</h3>
+                <button class="text-secondary-blue text-sm font-medium" data-event="click:navigateToRewardsStore">View All</button>
+            </div>
+            <div class="flex space-x-3 overflow-x-auto pb-2">
+                <!-- Indian reward items -->
+                <div class="flex-shrink-0 bg-white rounded-lg p-3 w-32">
+                    <!-- Indian reward item 1: Mobile recharge -->
+                    <img src="https://images.unsplash.com/photo-1556656793-08538906a9f8?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200" 
+                         alt="Mobile Recharge" class="w-full h-16 object-cover rounded mb-2" data-mock="true" />
+                    <div class="text-xs font-medium text-gray-800" data-mock="true">₹100 Recharge</div>
+                    <div class="text-xs text-secondary-blue font-semibold" data-mock="true">500 pts</div>
+                </div>
+                <div class="flex-shrink-0 bg-white rounded-lg p-3 w-32">
+                    <!-- Indian reward item 2: Food delivery voucher -->
+                    <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200" 
+                         alt="Food Voucher" class="w-full h-16 object-cover rounded mb-2" data-mock="true" />
+                    <div class="text-xs font-medium text-gray-800" data-mock="true">Zomato Voucher</div>
+                    <div class="text-xs text-secondary-blue font-semibold" data-mock="true">800 pts</div>
+                </div>
+                <div class="flex-shrink-0 bg-white rounded-lg p-3 w-32">
+                    <!-- Indian reward item 3: Shopping voucher -->
+                    <img src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200" 
+                         alt="Shopping Voucher" class="w-full h-16 object-cover rounded mb-2" data-mock="true" />
+                    <div class="text-xs font-medium text-gray-800" data-mock="true">Amazon Voucher</div>
+                    <div class="text-xs text-secondary-blue font-semibold" data-mock="true">1200 pts</div>
+                </div>
+                <div class="flex-shrink-0 bg-white rounded-lg p-3 w-32">
+                    <!-- Indian reward item 4: Movie tickets -->
+                    <img src="https://images.unsplash.com/photo-1489599133-6c0b36b0e6b0?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200" 
+                         alt="Movie Tickets" class="w-full h-16 object-cover rounded mb-2" data-mock="true" />
+                    <div class="text-xs font-medium text-gray-800" data-mock="true">Movie Tickets</div>
+                    <div class="text-xs text-secondary-blue font-semibold" data-mock="true">600 pts</div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: RewardsPreview -->
+
+        <!-- @COMPONENT: RecentActivity -->
+        <div class="px-4 py-4">
+            <h3 class="font-semibold text-gray-800 mb-3">Recent Activity</h3>
+            <div class="bg-white rounded-lg divide-y divide-gray-100">
+                <!-- @MAP: recentActivities.map(activity => ( -->
+                <div class="p-4 flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-success-green rounded-full flex items-center justify-center">
+                        <i class="fas fa-check text-white text-xs"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-sm font-medium text-gray-800" data-mock="true">Report Verified</div>
+                        <div class="text-xs text-gray-600 mt-1" data-mock="true">Your report about parking violation on MG Road has been verified. You earned 20 points!</div>
+                        <div class="text-xs text-gray-500 mt-1" data-mock="true">2 hours ago</div>
+                    </div>
+                    <div class="text-success-green font-semibold text-sm" data-mock="true">+20 pts</div>
+                </div>
+                <div class="p-4 flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-secondary-blue rounded-full flex items-center justify-center">
+                        <i class="fas fa-camera text-white text-xs"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-sm font-medium text-gray-800" data-mock="true">Report Submitted</div>
+                        <div class="text-xs text-gray-600 mt-1" data-mock="true">Your report about signal violation is under review by authorities.</div>
+                        <div class="text-xs text-gray-500 mt-1" data-mock="true">5 hours ago</div>
+                    </div>
+                    <div class="text-yellow-600 font-semibold text-sm" data-mock="true">Pending</div>
+                </div>
+                <div class="p-4 flex items-start space-x-3">
+                    <div class="w-8 h-8 bg-warning-orange rounded-full flex items-center justify-center">
+                        <i class="fas fa-trophy text-white text-xs"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="text-sm font-medium text-gray-800" data-mock="true">Rank Achievement</div>
+                        <div class="text-xs text-gray-600 mt-1" data-mock="true">Congratulations! You've moved up to rank #127 in the leaderboard.</div>
+                        <div class="text-xs text-gray-500 mt-1" data-mock="true">Yesterday</div>
+                    </div>
+                    <div class="text-warning-orange font-semibold text-sm" data-mock="true">#127</div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+        </div>
+        <!-- @END_COMPONENT: RecentActivity -->
+
+        <!-- Hidden Pages for Navigation Demo -->
+        
+        <!-- @COMPONENT: RewardsStorePage [hidden by default] -->
+        <div id="rewards-page" class="hidden px-4 py-4">
+            <div class="flex items-center mb-4">
+                <button class="mr-3 text-gray-600" data-event="click:goBack">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h1 class="text-xl font-bold text-gray-800">Rewards Store</h1>
+            </div>
+            
+            <!-- Leaderboard Section -->
+            <div class="bg-white rounded-lg mb-4">
+                <div class="p-4 border-b border-gray-100">
+                    <h2 class="font-semibold text-gray-800 flex items-center">
+                        <i class="fas fa-trophy text-yellow-500 mr-2"></i>
+                        Current Leaderboard
+                    </h2>
+                </div>
+                <div class="p-4 space-y-3">
+                    <!-- Top 5 contributors with Indian faces -->
+                    <div class="flex items-center justify-between p-2 bg-yellow-50 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <div class="relative">
+                                <!-- Indian professional face 5 -->
+                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" 
+                                     alt="Top contributor" class="w-12 h-12 rounded-full" data-mock="true" />
+                                <div class="absolute -top-1 -right-1 bg-yellow-400 text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold">1</div>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-gray-800" data-mock="true">Priya Sharma</div>
+                                <div class="text-sm text-gray-600" data-mock="true">Mumbai</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold text-secondary-blue" data-mock="true">2,340 pts</div>
+                            <div class="text-xs text-gray-600" data-mock="true">156 reports</div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <div class="relative">
+                                <!-- Indian professional face 6 -->
+                                <img src="https://images.unsplash.com/photo-1507101105822-7472b28e22ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" 
+                                     alt="Second place" class="w-12 h-12 rounded-full" data-mock="true" />
+                                <div class="absolute -top-1 -right-1 bg-gray-400 text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold text-white">2</div>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-gray-800" data-mock="true">Arjun Patel</div>
+                                <div class="text-sm text-gray-600" data-mock="true">Delhi</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold text-secondary-blue" data-mock="true">2,130 pts</div>
+                            <div class="text-xs text-gray-600" data-mock="true">142 reports</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-2 bg-orange-50 rounded-lg">
+                        <div class="flex items-center space-x-3">
+                            <div class="relative">
+                                <!-- Indian professional face 7 -->
+                                <img src="https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" 
+                                     alt="Third place" class="w-12 h-12 rounded-full" data-mock="true" />
+                                <div class="absolute -top-1 -right-1 bg-orange-500 text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold text-white">3</div>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-gray-800" data-mock="true">Kavya Singh</div>
+                                <div class="text-sm text-gray-600" data-mock="true">Bangalore</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold text-secondary-blue" data-mock="true">2,070 pts</div>
+                            <div class="text-xs text-gray-600" data-mock="true">138 reports</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Store Items Section -->
+            <div class="bg-white rounded-lg">
+                <div class="p-4 border-b border-gray-100">
+                    <h2 class="font-semibold text-gray-800 flex items-center">
+                        <i class="fas fa-gift text-secondary-blue mr-2"></i>
+                        Redeem Points
+                    </h2>
+                    <div class="text-sm text-gray-600 mt-1">Your balance: <span class="font-semibold text-secondary-blue">1,250 points</span></div>
+                </div>
+                <div class="p-4 grid grid-cols-2 gap-4">
+                    <!-- Reward items with Indian context -->
+                    <div class="border border-gray-200 rounded-lg p-3">
+                        <!-- Indian reward item 5: Paytm cashback -->
+                        <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=120" 
+                             alt="Paytm Cashback" class="w-full h-20 object-cover rounded mb-2" data-mock="true" />
+                        <h3 class="font-medium text-gray-800 text-sm" data-mock="true">₹50 Paytm Cash</h3>
+                        <p class="text-xs text-gray-600 mb-2" data-mock="true">Direct wallet credit</p>
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-secondary-blue text-sm" data-mock="true">300 pts</span>
+                            <button class="bg-secondary-blue text-white px-3 py-1 rounded text-xs font-medium hover:bg-blue-700 transition-colors" data-event="click:redeemReward">Redeem</button>
+                        </div>
+                    </div>
+                    
+                    <div class="border border-gray-200 rounded-lg p-3">
+                        <!-- Indian reward item 6: BookMyShow voucher -->
+                        <img src="https://images.unsplash.com/photo-1594909122845-11baa439b7bf?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=120" 
+                             alt="BookMyShow Voucher" class="w-full h-20 object-cover rounded mb-2" data-mock="true" />
+                        <h3 class="font-medium text-gray-800 text-sm" data-mock="true">BookMyShow ₹200</h3>
+                        <p class="text-xs text-gray-600 mb-2" data-mock="true">Movie ticket voucher</p>
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-secondary-blue text-sm" data-mock="true">600 pts</span>
+                            <button class="bg-secondary-blue text-white px-3 py-1 rounded text-xs font-medium hover:bg-blue-700 transition-colors" data-event="click:redeemReward">Redeem</button>
+                        </div>
+                    </div>
+                    
+                    <div class="border border-gray-200 rounded-lg p-3">
+                        <img src="https://images.unsplash.com/photo-1556656793-08538906a9f8?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=120" 
+                             alt="Mobile Recharge" class="w-full h-20 object-cover rounded mb-2" data-mock="true" />
+                        <h3 class="font-medium text-gray-800 text-sm" data-mock="true">₹100 Mobile Recharge</h3>
+                        <p class="text-xs text-gray-600 mb-2" data-mock="true">All networks supported</p>
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-secondary-blue text-sm" data-mock="true">500 pts</span>
+                            <button class="bg-secondary-blue text-white px-3 py-1 rounded text-xs font-medium hover:bg-blue-700 transition-colors" data-event="click:redeemReward">Redeem</button>
+                        </div>
+                    </div>
+                    
+                    <div class="border border-gray-200 rounded-lg p-3 opacity-60">
+                        <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=120" 
+                             alt="Swiggy Voucher" class="w-full h-20 object-cover rounded mb-2" data-mock="true" />
+                        <h3 class="font-medium text-gray-800 text-sm" data-mock="true">₹300 Swiggy Voucher</h3>
+                        <p class="text-xs text-gray-600 mb-2" data-mock="true">Food delivery credit</p>
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-gray-500 text-sm" data-mock="true">1500 pts</span>
+                            <button class="bg-gray-300 text-gray-500 px-3 py-1 rounded text-xs font-medium cursor-not-allowed" disabled>Need More Points</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: RewardsStorePage -->
+        
+    </div>
+
+    <!-- @COMPONENT: BottomNavigation -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-2">
+        <div class="flex items-center justify-around">
+            <button class="flex flex-col items-center space-y-1 p-2 text-secondary-blue" data-event="click:navigateHome">
+                <i class="fas fa-home text-xl"></i>
+                <span class="text-xs font-medium">Home</span>
+            </button>
+            <button class="flex flex-col items-center space-y-1 p-2 text-gray-400 hover:text-secondary-blue transition-colors" data-event="click:navigateToReports">
+                <i class="fas fa-list-alt text-xl"></i>
+                <span class="text-xs font-medium">Reports</span>
+            </button>
+            <button class="flex flex-col items-center space-y-1 bg-secondary-blue text-white rounded-full p-4 -mt-4 shadow-lg hover:bg-blue-700 transition-colors" data-event="click:navigateToReport">
+                <i class="fas fa-camera text-2xl"></i>
+                <span class="text-xs font-medium mt-1">Report</span>
+            </button>
+            <button class="flex flex-col items-center space-y-1 p-2 text-gray-400 hover:text-secondary-blue transition-colors" data-event="click:navigateToRewards">
+                <i class="fas fa-gift text-xl"></i>
+                <span class="text-xs font-medium">Rewards</span>
+            </button>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: BottomNavigation -->
+
+    <script>
+    // TODO: Implement navigation, API calls, state management, file upload handling, and user authentication
+    (function() {
+        // Basic navigation demo functionality - production would use proper routing
+        const showRewardsStore = () => {
+            document.getElementById('rewards-page').classList.remove('hidden');
+            document.querySelector('.pb-20').classList.add('hidden');
+        };
+
+        const hideRewardsStore = () => {
+            document.getElementById('rewards-page').classList.add('hidden');
+            document.querySelector('.pb-20').classList.remove('hidden');
+        };
+
+        // Demo event listeners
+        document.addEventListener('click', (e) => {
+            const target = e.target.closest('[data-event]');
+            if (!target) return;
+            
+            const event = target.getAttribute('data-event');
+            
+            if (event === 'click:navigateToRewardsStore' || event === 'click:navigateToRewards') {
+                showRewardsStore();
+            } else if (event === 'click:goBack') {
+                hideRewardsStore();
+            }
+            // TODO: Implement other navigation events
+        });
+
+        // TODO: Implement real-time notifications, location services, camera integration
+        // TODO: Add form validation, file upload progress, offline support
+        // TODO: Connect to backend APIs for report submission and verification
+        // TODO: Implement proper state management for user data and app state
+    })();
+    </script>
+</body>
+</html>

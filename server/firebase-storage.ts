@@ -41,11 +41,46 @@ export class FirebaseStorage {
     const usersRef = ref(database, 'users');
     const snapshot = await get(query(usersRef, orderByChild('username'), equalTo(username)));
     const users = snapshot.val();
-    
+
     if (!users) return undefined;
-    
+
     const userKey = Object.keys(users)[0];
     return users[userKey] as User;
+  }
+
+  async getUserByMobile(mobile: string): Promise<User | undefined> {
+    const usersRef = ref(database, 'users');
+    const snapshot = await get(usersRef);
+    const users = snapshot.val();
+
+    if (!users) return undefined;
+
+    // Find user by mobile number without requiring an index
+    const userEntry = Object.entries(users).find(([_, user]: [string, any]) => user.mobile === mobile);
+    return userEntry ? userEntry[1] as User : undefined;
+  }
+
+  async createMobileUser(userData: { name: string; mobile: string }): Promise<User> {
+    const usersRef = ref(database, 'users');
+    const newUserRef = push(usersRef);
+    const id = parseInt(newUserRef.key!.replace(/[^0-9]/g, '').slice(-6)) || Date.now() % 1000000;
+
+    const newUser: User = {
+      id,
+      name: userData.name,
+      mobile: userData.mobile,
+      username: `user_${userData.mobile}`,
+      location: "India", // Will be updated based on GPS
+      points: 0,
+      level: 1,
+      rank: 0,
+      pointsToNextLevel: 500,
+      profilePicture: null,
+      createdAt: new Date().toISOString()
+    };
+
+    await set(newUserRef, newUser);
+    return newUser;
   }
 
   async updateUser(id: number, updates: Partial<User>): Promise<User | null> {

@@ -9,6 +9,9 @@ app.use(express.urlencoded({ extended: false }));
 // Serve attached assets
 app.use('/attached_assets', express.static('attached_assets'));
 
+// Serve uploaded files (profile pictures, etc.)
+app.use('/uploads', express.static('uploads'));
+
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -67,10 +70,12 @@ app.use((req, res, next) => {
     const port = parseInt(process.env.PORT || '5000', 10);
     server.listen({
       port,
-      host: "0.0.0.0",
-      reusePort: true,
+      host: "localhost",
+      reusePort: false,
     }, () => {
       log(`serving on port ${port}`);
+      log(`🔥 iPolice TrafficGuardian server running at http://localhost:${port}`);
+      log(`🌐 Firebase Database: https://ipolice-65eeb-default-rtdb.asia-southeast1.firebasedatabase.app/`);
     });
 
     // Graceful shutdown

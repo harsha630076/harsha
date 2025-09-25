@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">iPolice TrafficGuardian</string>
+    <string name="title_activity_main">iPolice TrafficGuardian</string>
+    <string name="package_name">com.ipolice.trafficguardian</string>
+    <string name="custom_url_scheme">com.ipolice.trafficguardian</string>
+</resources>

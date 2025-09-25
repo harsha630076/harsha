@@ -4,6 +4,7 @@ import { firebaseRealtime } from "@/lib/firebase-realtime";
 import TopHUD from "@/components/layout/top-hud";
 import BottomNavigation from "@/components/layout/bottom-navigation";
 import EvidencePopup from "@/components/shared/evidence-popup";
+import { useTranslation } from "@/lib/i18n";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,7 @@ interface Report {
 }
 
 export default function ViewReports() {
+  const { t } = useTranslation();
   const [showEvidencePopup, setShowEvidencePopup] = useState(false);
   const [likedReports, setLikedReports] = useState<number[]>([]);
   const [bookmarkedReports, setBookmarkedReports] = useState<number[]>([]);
@@ -174,6 +176,9 @@ export default function ViewReports() {
     const [isExpanded, setIsExpanded] = React.useState(false);
     
     const getViolationEmoji = (type: string) => {
+      if (!type || typeof type !== 'string') {
+        return '⚠️';
+      }
       switch (type.toLowerCase()) {
         case 'parking': return '🚗';
         case 'traffic': return '🚦';
@@ -186,12 +191,12 @@ export default function ViewReports() {
 
     const getStatusBadge = (status: string) => {
       switch (status) {
-        case "verified": 
-          return <div className="bg-green-500 text-white px-2 py-1 rounded-full text-xs font-medium">✓ Verified</div>;
-        case "rejected": 
-          return <div className="bg-red-500 text-white px-2 py-1 rounded-full text-xs font-medium">✕ Rejected</div>;
-        default: 
-          return <div className="bg-yellow-500 text-white px-2 py-1 rounded-full text-xs font-medium">⏱ Pending</div>;
+        case "verified":
+          return <div className="bg-green-500 text-white px-2 py-1 rounded-full text-xs font-medium">✓ {t('reports.verified')}</div>;
+        case "rejected":
+          return <div className="bg-red-500 text-white px-2 py-1 rounded-full text-xs font-medium">✕ {t('reports.rejected')}</div>;
+        default:
+          return <div className="bg-yellow-500 text-white px-2 py-1 rounded-full text-xs font-medium">⏱ {t('reports.pending')}</div>;
       }
     };
 
@@ -239,7 +244,13 @@ export default function ViewReports() {
                 <div className="space-y-1">
                   <div className="flex items-center space-x-2 text-xs text-gray-600">
                     <MapPin className="h-3 w-3 text-blue-500" />
-                    <span className="truncate">{report.location}</span>
+                    <span className="truncate">{
+                      typeof report.location === 'string'
+                        ? report.location
+                        : typeof report.location === 'object' && report.location
+                          ? JSON.stringify(report.location)
+                          : 'Location not available'
+                    }</span>
                   </div>
                   <div className="flex items-center space-x-2 text-xs text-gray-600">
                     <Calendar className="h-3 w-3 text-green-500" />
@@ -289,7 +300,7 @@ export default function ViewReports() {
                   onClick={() => setIsExpanded(!isExpanded)}
                   className="text-xs text-gray-400 hover:text-gray-600 transition-colors flex items-center space-x-1"
                 >
-                  <span>{isExpanded ? 'Less' : 'Details'}</span>
+                  <span>{isExpanded ? t('reports.less') : t('reports.details')}</span>
                   <ChevronDown className={`h-3 w-3 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                 </button>
               </div>
@@ -300,7 +311,7 @@ export default function ViewReports() {
                   {/* Header */}
                   <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 flex items-center justify-between">
                     <div>
-                      <h2 className="text-lg font-semibold">Report Details</h2>
+                      <h2 className="text-lg font-semibold">{t('reports.reportDetails')}</h2>
                       <div className="flex items-center space-x-2 mt-1">
                         <Hash className="h-3 w-3" />
                         <span className="text-sm opacity-90">ID: RPT-{String(report.id).padStart(6, '0')}</span>
@@ -365,7 +376,7 @@ export default function ViewReports() {
                     <div className="bg-blue-50 rounded-xl p-4">
                       <h3 className="font-semibold text-gray-800 mb-3 flex items-center">
                         <MapPin className="h-4 w-4 mr-2 text-blue-600" />
-                        Location Details
+                        {t('reports.locationDetails')}
                       </h3>
                       <div className="bg-gradient-to-br from-blue-50 to-green-50 h-48 rounded-lg mb-3 relative overflow-hidden border border-gray-200">
                         {/* Enhanced Interactive Map */}
@@ -433,7 +444,13 @@ export default function ViewReports() {
                         </div>
                       </div>
                       <div className="text-sm text-gray-700">
-                        <p><span className="font-medium">Address:</span> {report.location}</p>
+                        <p><span className="font-medium">Address:</span> {
+                          typeof report.location === 'string'
+                            ? report.location
+                            : typeof report.location === 'object' && report.location
+                              ? JSON.stringify(report.location)
+                              : 'Location not available'
+                        }</p>
                         <p><span className="font-medium">Coordinates:</span> 12.9716° N, 77.5946° E</p>
                       </div>
                     </div>
@@ -442,7 +459,7 @@ export default function ViewReports() {
                     <div className="bg-red-50 rounded-xl p-4">
                       <h3 className="font-semibold text-gray-800 mb-3 flex items-center">
                         <AlertTriangle className="h-4 w-4 mr-2 text-red-600" />
-                        Violation Details
+                        {t('reports.violationDetails')}
                       </h3>
                       <div className="space-y-3">
                         <div>
@@ -467,21 +484,21 @@ export default function ViewReports() {
                         <div className="flex items-center space-x-3">
                           <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                           <div className="flex-1">
-                            <p className="text-sm font-medium text-gray-800">Report Submitted</p>
+                            <p className="text-sm font-medium text-gray-800">{t('reports.reportSubmitted')}</p>
                             <p className="text-xs text-gray-500">2 hours ago</p>
                           </div>
                         </div>
                         <div className="flex items-center space-x-3">
                           <div className={`w-3 h-3 rounded-full ${report.status !== 'pending' ? 'bg-green-500' : 'bg-gray-300'}`}></div>
                           <div className="flex-1">
-                            <p className="text-sm font-medium text-gray-800">Under Review</p>
+                            <p className="text-sm font-medium text-gray-800">{t('reports.underReview')}</p>
                             <p className="text-xs text-gray-500">{report.status !== 'pending' ? '1.5 hours ago' : 'In progress'}</p>
                           </div>
                         </div>
                         <div className="flex items-center space-x-3">
                           <div className={`w-3 h-3 rounded-full ${report.status === 'verified' ? 'bg-green-500' : 'bg-gray-300'}`}></div>
                           <div className="flex-1">
-                            <p className="text-sm font-medium text-gray-800">Verified & Processed</p>
+                            <p className="text-sm font-medium text-gray-800">{t('reports.verifiedProcessed')}</p>
                             <p className="text-xs text-gray-500">
                               {report.status === 'verified' && report.verifiedAt 
                                 ? new Date(report.verifiedAt).toLocaleDateString('en-IN', { 
@@ -499,7 +516,7 @@ export default function ViewReports() {
                           <div className="flex items-center space-x-3">
                             <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
                             <div className="flex-1">
-                              <p className="text-sm font-medium text-gray-800">Points Awarded</p>
+                              <p className="text-sm font-medium text-gray-800">{t('reports.pointsAwarded')}</p>
                               <p className="text-xs text-gray-500">+{report.points} community points earned</p>
                             </div>
                           </div>
@@ -531,7 +548,7 @@ export default function ViewReports() {
                         onClick={() => setIsExpanded(false)}
                         className="flex-1 bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition-colors"
                       >
-                        Close Details
+                        {t('reports.closeDetails')}
                       </button>
                     </div>
                   </div>
@@ -553,8 +570,8 @@ export default function ViewReports() {
         <div className="bg-gradient-to-r from-[var(--police-blue)] to-blue-600 text-white px-4 py-6">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h1 className="text-2xl font-bold">My Reports</h1>
-              <p className="text-blue-100 text-sm">Track your civic contributions</p>
+              <h1 className="text-2xl font-bold">{t('reports.myReports')}</h1>
+              <p className="text-blue-100 text-sm">{t('reports.trackContributions')}</p>
             </div>
             <div className="bg-white/20 backdrop-blur-sm rounded-xl p-3">
               <BarChart3 className="h-6 w-6" />
@@ -570,21 +587,21 @@ export default function ViewReports() {
                 <div className="text-xl font-bold text-gray-800">{allReports.length}</div>
                 <div className="text-xs text-gray-500 flex items-center justify-center">
                   <FileText className="h-3 w-3 mr-1 text-blue-500" />
-                  Total
+                  {t('reports.total')}
                 </div>
               </div>
               <div className="text-center">
                 <div className="text-xl font-bold text-green-600">{verifiedReports.length}</div>
                 <div className="text-xs text-gray-500 flex items-center justify-center">
                   <CheckCircle className="h-3 w-3 mr-1 text-green-500" />
-                  Verified
+                  {t('reports.verified')}
                 </div>
               </div>
               <div className="text-center">
                 <div className="text-xl font-bold text-yellow-600">{pendingReports.length}</div>
                 <div className="text-xs text-gray-500 flex items-center justify-center">
                   <Clock className="h-3 w-3 mr-1 text-yellow-500" />
-                  Pending
+                  {t('reports.pending')}
                 </div>
               </div>
               <div className="text-center">
@@ -593,7 +610,7 @@ export default function ViewReports() {
                 </div>
                 <div className="text-xs text-gray-500 flex items-center justify-center">
                   <TrendingUp className="h-3 w-3 mr-1 text-purple-500" />
-                  Success
+                  {t('reports.success')}
                 </div>
               </div>
             </div>
@@ -608,25 +625,25 @@ export default function ViewReports() {
                 value="all" 
                 className="data-[state=active]:bg-white data-[state=active]:shadow-md data-[state=active]:text-[var(--police-blue)] rounded-lg font-medium transition-all"
               >
-                All
+                {t('reports.all')}
               </TabsTrigger>
-              <TabsTrigger 
-                value="pending" 
+              <TabsTrigger
+                value="pending"
                 className="data-[state=active]:bg-white data-[state=active]:shadow-md data-[state=active]:text-yellow-600 rounded-lg font-medium transition-all"
               >
-                Pending
+                {t('reports.pending')}
               </TabsTrigger>
-              <TabsTrigger 
-                value="verified" 
+              <TabsTrigger
+                value="verified"
                 className="data-[state=active]:bg-white data-[state=active]:shadow-md data-[state=active]:text-green-600 rounded-lg font-medium transition-all"
               >
-                Verified
+                {t('reports.verified')}
               </TabsTrigger>
-              <TabsTrigger 
-                value="rejected" 
+              <TabsTrigger
+                value="rejected"
                 className="data-[state=active]:bg-white data-[state=active]:shadow-md data-[state=active]:text-red-600 rounded-lg font-medium transition-all"
               >
-                Rejected
+                {t('reports.rejected')}
               </TabsTrigger>
             </TabsList>
 
@@ -660,8 +677,8 @@ export default function ViewReports() {
                     <div className="bg-yellow-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                       <Clock className="h-8 w-8 text-yellow-600" />
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-2">No pending reports</h3>
-                    <p className="text-gray-600">All your reports have been processed</p>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-2">{t('reports.noPendingReports')}</h3>
+                    <p className="text-gray-600">{t('reports.allProcessed')}</p>
                   </CardContent>
                 </Card>
               ) : (
@@ -680,8 +697,8 @@ export default function ViewReports() {
                     <div className="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                       <CheckCircle className="h-8 w-8 text-green-600" />
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-2">No verified reports yet</h3>
-                    <p className="text-gray-600">Keep reporting to earn verification badges</p>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-2">{t('reports.noVerifiedReports')}</h3>
+                    <p className="text-gray-600">{t('reports.keepReporting')}</p>
                   </CardContent>
                 </Card>
               ) : (
@@ -700,8 +717,8 @@ export default function ViewReports() {
                     <div className="bg-red-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                       <XCircle className="h-8 w-8 text-red-600" />
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-2">No rejected reports</h3>
-                    <p className="text-gray-600">Great job maintaining quality reports!</p>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-2">{t('reports.noRejectedReports')}</h3>
+                    <p className="text-gray-600">{t('reports.greatJob')}</p>
                   </CardContent>
                 </Card>
               ) : (

@@ -3,14 +3,16 @@
 export interface User {
   id: number;
   username: string;
-  password: string;
+  password?: string;
   name: string;
+  mobile?: string;
   location: string;
   profilePicture?: string;
   points: number;
   rank: number;
   level: number;
   pointsToNextLevel: number;
+  createdAt?: string;
 }
 
 export interface Report {

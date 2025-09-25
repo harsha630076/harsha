@@ -14,10 +14,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { MapPin, Send, Camera, Image, RotateCcw, Check, X, FileText, AlertTriangle, Navigation } from "lucide-react";
+import { MapPin, Send, Camera, Image, RotateCcw, Check, X, FileText, AlertTriangle, Navigation, RefreshCw } from "lucide-react";
 import { useLocation } from "wouter";
 import { cordovaCamera } from "@/lib/cordova-camera";
 import { firebaseRealtime } from "@/lib/firebase-realtime";
+import { mobileFileManager } from "@/lib/mobile-camera";
 
 const reportSchema = z.object({
   description: z.string().min(10, "Description must be at least 10 characters"),
@@ -40,156 +41,409 @@ export default function Report() {
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<string>('');
   const [userCoordinates, setUserCoordinates] = useState<string>('');
+  const [isGettingLocation, setIsGettingLocation] = useState<boolean>(false);
+
+  // Safe setters to ensure only strings are stored
+  const setSafeUserLocation = (location: any) => {
+    try {
+      if (typeof location === 'string') {
+        setUserLocation(location);
+        console.log('✅ Location set successfully:', location);
+      } else if (location && typeof location === 'object') {
+        // If it's an object, try to extract meaningful string representation
+        const locationStr = location.toString ? location.toString() : JSON.stringify(location);
+        console.warn('⚠️ Location object received, converting to string:', location);
+        setUserLocation(locationStr);
+
+        // Log for production monitoring
+        if (process.env.NODE_ENV === 'production') {
+          // In production, you might want to send this to your analytics service
+          console.error('Production Alert: Location object received instead of string', { location, converted: locationStr });
+        }
+      } else {
+        console.warn('⚠️ Invalid location data, using fallback');
+        setUserLocation('Unknown Location');
+      }
+    } catch (error) {
+      console.error('❌ Error in setSafeUserLocation:', error);
+      setUserLocation('Location Error');
+    }
+  };
+
+  const setSafeUserCoordinates = (coordinates: any) => {
+    if (typeof coordinates === 'string') {
+      setUserCoordinates(coordinates);
+    } else if (coordinates && typeof coordinates === 'object') {
+      // If it's an object, try to extract meaningful string representation
+      const coordStr = coordinates.toString ? coordinates.toString() : JSON.stringify(coordinates);
+      console.warn('Coordinates object received, converting to string:', coordinates);
+      setUserCoordinates(coordStr);
+    } else {
+      setUserCoordinates('');
+    }
+  };
   const [currentTime, setCurrentTime] = useState<string>('');
   const [showCameraOptions, setShowCameraOptions] = useState<boolean>(false);
+  const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Network connectivity monitoring
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      toast({
+        title: "🌐 Back Online",
+        description: "Internet connection restored. You can now submit reports.",
+      });
+    };
+
+    const handleOffline = () => {
+      setIsOnline(false);
+      toast({
+        title: "📡 Offline Mode",
+        description: "No internet connection. Reports will be saved locally and synced when online.",
+        variant: "destructive",
+      });
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [toast]);
+
   const form = useForm<ReportFormData>({
     resolver: zodResolver(reportSchema),
     defaultValues: {
       description: "",
-      location: userLocation,
-      coordinates: userCoordinates,
+      location: typeof userLocation === 'string' ? userLocation : "",
+      coordinates: typeof userCoordinates === 'string' ? userCoordinates : "",
       violationType: "",
     },
   });
 
-  // Bengaluru coordinate boundaries and areas
-  const BENGALURU_BOUNDS = {
-    north: 13.1394, // North boundary
-    south: 12.7348, // South boundary  
-    east: 77.8746,  // East boundary
-    west: 77.4106   // West boundary
-  };
+  // India-wide location support - Major cities and areas
+  const INDIA_MAJOR_CITIES = [
+    // Karnataka
+    'Bengaluru, Karnataka',
+    'Mysuru, Karnataka',
+    'Hubli, Karnataka',
+    'Mangaluru, Karnataka',
+    'Belagavi, Karnataka',
+    'Davangere, Karnataka',
+    'Ballari, Karnataka',
+    'Vijayapura, Karnataka',
+    'Shivamogga, Karnataka',
+    'Tumakuru, Karnataka',
 
-  const BENGALURU_AREAS = [
-    'Koramangala, Bengaluru',
-    'Indiranagar, Bengaluru', 
-    'Whitefield, Bengaluru',
-    'Electronic City, Bengaluru',
-    'Marathahalli, Bengaluru',
-    'HSR Layout, Bengaluru',
-    'BTM Layout, Bengaluru',
-    'Jayanagar, Bengaluru',
-    'Rajajinagar, Bengaluru',
-    'Malleshwaram, Bengaluru',
-    'Yelahanka, Bengaluru',
-    'Sarjapur Road, Bengaluru',
-    'Bannerghatta Road, Bengaluru',
-    'Hebbal, Bengaluru',
-    'JP Nagar, Bengaluru',
-    'Kengeri, Bengaluru',
-    'Majestic, Bengaluru',
-    'MG Road, Bengaluru',
-    'Brigade Road, Bengaluru',
-    'Commercial Street, Bengaluru',
-    'Cunningham Road, Bengaluru',
-    'UB City Mall, Bengaluru',
-    'Forum Mall, Bengaluru',
-    'Phoenix MarketCity, Bengaluru',
-    'Orion Mall, Bengaluru'
+    // Maharashtra
+    'Mumbai, Maharashtra',
+    'Pune, Maharashtra',
+    'Nagpur, Maharashtra',
+    'Nashik, Maharashtra',
+    'Aurangabad, Maharashtra',
+    'Solapur, Maharashtra',
+    'Amravati, Maharashtra',
+    'Kolhapur, Maharashtra',
+    'Sangli, Maharashtra',
+    'Akola, Maharashtra',
+
+    // Delhi NCR
+    'New Delhi, Delhi',
+    'Gurgaon, Haryana',
+    'Noida, Uttar Pradesh',
+    'Faridabad, Haryana',
+    'Ghaziabad, Uttar Pradesh',
+
+    // Tamil Nadu
+    'Chennai, Tamil Nadu',
+    'Coimbatore, Tamil Nadu',
+    'Madurai, Tamil Nadu',
+    'Tiruchirappalli, Tamil Nadu',
+    'Salem, Tamil Nadu',
+    'Tirunelveli, Tamil Nadu',
+    'Erode, Tamil Nadu',
+    'Vellore, Tamil Nadu',
+
+    // Telangana & Andhra Pradesh
+    'Hyderabad, Telangana',
+    'Warangal, Telangana',
+    'Visakhapatnam, Andhra Pradesh',
+    'Vijayawada, Andhra Pradesh',
+    'Guntur, Andhra Pradesh',
+    'Nellore, Andhra Pradesh',
+    'Kurnool, Andhra Pradesh',
+    'Rajahmundry, Andhra Pradesh',
+
+    // Kerala
+    'Kochi, Kerala',
+    'Thiruvananthapuram, Kerala',
+    'Kozhikode, Kerala',
+    'Thrissur, Kerala',
+    'Kollam, Kerala',
+    'Palakkad, Kerala',
+    'Alappuzha, Kerala',
+    'Kannur, Kerala',
+
+    // West Bengal
+    'Kolkata, West Bengal',
+    'Howrah, West Bengal',
+    'Durgapur, West Bengal',
+    'Asansol, West Bengal',
+    'Siliguri, West Bengal',
+
+    // Gujarat
+    'Ahmedabad, Gujarat',
+    'Surat, Gujarat',
+    'Vadodara, Gujarat',
+    'Rajkot, Gujarat',
+    'Bhavnagar, Gujarat',
+    'Jamnagar, Gujarat',
+    'Gandhinagar, Gujarat',
+
+    // Rajasthan
+    'Jaipur, Rajasthan',
+    'Jodhpur, Rajasthan',
+    'Udaipur, Rajasthan',
+    'Kota, Rajasthan',
+    'Bikaner, Rajasthan',
+    'Ajmer, Rajasthan',
+
+    // Madhya Pradesh
+    'Bhopal, Madhya Pradesh',
+    'Indore, Madhya Pradesh',
+    'Gwalior, Madhya Pradesh',
+    'Jabalpur, Madhya Pradesh',
+    'Ujjain, Madhya Pradesh',
+
+    // Uttar Pradesh
+    'Lucknow, Uttar Pradesh',
+    'Kanpur, Uttar Pradesh',
+    'Agra, Uttar Pradesh',
+    'Varanasi, Uttar Pradesh',
+    'Meerut, Uttar Pradesh',
+    'Allahabad, Uttar Pradesh',
+
+    // Punjab & Haryana
+    'Chandigarh, Punjab',
+    'Ludhiana, Punjab',
+    'Amritsar, Punjab',
+    'Jalandhar, Punjab',
+    'Patiala, Punjab',
+    'Bathinda, Punjab',
+
+    // Other major cities
+    'Bhubaneswar, Odisha',
+    'Raipur, Chhattisgarh',
+    'Ranchi, Jharkhand',
+    'Patna, Bihar',
+    'Guwahati, Assam',
+    'Dehradun, Uttarakhand',
+    'Shimla, Himachal Pradesh',
+    'Jammu, Jammu and Kashmir',
+    'Srinagar, Jammu and Kashmir',
+    'Panaji, Goa'
   ];
 
-  const isLocationInBengaluru = (lat: number, lng: number): boolean => {
-    return lat >= BENGALURU_BOUNDS.south && 
-           lat <= BENGALURU_BOUNDS.north && 
-           lng >= BENGALURU_BOUNDS.west && 
-           lng <= BENGALURU_BOUNDS.east;
-  };
+  // Get location name from coordinates using reverse geocoding
+  const getLocationFromCoordinates = async (lat: number, lng: number): Promise<string> => {
+    try {
+      console.log(`🔍 Reverse geocoding coordinates: ${lat}, ${lng}`);
 
-  const getBengaluruAreaFromCoordinates = (lat: number, lng: number): string => {
-    // Map coordinate ranges to specific Bengaluru areas for better accuracy
-    if (lat >= 12.9200 && lat <= 12.9800 && lng >= 77.6000 && lng <= 77.6500) {
-      return 'Koramangala, Bengaluru';
-    } else if (lat >= 12.9600 && lat <= 13.0200 && lng >= 77.6200 && lng <= 77.6800) {
-      return 'Indiranagar, Bengaluru';
-    } else if (lat >= 12.9400 && lat <= 13.0000 && lng >= 77.7000 && lng <= 77.7600) {
-      return 'Whitefield, Bengaluru';
-    } else if (lat >= 12.8400 && lat <= 12.8800 && lng >= 77.6500 && lng <= 77.7000) {
-      return 'Electronic City, Bengaluru';
-    } else if (lat >= 12.9400 && lat <= 12.9800 && lng >= 77.6800 && lng <= 77.7300) {
-      return 'Marathahalli, Bengaluru';
-    } else if (lat >= 12.9000 && lat <= 12.9400 && lng >= 77.6300 && lng <= 77.6800) {
-      return 'HSR Layout, Bengaluru';
-    } else {
-      // Fallback to random Bengaluru area if coordinates don't match specific ranges
-      return BENGALURU_AREAS[Math.floor(Math.random() * BENGALURU_AREAS.length)];
+      // Try multiple free reverse geocoding services for better coverage
+      const geocodingServices = [
+        // OpenStreetMap Nominatim (free, no API key required)
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`,
+        // Backup service
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`
+      ];
+
+      for (const serviceUrl of geocodingServices) {
+        try {
+          console.log(`🌐 Trying geocoding service: ${serviceUrl.split('?')[0]}`);
+
+          const response = await fetch(serviceUrl, {
+            method: 'GET',
+            headers: {
+              'User-Agent': 'iPolice-TrafficGuardian/1.0'
+            }
+          });
+
+          if (!response.ok) {
+            console.warn(`❌ Geocoding service failed: ${response.status}`);
+            continue;
+          }
+
+          const data = await response.json();
+          console.log('📍 Geocoding response:', data);
+
+          let locationName = '';
+
+          // Handle OpenStreetMap Nominatim response
+          if (data.display_name) {
+            const address = data.address || {};
+            const parts = [];
+
+            // Build location name from address components
+            if (address.neighbourhood || address.suburb || address.locality) {
+              parts.push(address.neighbourhood || address.suburb || address.locality);
+            }
+            if (address.city || address.town || address.village) {
+              parts.push(address.city || address.town || address.village);
+            }
+            if (address.state) {
+              parts.push(address.state);
+            }
+
+            locationName = parts.length > 0 ? parts.join(', ') : data.display_name.split(',').slice(0, 2).join(',').trim();
+          }
+          // Handle BigDataCloud response
+          else if (data.locality || data.city) {
+            const parts = [];
+            if (data.locality) parts.push(data.locality);
+            if (data.city) parts.push(data.city);
+            if (data.principalSubdivision) parts.push(data.principalSubdivision);
+            locationName = parts.join(', ');
+          }
+
+          if (locationName && locationName.length > 0) {
+            console.log(`✅ Location found: ${locationName}`);
+            return locationName;
+          }
+        } catch (serviceError) {
+          console.warn(`⚠️ Geocoding service error:`, serviceError);
+          continue;
+        }
+      }
+
+      // Fallback to coordinate-based detection for major Indian cities
+      console.log('🏙️ Using fallback city detection...');
+      if (lat >= 12.7 && lat <= 13.2 && lng >= 77.3 && lng <= 77.9) {
+        return 'Koramangala, Bengaluru, Karnataka';
+      } else if (lat >= 19.0 && lat <= 19.3 && lng >= 72.7 && lng <= 73.1) {
+        return 'Andheri, Mumbai, Maharashtra';
+      } else if (lat >= 28.4 && lat <= 28.9 && lng >= 76.8 && lng <= 77.3) {
+        return 'Connaught Place, New Delhi, Delhi';
+      } else if (lat >= 13.0 && lat <= 13.2 && lng >= 80.1 && lng <= 80.3) {
+        return 'T. Nagar, Chennai, Tamil Nadu';
+      } else if (lat >= 17.3 && lat <= 17.5 && lng >= 78.3 && lng <= 78.6) {
+        return 'Banjara Hills, Hyderabad, Telangana';
+      } else if (lat >= 18.4 && lat <= 18.7 && lng >= 73.7 && lng <= 74.0) {
+        return 'Koregaon Park, Pune, Maharashtra';
+      } else if (lat >= 22.4 && lat <= 22.8 && lng >= 88.2 && lng <= 88.5) {
+        return 'Park Street, Kolkata, West Bengal';
+      } else if (lat >= 23.0 && lat <= 23.3 && lng >= 72.4 && lng <= 72.7) {
+        return 'Satellite, Ahmedabad, Gujarat';
+      } else if (lat >= 26.8 && lat <= 27.0 && lng >= 75.6 && lng <= 75.9) {
+        return 'Pink City, Jaipur, Rajasthan';
+      } else if (lat >= 9.9 && lat <= 10.1 && lng >= 76.2 && lng <= 76.4) {
+        return 'Marine Drive, Kochi, Kerala';
+      } else {
+        // Generic area name for unknown locations
+        return `Area near ${lat.toFixed(3)}°N, ${lng.toFixed(3)}°E, India`;
+      }
+    } catch (error) {
+      console.error('❌ Error getting location from coordinates:', error);
+      return `Area near ${lat.toFixed(3)}°N, ${lng.toFixed(3)}°E, India`;
     }
   };
 
-  // Get current location and time
-  useEffect(() => {
-    const getCurrentTime = () => {
-      const now = new Date();
-      setCurrentTime(now.toLocaleString());
-    };
-
-    const getCurrentLocation = () => {
+  // Define getCurrentLocation function outside useEffect so it can be reused
+  const getCurrentLocation = async () => {
       if (navigator.geolocation) {
+        setIsGettingLocation(true);
+        const startTime = performance.now();
+        console.log('🌍 Starting location detection...');
+
         navigator.geolocation.getCurrentPosition(
-          (position) => {
-            const { latitude, longitude } = position.coords;
-            
-            // Check if location is within Bengaluru boundaries
-            if (isLocationInBengaluru(latitude, longitude)) {
+          async (position) => {
+            try {
+              const endTime = performance.now();
+              const detectionTime = Math.round(endTime - startTime);
+              console.log(`📍 Location detected in ${detectionTime}ms:`, position);
+
+              const { latitude, longitude } = position.coords;
+
+              // Ensure coordinates are numbers
+              if (typeof latitude !== 'number' || typeof longitude !== 'number') {
+                throw new Error('Invalid coordinates received');
+              }
+
+              // Accept any location in India (no restrictions)
               const coordinates = `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
-              setUserCoordinates(coordinates);
-              
-              // Get specific Bengaluru area based on coordinates
-              const bengaluruArea = getBengaluruAreaFromCoordinates(latitude, longitude);
-              setUserLocation(bengaluruArea);
-              
+              setSafeUserCoordinates(coordinates);
+
+              // Get location name from coordinates
+              const locationName = await getLocationFromCoordinates(latitude, longitude);
+
+              // Use safe setter to ensure string
+              setSafeUserLocation(locationName);
+
               toast({
                 title: "Location Detected",
-                description: `Location detected in ${bengaluruArea}`,
+                description: `Location detected: ${locationName}`,
               });
-            } else {
-              // Location is outside Bengaluru
+              setIsGettingLocation(false);
+            } catch (error) {
+              console.error('Error processing location:', error);
+              // Fallback to default location
+              const defaultArea = 'New Delhi, Delhi';
+              const defaultCoords = '28.6139, 77.2090';
+              setSafeUserLocation(defaultArea);
+              setSafeUserCoordinates(defaultCoords);
+
               toast({
-                title: "Location Restricted",
-                description: "iPolice is currently available only in Bengaluru. Please select a Bengaluru location manually.",
-                variant: "destructive",
+                title: "Location Processing Error",
+                description: "Using default location. You can update it manually.",
+                variant: "default",
               });
-              
-              // Set default Bengaluru location
-              const defaultArea = 'Koramangala, Bengaluru';
-              const defaultCoords = '12.935000, 77.625000'; // Koramangala coordinates
-              setUserLocation(defaultArea);
-              setUserCoordinates(defaultCoords);
+              setIsGettingLocation(false);
             }
           },
           (error) => {
             console.error('Error getting location:', error);
-            
-            // Fallback to default Bengaluru location
-            const defaultArea = 'Koramangala, Bengaluru';
-            const defaultCoords = '12.935000, 77.625000';
-            setUserLocation(defaultArea);
-            setUserCoordinates(defaultCoords);
-            
+
+            // Fallback to default location (can be any major Indian city)
+            const defaultArea = 'New Delhi, Delhi';
+            const defaultCoords = '28.6139, 77.2090'; // New Delhi coordinates
+            setSafeUserLocation(defaultArea);
+            setSafeUserCoordinates(defaultCoords);
+
             toast({
-              title: "Location Access Required", 
-              description: "Using default Bengaluru location. You can update it manually.",
+              title: "Location Access Required",
+              description: "Using default location. You can update it manually or enable location access.",
               variant: "default",
             });
+            setIsGettingLocation(false);
           }
         );
       } else {
-        // Geolocation not supported - use default Bengaluru location
-        const defaultArea = 'Koramangala, Bengaluru';
-        const defaultCoords = '12.935000, 77.625000';
-        setUserLocation(defaultArea);
-        setUserCoordinates(defaultCoords);
+        // Geolocation not supported - use default location
+        const defaultArea = 'New Delhi, Delhi';
+        const defaultCoords = '28.6139, 77.2090';
+        setSafeUserLocation(defaultArea);
+        setSafeUserCoordinates(defaultCoords);
         
         toast({
           title: "Geolocation Not Supported",
-          description: "Using default Bengaluru location. You can update it manually.",
+          description: "Using default location. You can update it manually.",
         });
+        setIsGettingLocation(false);
       }
+    };
+
+  // Get current time and location on component mount
+  useEffect(() => {
+    const getCurrentTime = () => {
+      const now = new Date();
+      setCurrentTime(now.toLocaleString());
     };
 
     getCurrentTime();
@@ -198,16 +452,30 @@ export default function Report() {
 
   // Update form location and coordinates when they change
   useEffect(() => {
-    if (userLocation) {
+    if (userLocation && typeof userLocation === 'string') {
       form.setValue('location', userLocation);
     }
   }, [userLocation, form]);
 
   useEffect(() => {
-    if (userCoordinates) {
+    if (userCoordinates && typeof userCoordinates === 'string') {
       form.setValue('coordinates', userCoordinates);
     }
   }, [userCoordinates, form]);
+
+  // Auto-detect location when camera is opened or image is captured
+  useEffect(() => {
+    if (showCameraOptions || capturedImage || selectedFile) {
+      console.log('📸 Camera/image activity detected, refreshing location...');
+
+      // Add a small delay to ensure camera permissions are handled first
+      const locationTimer = setTimeout(() => {
+        getCurrentLocation();
+      }, 500);
+
+      return () => clearTimeout(locationTimer);
+    }
+  }, [showCameraOptions, capturedImage, selectedFile]);
 
   const startCamera = async () => {
     try {
@@ -303,7 +571,35 @@ export default function Report() {
     const urlParams = new URLSearchParams(window.location.search);
     const cameraParam = urlParams.get('camera');
     const galleryParam = urlParams.get('gallery');
-    
+
+    // Check for image from home page camera/gallery
+    const reportImage = sessionStorage.getItem('reportImage');
+    const reportLocation = sessionStorage.getItem('reportLocation');
+    const reportCoordinates = sessionStorage.getItem('reportCoordinates');
+
+    if (reportImage) {
+      // Image was captured/selected from home page
+      setCapturedImage(reportImage);
+      setCurrentStep('preview');
+
+      // Set location data if available
+      if (reportLocation) {
+        setUserLocation(reportLocation);
+        form.setValue('location', reportLocation);
+      }
+      if (reportCoordinates) {
+        setUserCoordinates(reportCoordinates);
+        form.setValue('coordinates', reportCoordinates);
+      }
+
+      // Clear session storage
+      sessionStorage.removeItem('reportImage');
+      sessionStorage.removeItem('reportLocation');
+      sessionStorage.removeItem('reportCoordinates');
+
+      return; // Don't process URL parameters if we have image from home page
+    }
+
     if (cameraParam === 'true') {
       // Auto-start camera
       startCamera();
@@ -337,15 +633,19 @@ export default function Report() {
     }
   }, []);
 
-  // Auto-show overlay when on report page and no file selected
+  // Auto-show overlay when on report page and no file selected (only if not coming from home page)
   useEffect(() => {
-    if (currentStep === 'selection' && !selectedFile) {
-      const timer = setTimeout(() => {
-        setShowCameraOptions(true);
-      }, 500); // Small delay for better UX
-      return () => clearTimeout(timer);
+    if (currentStep === 'selection' && !selectedFile && !capturedImage) {
+      // Check if we came from home page (would have session storage)
+      const reportImage = sessionStorage.getItem('reportImage');
+      if (!reportImage) {
+        const timer = setTimeout(() => {
+          setShowCameraOptions(true);
+        }, 500); // Small delay for better UX
+        return () => clearTimeout(timer);
+      }
     }
-  }, [currentStep, selectedFile]);
+  }, [currentStep, selectedFile, capturedImage]);
 
   const selectFromGallery = async () => {
     try {
@@ -498,15 +798,20 @@ export default function Report() {
     createReportMutation.mutate(data);
   };
 
+  // Violation types with Indian context and bilingual support
   const violationTypes = [
-    { value: "parking", label: "Illegal Parking" },
-    { value: "signal", label: "Signal Violation" },
-    { value: "speeding", label: "Over Speeding" },
-    { value: "lane", label: "Wrong Lane" },
-    { value: "helmet", label: "No Helmet" },
-    { value: "seatbelt", label: "No Seatbelt" },
-    { value: "phone", label: "Phone Usage" },
-    { value: "other", label: "Other" },
+    { value: "parking", label: "🚗 Illegal Parking / गलत पार्किंग" },
+    { value: "signal", label: "🚦 Signal Violation / सिग्नल उल्लंघन" },
+    { value: "speeding", label: "⚡ Over Speeding / तेज़ रफ़्तार" },
+    { value: "lane", label: "🛣️ Wrong Lane / गलत लेन" },
+    { value: "helmet", label: "🪖 No Helmet / हेलमेट नहीं" },
+    { value: "seatbelt", label: "🔒 No Seatbelt / सीटबेल्ट नहीं" },
+    { value: "phone", label: "📱 Phone While Driving / ड्राइविंग के दौरान फोन" },
+    { value: "triple_riding", label: "🏍️ Triple Riding / तीन लोग बाइक पर" },
+    { value: "wrong_side", label: "↔️ Wrong Side Driving / गलत दिशा में गाड़ी" },
+    { value: "documents", label: "📄 Missing Documents / दस्तावेज़ नहीं" },
+    { value: "noise", label: "🔊 Noise Pollution / ध्वनि प्रदूषण" },
+    { value: "other", label: "⚠️ Other Violation / अन्य उल्लंघन" },
   ];
 
   // Render different steps
@@ -515,8 +820,13 @@ export default function Report() {
       <div className="text-center py-8">
         <AlertTriangle className="h-24 w-24 mx-auto text-red-500 mb-6" />
         <h1 className="text-2xl font-bold text-gray-800 mb-3">Report Traffic Violation</h1>
-        <p className="text-gray-600 text-lg mb-2">Help make Bengaluru roads safer</p>
-        <p className="text-gray-500 text-sm">Available only for Bengaluru locations</p>
+        <p className="text-gray-600 text-lg mb-2">Help make Indian roads safer 🇮🇳</p>
+        <p className="text-gray-500 text-sm">Available across all major Indian cities</p>
+        {!isOnline && (
+          <p className="text-orange-500 text-xs mt-2 bg-orange-50 px-3 py-1 rounded-full">
+            📡 Offline Mode - Reports will sync when online
+          </p>
+        )}
       </div>
       
       <input
@@ -683,22 +993,28 @@ export default function Report() {
                         <FormLabel className="flex items-center text-orange-700">
                           <MapPin className="h-4 w-4 mr-1" />
                           Area Name
+                          {isGettingLocation && (
+                            <span className="ml-2 text-xs text-orange-500 flex items-center">
+                              <RefreshCw className="h-3 w-3 mr-1 animate-spin" />
+                              Getting area name...
+                            </span>
+                          )}
                         </FormLabel>
                         <FormControl>
                           <div className="space-y-2">
-                            <Input 
-                              placeholder="Enter Bengaluru location (e.g., Koramangala, Bengaluru)"
+                            <Input
+                              placeholder="Enter location (e.g., Mumbai, Maharashtra)"
                               {...field}
                               className="border-orange-200 focus:border-orange-400"
-                              list="bengaluru-areas"
+                              list="india-cities"
                             />
-                            <datalist id="bengaluru-areas">
-                              {BENGALURU_AREAS.map((area, index) => (
-                                <option key={index} value={area} />
+                            <datalist id="india-cities">
+                              {INDIA_MAJOR_CITIES.map((city, index) => (
+                                <option key={index} value={city} />
                               ))}
                             </datalist>
                             <p className="text-xs text-orange-600">
-                              iPolice is currently available only in Bengaluru areas
+                              iPolice is available across India. Select your city or enter manually.
                             </p>
                           </div>
                         </FormControl>
@@ -707,14 +1023,32 @@ export default function Report() {
                     )}
                   />
                   
-                  {/* Coordinates Display */}
+                  {/* Coordinates Display with Refresh Button */}
                   {userCoordinates && (
                     <div className="bg-orange-50 border border-orange-200 rounded-lg p-3">
-                      <label className="flex items-center text-sm font-medium text-orange-700 mb-1">
-                        <Navigation className="h-4 w-4 mr-1" />
-                        Coordinates
-                      </label>
-                      <p className="text-sm text-orange-600 font-mono">{userCoordinates}</p>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="flex items-center text-sm font-medium text-orange-700">
+                          <Navigation className="h-4 w-4 mr-1" />
+                          GPS Coordinates
+                        </label>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={getCurrentLocation}
+                          disabled={isGettingLocation}
+                          className="h-6 px-2 text-xs text-orange-600 hover:text-orange-700 hover:bg-orange-100 disabled:opacity-50"
+                        >
+                          <RefreshCw className={`h-3 w-3 mr-1 ${isGettingLocation ? 'animate-spin' : ''}`} />
+                          {isGettingLocation ? 'Getting...' : 'Refresh'}
+                        </Button>
+                      </div>
+                      <p className="text-sm text-orange-600 font-mono">
+                        {typeof userCoordinates === 'string' ? userCoordinates : 'Invalid coordinates'}
+                      </p>
+                      <p className="text-xs text-orange-500 mt-1">
+                        📍 Auto-updated when using camera
+                      </p>
                     </div>
                   )}
                 </div>

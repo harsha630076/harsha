@@ -9,16 +9,33 @@ const cleanDatabaseUrl = (url: string) => {
   return match ? match[1] : url;
 };
 
-const databaseUrl = process.env.FIREBASE_DATABASE_URL || import.meta.env.VITE_FIREBASE_DATABASE_URL;
+// Check if we're in browser environment
+const isBrowser = typeof window !== 'undefined';
+
+const databaseUrl = process.env.FIREBASE_DATABASE_URL ||
+  (isBrowser && (window as any).import?.meta?.env?.VITE_FIREBASE_DATABASE_URL) ||
+  "https://ipolice-65eeb-default-rtdb.asia-southeast1.firebasedatabase.app/";
 
 const firebaseConfig = {
-  apiKey: process.env.FIREBASE_API_KEY || import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: process.env.FIREBASE_AUTH_DOMAIN || import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  apiKey: process.env.FIREBASE_API_KEY ||
+    (isBrowser && (window as any).import?.meta?.env?.VITE_FIREBASE_API_KEY) ||
+    "AIzaSyD30d8jK7cmuOjZozNlZBAq67McyaevK5o",
+  authDomain: process.env.FIREBASE_AUTH_DOMAIN ||
+    (isBrowser && (window as any).import?.meta?.env?.VITE_FIREBASE_AUTH_DOMAIN) ||
+    "ipolice-65eeb.firebaseapp.com",
   databaseURL: cleanDatabaseUrl(databaseUrl),
-  projectId: process.env.FIREBASE_PROJECT_ID || import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.FIREBASE_STORAGE_BUCKET || import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.FIREBASE_APP_ID || import.meta.env.VITE_FIREBASE_APP_ID
+  projectId: process.env.FIREBASE_PROJECT_ID ||
+    (isBrowser && (window as any).import?.meta?.env?.VITE_FIREBASE_PROJECT_ID) ||
+    "ipolice-65eeb",
+  storageBucket: process.env.FIREBASE_STORAGE_BUCKET ||
+    (isBrowser && (window as any).import?.meta?.env?.VITE_FIREBASE_STORAGE_BUCKET) ||
+    "ipolice-65eeb.firebasestorage.app",
+  messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID ||
+    (isBrowser && (window as any).import?.meta?.env?.VITE_FIREBASE_MESSAGING_SENDER_ID) ||
+    "232642608224",
+  appId: process.env.FIREBASE_APP_ID ||
+    (isBrowser && (window as any).import?.meta?.env?.VITE_FIREBASE_APP_ID) ||
+    "1:232642608224:web:cb42e788fc9850966f1705"
 };
 
 // Initialize Firebase

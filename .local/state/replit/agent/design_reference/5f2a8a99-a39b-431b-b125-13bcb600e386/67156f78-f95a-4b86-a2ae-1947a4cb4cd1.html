@@ -1,0 +1,664 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i Police - Traffic Violation Reporting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1565C0',
+                        secondary: '#43A047',
+                        accent: '#FF9800',
+                        neutral: {
+                            50: '#F5F5F5',
+                            100: '#E0E0E0',
+                            500: '#757575'
+                        }
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-inter">
+    <!-- @COMPONENT: MobileApp [main container] -->
+    <div class="max-w-md mx-auto bg-white min-h-screen shadow-lg relative">
+        
+        <!-- @COMPONENT: StatusBar [mobile status indicator] -->
+        <div class="bg-primary text-white text-xs px-4 py-1 flex justify-between items-center">
+            <span data-mock="true">9:41 AM</span>
+            <div class="flex items-center space-x-1">
+                <i class="fas fa-signal text-xs"></i>
+                <i class="fas fa-wifi text-xs"></i>
+                <i class="fas fa-battery-three-quarters text-xs"></i>
+            </div>
+        </div>
+
+        <!-- @COMPONENT: Header [app header with logo] -->
+        <header class="bg-primary text-white px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-shield-halved text-2xl"></i>
+                <h1 class="text-xl font-bold">i Police</h1>
+            </div>
+            <button data-event="click:toggleProfile" class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+                <i class="fas fa-user text-sm"></i>
+            </button>
+        </header>
+
+        <!-- @COMPONENT: NavigationTabs [bottom navigation] -->
+        <nav class="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-md bg-white border-t border-gray-200 px-4 py-2 z-50">
+            <div class="flex justify-around items-center">
+                <button data-current-tab="home" class="nav-item active flex flex-col items-center space-y-1 p-2 rounded-lg bg-primary/10">
+                    <i class="fas fa-home text-primary"></i>
+                    <span class="text-xs text-primary font-medium">Home</span>
+                </button>
+                <button data-current-tab="report" class="nav-item flex flex-col items-center space-y-1 p-2">
+                    <i class="fas fa-plus-circle text-gray-500"></i>
+                    <span class="text-xs text-gray-500">Report</span>
+                </button>
+                <button data-current-tab="reports" class="nav-item flex flex-col items-center space-y-1 p-2">
+                    <i class="fas fa-list text-gray-500"></i>
+                    <span class="text-xs text-gray-500">My Reports</span>
+                </button>
+                <button data-current-tab="leaderboard" class="nav-item flex flex-col items-center space-y-1 p-2">
+                    <i class="fas fa-trophy text-gray-500"></i>
+                    <span class="text-xs text-gray-500">Leaderboard</span>
+                </button>
+                <button data-current-tab="rewards" class="nav-item flex flex-col items-center space-y-1 p-2">
+                    <i class="fas fa-gift text-gray-500"></i>
+                    <span class="text-xs text-gray-500">Rewards</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- @COMPONENT: HomeView [main home page content] -->
+        <main id="home-view" class="tab-content active px-4 py-6 pb-20">
+            <!-- Welcome Message -->
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2" data-bind="user.greeting">Welcome back, <span data-bind="user.name" data-mock="true">Alex</span>! 👋</h2>
+                <p class="text-gray-600">Help make our roads safer by reporting traffic violations</p>
+            </div>
+
+            <!-- @COMPONENT: StatsCard [comprehensive user statistics] -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 border border-gray-100">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Your Impact</h3>
+                    <div class="flex items-center space-x-1 bg-accent/10 px-3 py-1 rounded-full">
+                        <i class="fas fa-medal text-accent text-sm"></i>
+                        <span class="text-accent font-semibold text-sm" data-bind="user.ranking" data-mock="true">#23</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Reward Points -->
+                    <div class="text-center p-4 bg-gradient-to-br from-accent/10 to-accent/20 rounded-xl">
+                        <div class="flex items-center justify-center mb-2">
+                            <i class="fas fa-coins text-accent text-lg"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-accent" data-bind="user.points" data-mock="true">1,247</p>
+                        <p class="text-xs text-gray-600 font-medium">Reward Points</p>
+                    </div>
+                    
+                    <!-- Reports Submitted -->
+                    <div class="text-center p-4 bg-gradient-to-br from-primary/10 to-primary/20 rounded-xl">
+                        <div class="flex items-center justify-center mb-2">
+                            <i class="fas fa-file-alt text-primary text-lg"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-primary" data-bind="user.totalReports" data-mock="true">47</p>
+                        <p class="text-xs text-gray-600 font-medium">Reports Submitted</p>
+                    </div>
+                    
+                    <!-- Verified Reports -->
+                    <div class="text-center p-4 bg-gradient-to-br from-secondary/10 to-secondary/20 rounded-xl">
+                        <div class="flex items-center justify-center mb-2">
+                            <i class="fas fa-check-circle text-secondary text-lg"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-secondary" data-bind="user.verifiedReports" data-mock="true">32</p>
+                        <p class="text-xs text-gray-600 font-medium">Verified Reports</p>
+                    </div>
+                    
+                    <!-- Pending Reviews -->
+                    <div class="text-center p-4 bg-gradient-to-br from-yellow-400/10 to-yellow-400/20 rounded-xl">
+                        <div class="flex items-center justify-center mb-2">
+                            <i class="fas fa-clock text-yellow-600 text-lg"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-yellow-600" data-bind="user.pendingReports" data-mock="true">8</p>
+                        <p class="text-xs text-gray-600 font-medium">Pending Review</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="space-y-3">
+                <h3 class="text-lg font-semibold text-gray-900">Quick Actions</h3>
+                <button data-event="click:navigateToReport" class="w-full bg-primary text-white rounded-xl p-4 flex items-center space-x-3 shadow-lg">
+                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-camera text-xl"></i>
+                    </div>
+                    <div class="flex-1 text-left">
+                        <p class="font-semibold">Report New Violation</p>
+                        <p class="text-sm text-white/80">Capture and submit violation evidence</p>
+                    </div>
+                    <i class="fas fa-chevron-right text-white/60"></i>
+                </button>
+                
+                <button data-event="click:navigateToRewards" class="w-full bg-accent text-white rounded-xl p-4 flex items-center space-x-3 shadow-lg">
+                    <div class="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-gift text-xl"></i>
+                    </div>
+                    <div class="flex-1 text-left">
+                        <p class="font-semibold">Redeem Rewards</p>
+                        <p class="text-sm text-white/80">Use your points in our store</p>
+                    </div>
+                    <i class="fas fa-chevron-right text-white/60"></i>
+                </button>
+            </div>
+        </main>
+
+        <!-- @COMPONENT: ReportView [violation reporting interface] -->
+        <main id="report-view" class="tab-content px-4 py-6 pb-20 hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Report Violation</h2>
+                <p class="text-gray-600">Help make roads safer by reporting traffic violations</p>
+            </div>
+
+            <form class="space-y-6" data-implementation="Should validate and submit to API">
+                <!-- Media Upload -->
+                <div class="bg-white rounded-xl p-6 shadow-lg">
+                    <h3 class="font-semibold text-gray-900 mb-4 flex items-center space-x-2">
+                        <i class="fas fa-camera text-primary"></i>
+                        <span>Evidence</span>
+                    </h3>
+                    <div class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center">
+                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-600 mb-2">Upload photo or video evidence</p>
+                        <button type="button" data-event="click:openCamera" class="bg-primary text-white px-4 py-2 rounded-lg mr-2">
+                            <i class="fas fa-camera mr-2"></i>Camera
+                        </button>
+                        <button type="button" data-event="click:openGallery" class="bg-gray-500 text-white px-4 py-2 rounded-lg">
+                            <i class="fas fa-image mr-2"></i>Gallery
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Violation Details -->
+                <div class="bg-white rounded-xl p-6 shadow-lg space-y-4">
+                    <h3 class="font-semibold text-gray-900 flex items-center space-x-2">
+                        <i class="fas fa-exclamation-triangle text-primary"></i>
+                        <span>Violation Details</span>
+                    </h3>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Violation Type</label>
+                        <select class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-transparent">
+                            <option>Select violation type</option>
+                            <option data-mock="true">Speeding</option>
+                            <option data-mock="true">Wrong Lane</option>
+                            <option data-mock="true">No Helmet</option>
+                            <option data-mock="true">Red Light Jump</option>
+                            <option data-mock="true">Illegal Parking</option>
+                            <option data-mock="true">Other</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                        <div class="flex space-x-2">
+                            <input type="text" placeholder="Enter location manually" class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-transparent" data-mock="true" value="MG Road, Bangalore">
+                            <button type="button" data-event="click:getCurrentLocation" class="bg-primary text-white px-4 py-2 rounded-lg">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                            <input type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-transparent" data-bind="currentDate" data-mock="true" value="2024-01-15">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Time</label>
+                            <input type="time" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-transparent" data-bind="currentTime" data-mock="true" value="14:30">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Vehicle Number (Optional)</label>
+                        <input type="text" placeholder="Enter vehicle number if visible" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-transparent" data-mock="true" value="KA01AB1234">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Additional Notes</label>
+                        <textarea rows="3" placeholder="Add any additional details..." class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary focus:border-transparent" data-mock="true">Motorcycle rider without helmet speeding on MG Road during rush hour</textarea>
+                    </div>
+                </div>
+
+                <button type="submit" data-event="click:submitReport" class="w-full bg-primary text-white py-3 rounded-xl font-semibold shadow-lg">
+                    <i class="fas fa-paper-plane mr-2"></i>Submit Report
+                </button>
+            </form>
+        </main>
+
+        <!-- @COMPONENT: ReportsView [user's submitted reports] -->
+        <main id="reports-view" class="tab-content px-4 py-6 pb-20 hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">My Reports</h2>
+                <p class="text-gray-600">Track the status of your submitted violations</p>
+            </div>
+
+            <!-- @MAP: userReports.map(report => ( -->
+            <div class="space-y-4">
+                <div class="bg-white rounded-xl p-4 shadow-lg border-l-4 border-secondary" data-mock="true">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="bg-secondary/10 text-secondary px-3 py-1 rounded-full text-sm font-medium">
+                            <i class="fas fa-check-circle mr-1"></i>Verified
+                        </span>
+                        <span class="text-accent font-semibold">+10 pts</span>
+                    </div>
+                    <h3 class="font-semibold text-gray-900 mb-2">No Helmet - Speeding</h3>
+                    <div class="text-sm text-gray-600 space-y-1">
+                        <p><i class="fas fa-map-marker-alt mr-2"></i>MG Road, Bangalore</p>
+                        <p><i class="fas fa-calendar mr-2"></i>Jan 15, 2024 at 2:30 PM</p>
+                        <p><i class="fas fa-car mr-2"></i>KA01AB1234</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-4 shadow-lg border-l-4 border-yellow-500" data-mock="true">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="bg-yellow-500/10 text-yellow-600 px-3 py-1 rounded-full text-sm font-medium">
+                            <i class="fas fa-clock mr-1"></i>Under Review
+                        </span>
+                        <span class="text-gray-500 text-sm">Pending</span>
+                    </div>
+                    <h3 class="font-semibold text-gray-900 mb-2">Red Light Jump</h3>
+                    <div class="text-sm text-gray-600 space-y-1">
+                        <p><i class="fas fa-map-marker-alt mr-2"></i>Brigade Road Signal</p>
+                        <p><i class="fas fa-calendar mr-2"></i>Jan 14, 2024 at 9:15 AM</p>
+                        <p><i class="fas fa-car mr-2"></i>KA02CD5678</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-4 shadow-lg border-l-4 border-red-500" data-mock="true">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="bg-red-500/10 text-red-600 px-3 py-1 rounded-full text-sm font-medium">
+                            <i class="fas fa-times-circle mr-1"></i>Rejected
+                        </span>
+                        <span class="text-gray-500 text-sm">0 pts</span>
+                    </div>
+                    <h3 class="font-semibold text-gray-900 mb-2">Illegal Parking</h3>
+                    <div class="text-sm text-gray-600 space-y-1">
+                        <p><i class="fas fa-map-marker-alt mr-2"></i>Commercial Street</p>
+                        <p><i class="fas fa-calendar mr-2"></i>Jan 13, 2024 at 6:45 PM</p>
+                        <p class="text-red-600 mt-2"><i class="fas fa-info-circle mr-1"></i>Insufficient evidence provided</p>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_MAP )) -->
+        </main>
+
+        <!-- @COMPONENT: LeaderboardView [top reporters ranking] -->
+        <main id="leaderboard-view" class="tab-content px-4 py-6 pb-20 hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Leaderboard</h2>
+                <p class="text-gray-600">Top traffic safety champions</p>
+            </div>
+
+            <!-- Top 3 Podium -->
+            <div class="bg-white rounded-xl p-6 shadow-lg mb-6">
+                <div class="flex items-end justify-center space-x-4 mb-6">
+                    <!-- Second Place -->
+                    <div class="text-center" data-mock="true">
+                        <div class="w-16 h-16 bg-gray-300 rounded-full mx-auto mb-2 flex items-center justify-center">
+                            <i class="fas fa-user text-2xl text-gray-600"></i>
+                        </div>
+                        <p class="font-semibold text-sm">Priya S.</p>
+                        <p class="text-accent font-bold">2,156 pts</p>
+                        <div class="w-12 h-12 bg-gray-400 rounded-full mx-auto mt-2 flex items-center justify-center">
+                            <span class="text-white font-bold">2</span>
+                        </div>
+                    </div>
+
+                    <!-- First Place -->
+                    <div class="text-center" data-mock="true">
+                        <div class="w-20 h-20 bg-accent rounded-full mx-auto mb-2 flex items-center justify-center">
+                            <i class="fas fa-user text-2xl text-white"></i>
+                        </div>
+                        <p class="font-semibold">Rajesh M.</p>
+                        <p class="text-accent font-bold">3,247 pts</p>
+                        <div class="w-14 h-14 bg-accent rounded-full mx-auto mt-2 flex items-center justify-center">
+                            <i class="fas fa-crown text-white"></i>
+                        </div>
+                    </div>
+
+                    <!-- Third Place -->
+                    <div class="text-center" data-mock="true">
+                        <div class="w-14 h-14 bg-yellow-600 rounded-full mx-auto mb-2 flex items-center justify-center">
+                            <i class="fas fa-user text-xl text-white"></i>
+                        </div>
+                        <p class="font-semibold text-sm">Amit K.</p>
+                        <p class="text-accent font-bold">1,892 pts</p>
+                        <div class="w-10 h-10 bg-yellow-600 rounded-full mx-auto mt-2 flex items-center justify-center">
+                            <span class="text-white font-bold text-sm">3</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full Rankings -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="px-4 py-3 bg-gray-50 border-b">
+                    <h3 class="font-semibold text-gray-900">Full Rankings</h3>
+                </div>
+                
+                <!-- @MAP: leaderboardData.map((user, index) => ( -->
+                <div class="divide-y divide-gray-100">
+                    <div class="flex items-center justify-between p-4" data-mock="true">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-sm font-bold">4</span>
+                            <div>
+                                <p class="font-semibold text-gray-900">Sneha R.</p>
+                                <p class="text-sm text-gray-600">156 verified reports</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-accent">1,654 pts</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4" data-mock="true">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-sm font-bold">5</span>
+                            <div>
+                                <p class="font-semibold text-gray-900">Vikram T.</p>
+                                <p class="text-sm text-gray-600">143 verified reports</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-accent">1,430 pts</p>
+                        </div>
+                    </div>
+
+                    <!-- Current User -->
+                    <div class="flex items-center justify-between p-4 bg-primary/5 border-l-4 border-primary" data-mock="true">
+                        <div class="flex items-center space-x-3">
+                            <span class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-sm font-bold text-white">23</span>
+                            <div>
+                                <p class="font-semibold text-gray-900">You (Alex)</p>
+                                <p class="text-sm text-gray-600">32 verified reports</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-primary">1,247 pts</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+        </main>
+
+        <!-- @COMPONENT: RewardsView [rewards store] -->
+        <main id="rewards-view" class="tab-content px-4 py-6 pb-20 hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Rewards Store</h2>
+                <div class="flex items-center justify-between">
+                    <p class="text-gray-600">Redeem your points for rewards</p>
+                    <div class="bg-accent/10 px-3 py-1 rounded-full">
+                        <span class="text-accent font-bold" data-bind="user.points" data-mock="true">1,247 pts</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- @MAP: rewardItems.map(item => ( -->
+            <div class="space-y-4">
+                <div class="bg-white rounded-xl p-4 shadow-lg" data-mock="true">
+                    <!-- A digital voucher for Amazon shopping -->
+                    <img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200" alt="Amazon Gift Card" class="w-full h-32 object-cover rounded-lg mb-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-gray-900">₹500 Amazon Voucher</h3>
+                            <p class="text-sm text-gray-600">Digital gift card</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-accent text-lg">500 pts</p>
+                            <button data-event="click:redeemReward" class="bg-primary text-white px-4 py-1 rounded-lg text-sm mt-1">
+                                Redeem
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-4 shadow-lg" data-mock="true">
+                    <!-- A mobile phone showing apps and connectivity -->
+                    <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200" alt="Mobile Recharge" class="w-full h-32 object-cover rounded-lg mb-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-gray-900">₹200 Mobile Recharge</h3>
+                            <p class="text-sm text-gray-600">All networks supported</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-accent text-lg">200 pts</p>
+                            <button data-event="click:redeemReward" class="bg-primary text-white px-4 py-1 rounded-lg text-sm mt-1">
+                                Redeem
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-4 shadow-lg" data-mock="true">
+                    <!-- A steaming coffee cup on a cafe table -->
+                    <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200" alt="Coffee Voucher" class="w-full h-32 object-cover rounded-lg mb-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-gray-900">Free Coffee at CCD</h3>
+                            <p class="text-sm text-gray-600">Valid for 30 days</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-accent text-lg">150 pts</p>
+                            <button data-event="click:redeemReward" class="bg-primary text-white px-4 py-1 rounded-lg text-sm mt-1">
+                                Redeem
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-4 shadow-lg opacity-50" data-mock="true">
+                    <!-- A movie theater with red seats and large screen -->
+                    <img src="https://pixabay.com/get/g515d5d055f6cdc2c73c7843af4b8a8f32b3120e33d37971be2f03d89b0e52355cd766e9f5639a283f30dcf973398ddc8ceaca3c17e9b85fc65068786a548810c_1280.jpg" alt="Movie Ticket" class="w-full h-32 object-cover rounded-lg mb-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-gray-900">Movie Ticket - PVR</h3>
+                            <p class="text-sm text-gray-600">Valid at all locations</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-gray-500 text-lg">1,500 pts</p>
+                            <button disabled class="bg-gray-300 text-gray-500 px-4 py-1 rounded-lg text-sm mt-1 cursor-not-allowed">
+                                Not Enough Points
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_MAP )) -->
+        </main>
+
+        <!-- @COMPONENT: ProfileView [user profile and settings] -->
+        <main id="profile-view" class="tab-content px-4 py-6 pb-20 hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Profile</h2>
+                <p class="text-gray-600">Manage your account and achievements</p>
+            </div>
+
+            <!-- User Profile Card -->
+            <div class="bg-white rounded-xl p-6 shadow-lg mb-6">
+                <div class="flex items-center space-x-4 mb-4">
+                    <div class="w-20 h-20 bg-primary rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-2xl text-white"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-900" data-bind="user.name" data-mock="true">Alex Kumar</h3>
+                        <p class="text-gray-600" data-bind="user.email" data-mock="true">alex.kumar@email.com</p>
+                        <p class="text-sm text-primary font-medium" data-bind="user.memberSince" data-mock="true">Member since Dec 2023</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-4 pt-4 border-t border-gray-100">
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-primary" data-bind="user.rank" data-mock="true">#23</p>
+                        <p class="text-xs text-gray-600">Rank</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-accent" data-bind="user.totalPoints" data-mock="true">1,247</p>
+                        <p class="text-xs text-gray-600">Total Points</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-2xl font-bold text-secondary" data-bind="user.accuracy" data-mock="true">68%</p>
+                        <p class="text-xs text-gray-600">Accuracy</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievements -->
+            <div class="bg-white rounded-xl p-6 shadow-lg mb-6">
+                <h3 class="font-semibold text-gray-900 mb-4">Achievements</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-center p-4 bg-accent/10 rounded-xl" data-mock="true">
+                        <i class="fas fa-medal text-accent text-2xl mb-2"></i>
+                        <p class="font-semibold text-sm">First Report</p>
+                        <p class="text-xs text-gray-600">Unlocked</p>
+                    </div>
+                    <div class="text-center p-4 bg-secondary/10 rounded-xl" data-mock="true">
+                        <i class="fas fa-target text-secondary text-2xl mb-2"></i>
+                        <p class="font-semibold text-sm">Sharp Eye</p>
+                        <p class="text-xs text-gray-600">10 Verified</p>
+                    </div>
+                    <div class="text-center p-4 bg-gray-100 rounded-xl opacity-50" data-mock="true">
+                        <i class="fas fa-fire text-gray-400 text-2xl mb-2"></i>
+                        <p class="font-semibold text-sm">Streak Master</p>
+                        <p class="text-xs text-gray-600">7 days needed</p>
+                    </div>
+                    <div class="text-center p-4 bg-gray-100 rounded-xl opacity-50" data-mock="true">
+                        <i class="fas fa-crown text-gray-400 text-2xl mb-2"></i>
+                        <p class="font-semibold text-sm">Top 10</p>
+                        <p class="text-xs text-gray-600">Locked</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="px-4 py-3 bg-gray-50 border-b">
+                    <h3 class="font-semibold text-gray-900">Settings</h3>
+                </div>
+                <div class="divide-y divide-gray-100">
+                    <button class="w-full flex items-center justify-between p-4 text-left" data-event="click:editProfile">
+                        <span class="flex items-center space-x-3">
+                            <i class="fas fa-user-edit text-gray-500"></i>
+                            <span>Edit Profile</span>
+                        </span>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </button>
+                    <button class="w-full flex items-center justify-between p-4 text-left" data-event="click:notifications">
+                        <span class="flex items-center space-x-3">
+                            <i class="fas fa-bell text-gray-500"></i>
+                            <span>Notifications</span>
+                        </span>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </button>
+                    <button class="w-full flex items-center justify-between p-4 text-left" data-event="click:help">
+                        <span class="flex items-center space-x-3">
+                            <i class="fas fa-question-circle text-gray-500"></i>
+                            <span>Help & Support</span>
+                        </span>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </button>
+                    <button class="w-full flex items-center justify-between p-4 text-left text-red-600" data-event="click:logout">
+                        <span class="flex items-center space-x-3">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </span>
+                        <i class="fas fa-chevron-right text-red-400"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+    <!-- @END_COMPONENT: MobileApp -->
+
+    <script>
+        // Navigation functionality
+        (function() {
+            const navItems = document.querySelectorAll('.nav-item');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            function switchTab(targetTab) {
+                // Hide all tab contents
+                tabContents.forEach(content => {
+                    content.classList.add('hidden');
+                    content.classList.remove('active');
+                });
+                
+                // Remove active state from all nav items
+                navItems.forEach(item => {
+                    item.classList.remove('active', 'bg-primary/10');
+                    const icon = item.querySelector('i');
+                    const text = item.querySelector('span');
+                    icon.className = icon.className.replace('text-primary', 'text-gray-500');
+                    text.className = text.className.replace('text-primary', 'text-gray-500');
+                });
+                
+                // Show target tab content
+                const targetContent = document.getElementById(targetTab + '-view');
+                if (targetContent) {
+                    targetContent.classList.remove('hidden');
+                    targetContent.classList.add('active');
+                }
+                
+                // Add active state to clicked nav item
+                const activeNavItem = document.querySelector(`[data-current-tab="${targetTab}"]`);
+                if (activeNavItem) {
+                    activeNavItem.classList.add('active', 'bg-primary/10');
+                    const icon = activeNavItem.querySelector('i');
+                    const text = activeNavItem.querySelector('span');
+                    icon.className = icon.className.replace('text-gray-500', 'text-primary');
+                    text.className = text.className.replace('text-gray-500', 'text-primary font-medium');
+                }
+            }
+            
+            // Add click event listeners to navigation items
+            navItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetTab = item.getAttribute('data-current-tab');
+                    switchTab(targetTab);
+                });
+            });
+
+            // Quick action navigation
+            document.addEventListener('click', (e) => {
+                if (e.target.closest('[data-event="click:navigateToReport"]')) {
+                    e.preventDefault();
+                    switchTab('report');
+                }
+                if (e.target.closest('[data-event="click:navigateToRewards"]')) {
+                    e.preventDefault();
+                    switchTab('rewards');
+                }
+            });
+
+            // TODO: Implement form submission logic for report submission
+            // TODO: Implement camera and gallery access
+            // TODO: Implement location services
+            // TODO: Implement reward redemption logic
+            // TODO: Implement profile editing functionality
+        })();
+    </script>
+</body>
+</html>

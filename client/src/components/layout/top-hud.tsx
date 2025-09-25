@@ -14,7 +14,7 @@ export default function TopHUD() {
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <Shield className="h-5 w-5" />
-            <span className="text-lg font-semibold">iPolice Bengaluru</span>
+            <span className="text-lg font-semibold">iPolice</span>
           </div>
           <div className="relative">
             <Bell 

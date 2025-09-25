@@ -1,0 +1,620 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i Police - Traffic Violation Reporting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    'inter': ['Inter', 'sans-serif'],
+                },
+                colors: {
+                    primary: '#1E40AF',
+                    secondary: '#059669',
+                    accent: '#DC2626',
+                    warning: '#D97706',
+                }
+            }
+        }
+    };
+    </script>
+</head>
+<body class="font-inter bg-gray-50 pb-20">
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-40">
+        <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                    <i class="fas fa-shield-alt text-white text-sm"></i>
+                </div>
+                <h1 class="text-lg font-semibold text-gray-900">i Police</h1>
+            </div>
+            <button class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+                <i class="fas fa-bell text-gray-600 text-sm"></i>
+            </button>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: MainContent -->
+    <main class="max-w-md mx-auto px-4 py-6">
+        <!-- Welcome Section -->
+        <!-- @COMPONENT: WelcomeMessage -->
+        <section class="mb-6">
+            <h2 class="text-2xl font-bold text-gray-900 mb-2">Welcome back, <span data-bind="user.name">Alex</span>!</h2>
+            <p class="text-gray-600 text-sm">Help make our roads safer by reporting traffic violations in your community.</p>
+        </section>
+        <!-- @END_COMPONENT: WelcomeMessage -->
+
+        <!-- User Statistics Card -->
+        <!-- @COMPONENT: UserStatsCard -->
+        <section class="mb-8">
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-900">Your Impact</h3>
+                    <div class="flex items-center space-x-1 bg-primary/10 px-3 py-1 rounded-full">
+                        <i class="fas fa-trophy text-primary text-sm"></i>
+                        <span class="text-primary font-medium text-sm" data-bind="user.ranking">#23</span>
+                    </div>
+                </div>
+                
+                <!-- Points Display -->
+                <div class="bg-gradient-to-r from-primary to-blue-600 rounded-xl p-4 mb-4 text-white">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-blue-100 text-sm font-medium">Reward Points</p>
+                            <p class="text-2xl font-bold" data-bind="user.points">1,247</p>
+                        </div>
+                        <i class="fas fa-coins text-3xl text-blue-200"></i>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-gray-50 rounded-lg p-3 text-center">
+                        <div class="text-xl font-bold text-gray-900" data-bind="user.totalReports">47</div>
+                        <div class="text-xs text-gray-600 font-medium">Reports Submitted</div>
+                    </div>
+                    <div class="bg-secondary/10 rounded-lg p-3 text-center">
+                        <div class="text-xl font-bold text-secondary" data-bind="user.verifiedReports">32</div>
+                        <div class="text-xs text-gray-600 font-medium">Verified Reports</div>
+                    </div>
+                    <div class="bg-warning/10 rounded-lg p-3 text-center">
+                        <div class="text-xl font-bold text-warning" data-bind="user.pendingReports">8</div>
+                        <div class="text-xs text-gray-600 font-medium">Pending Review</div>
+                    </div>
+                    <div class="bg-accent/10 rounded-lg p-3 text-center">
+                        <div class="text-xl font-bold text-accent" data-bind="user.rejectedReports">7</div>
+                        <div class="text-xs text-gray-600 font-medium">Rejected</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: UserStatsCard -->
+
+        <!-- Quick Actions -->
+        <!-- @COMPONENT: QuickActions -->
+        <section class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-3">Quick Actions</h3>
+            <div class="grid grid-cols-2 gap-3">
+                <button class="bg-white rounded-xl p-4 shadow-md border border-gray-100 flex flex-col items-center space-y-2 hover:shadow-lg transition-shadow">
+                    <div class="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                        <i class="fas fa-eye text-primary text-lg"></i>
+                    </div>
+                    <span class="text-sm font-medium text-gray-900">View Reports</span>
+                </button>
+                <button class="bg-white rounded-xl p-4 shadow-md border border-gray-100 flex flex-col items-center space-y-2 hover:shadow-lg transition-shadow">
+                    <div class="w-12 h-12 bg-warning/10 rounded-full flex items-center justify-center">
+                        <i class="fas fa-trophy text-warning text-lg"></i>
+                    </div>
+                    <span class="text-sm font-medium text-gray-900">Leaderboard</span>
+                </button>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: QuickActions -->
+
+        <!-- Recent Activity -->
+        <!-- @COMPONENT: RecentActivity -->
+        <section>
+            <h3 class="text-lg font-semibold text-gray-900 mb-3">Recent Activity</h3>
+            <div class="space-y-3">
+                <!-- @MAP: recentReports.map(report => ( -->
+                <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-100" data-mock="true">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <h4 class="font-medium text-gray-900 text-sm">Illegal Parking</h4>
+                            <p class="text-xs text-gray-600">Downtown Area • 2 hours ago</p>
+                        </div>
+                        <span class="px-2 py-1 bg-secondary/10 text-secondary text-xs font-medium rounded-full">Verified</span>
+                    </div>
+                    <div class="mt-2 flex items-center text-xs text-gray-500">
+                        <i class="fas fa-coins mr-1"></i>
+                        <span>+10 points earned</span>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-100" data-mock="true">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <h4 class="font-medium text-gray-900 text-sm">Speeding</h4>
+                            <p class="text-xs text-gray-600">Highway 101 • 5 hours ago</p>
+                        </div>
+                        <span class="px-2 py-1 bg-warning/10 text-warning text-xs font-medium rounded-full">Under Review</span>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-100" data-mock="true">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <h4 class="font-medium text-gray-900 text-sm">Red Light Violation</h4>
+                            <p class="text-xs text-gray-600">Main St & 5th Ave • Yesterday</p>
+                        </div>
+                        <span class="px-2 py-1 bg-secondary/10 text-secondary text-xs font-medium rounded-full">Verified</span>
+                    </div>
+                    <div class="mt-2 flex items-center text-xs text-gray-500">
+                        <i class="fas fa-coins mr-1"></i>
+                        <span>+15 points earned</span>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+        </section>
+        <!-- @END_COMPONENT: RecentActivity -->
+    </main>
+    <!-- @END_COMPONENT: MainContent -->
+
+    <!-- @COMPONENT: BottomNavigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-2">
+        <div class="max-w-md mx-auto">
+            <div class="flex items-center justify-around">
+                <button class="flex flex-col items-center space-y-1 py-2 px-3 rounded-lg bg-primary/10 text-primary" data-event="click:navigateHome">
+                    <i class="fas fa-home text-lg"></i>
+                    <span class="text-xs font-medium">Home</span>
+                </button>
+                
+                <button class="flex flex-col items-center space-y-1 py-2 px-3 rounded-lg text-gray-500 hover:text-gray-700" data-event="click:navigateViewReports">
+                    <i class="fas fa-list text-lg"></i>
+                    <span class="text-xs font-medium">Reports</span>
+                </button>
+                
+                <!-- Prominent Report Button -->
+                <button class="flex flex-col items-center space-y-1 py-3 px-4 rounded-2xl bg-accent text-white shadow-lg transform scale-110" data-event="click:navigateReport">
+                    <i class="fas fa-camera text-xl"></i>
+                    <span class="text-xs font-semibold">Report</span>
+                </button>
+                
+                <button class="flex flex-col items-center space-y-1 py-2 px-3 rounded-lg text-gray-500 hover:text-gray-700" data-event="click:navigateRewards">
+                    <i class="fas fa-gift text-lg"></i>
+                    <span class="text-xs font-medium">Rewards</span>
+                </button>
+                
+                <button class="flex flex-col items-center space-y-1 py-2 px-3 rounded-lg text-gray-500 hover:text-gray-700" data-event="click:navigateProfile">
+                    <i class="fas fa-user text-lg"></i>
+                    <span class="text-xs font-medium">Profile</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: BottomNavigation -->
+
+    <!-- @COMPONENT: ReportModal (Hidden by default) -->
+    <div id="reportModal" class="fixed inset-0 bg-black/50 z-50 hidden">
+        <div class="flex items-end justify-center min-h-screen p-4">
+            <div class="bg-white rounded-t-3xl w-full max-w-md animate-slide-up">
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold text-gray-900">Report Violation</h2>
+                        <button onclick="closeReportModal()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+                            <i class="fas fa-times text-gray-600 text-sm"></i>
+                        </button>
+                    </div>
+
+                    <form class="space-y-4">
+                        <!-- Violation Type -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Violation Type</label>
+                            <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <option>Select violation type</option>
+                                <option>Illegal Parking</option>
+                                <option>Speeding</option>
+                                <option>Red Light Violation</option>
+                                <option>Wrong Way Driving</option>
+                                <option>Reckless Driving</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+
+                        <!-- Photo/Video Upload -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Evidence</label>
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-primary transition-colors cursor-pointer">
+                                <i class="fas fa-camera text-3xl text-gray-400 mb-2"></i>
+                                <p class="text-sm text-gray-600">Tap to take photo or video</p>
+                                <input type="file" class="hidden" accept="image/*,video/*" data-implementation="File upload component with camera access">
+                            </div>
+                        </div>
+
+                        <!-- Location -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                            <div class="flex space-x-2">
+                                <input type="text" placeholder="Enter location manually" class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <button type="button" class="px-4 py-3 bg-primary text-white rounded-lg hover:bg-blue-700">
+                                    <i class="fas fa-location-arrow"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                            <textarea placeholder="Provide additional details about the violation" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent resize-none"></textarea>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="w-full bg-accent text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors" data-event="click:submitReport">
+                            Submit Report
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ReportModal -->
+
+    <!-- @COMPONENT: ViewReportsPage (Hidden by default) -->
+    <div id="viewReportsPage" class="fixed inset-0 bg-gray-50 z-40 hidden">
+        <header class="bg-white shadow-sm border-b border-gray-100 sticky top-0">
+            <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+                <button onclick="navigateHome()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+                    <i class="fas fa-arrow-left text-gray-600 text-sm"></i>
+                </button>
+                <h1 class="text-lg font-semibold text-gray-900">My Reports</h1>
+                <div class="w-8"></div>
+            </div>
+        </header>
+
+        <main class="max-w-md mx-auto px-4 py-6">
+            <!-- Filter Tabs -->
+            <div class="flex space-x-1 bg-gray-100 rounded-lg p-1 mb-6">
+                <button class="flex-1 py-2 text-sm font-medium rounded-md bg-white text-primary shadow-sm">All</button>
+                <button class="flex-1 py-2 text-sm font-medium rounded-md text-gray-600">Pending</button>
+                <button class="flex-1 py-2 text-sm font-medium rounded-md text-gray-600">Verified</button>
+                <button class="flex-1 py-2 text-sm font-medium rounded-md text-gray-600">Rejected</button>
+            </div>
+
+            <!-- Reports List -->
+            <div class="space-y-4">
+                <!-- @MAP: userReports.map(report => ( -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden" data-mock="true">
+                    <div class="p-4">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="font-semibold text-gray-900">Illegal Parking</h3>
+                                <p class="text-sm text-gray-600">Report #IP2024001</p>
+                            </div>
+                            <span class="px-3 py-1 bg-secondary/10 text-secondary text-xs font-medium rounded-full">Verified</span>
+                        </div>
+                        
+                        <!-- A busy street with illegally parked cars blocking traffic flow -->
+                        <img src="https://images.unsplash.com/photo-1449824913935-59a10b8d2000?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=200" alt="Illegally parked car blocking traffic" class="w-full h-32 object-cover rounded-lg mb-3">
+                        
+                        <div class="space-y-2 text-sm text-gray-600">
+                            <div class="flex items-center">
+                                <i class="fas fa-map-marker-alt w-4 mr-2 text-gray-400"></i>
+                                <span>Downtown Area, Main Street</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-clock w-4 mr-2 text-gray-400"></i>
+                                <span>2 hours ago</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-coins w-4 mr-2 text-secondary"></i>
+                                <span class="text-secondary font-medium">+10 points earned</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden" data-mock="true">
+                    <div class="p-4">
+                        <div class="flex items-start justify-between mb-3">
+                            <div>
+                                <h3 class="font-semibold text-gray-900">Speeding</h3>
+                                <p class="text-sm text-gray-600">Report #SP2024002</p>
+                            </div>
+                            <span class="px-3 py-1 bg-warning/10 text-warning text-xs font-medium rounded-full">Under Review</span>
+                        </div>
+                        
+                        <!-- A highway scene with cars driving at high speed -->
+                        <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=200" alt="Highway with speeding vehicles" class="w-full h-32 object-cover rounded-lg mb-3">
+                        
+                        <div class="space-y-2 text-sm text-gray-600">
+                            <div class="flex items-center">
+                                <i class="fas fa-map-marker-alt w-4 mr-2 text-gray-400"></i>
+                                <span>Highway 101, Mile Marker 45</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-clock w-4 mr-2 text-gray-400"></i>
+                                <span>5 hours ago</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-hourglass-half w-4 mr-2 text-warning"></i>
+                                <span class="text-warning font-medium">Pending review</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+        </main>
+    </div>
+    <!-- @END_COMPONENT: ViewReportsPage -->
+
+    <!-- @COMPONENT: RewardsStorePage (Hidden by default) -->
+    <div id="rewardsStorePage" class="fixed inset-0 bg-gray-50 z-40 hidden">
+        <header class="bg-white shadow-sm border-b border-gray-100 sticky top-0">
+            <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+                <button onclick="navigateHome()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+                    <i class="fas fa-arrow-left text-gray-600 text-sm"></i>
+                </button>
+                <h1 class="text-lg font-semibold text-gray-900">Rewards Store</h1>
+                <div class="w-8"></div>
+            </div>
+        </header>
+
+        <main class="max-w-md mx-auto px-4 py-6">
+            <!-- Points Balance -->
+            <div class="bg-gradient-to-r from-primary to-blue-600 rounded-2xl p-6 text-white mb-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-blue-100 text-sm font-medium">Available Points</p>
+                        <p class="text-3xl font-bold" data-bind="user.points">1,247</p>
+                    </div>
+                    <i class="fas fa-coins text-4xl text-blue-200"></i>
+                </div>
+            </div>
+
+            <!-- Rewards Grid -->
+            <div class="space-y-4">
+                <!-- @MAP: rewardItems.map(item => ( -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4" data-mock="true">
+                    <div class="flex items-center space-x-4">
+                        <!-- Coffee cup reward illustration -->
+                        <img src="https://images.unsplash.com/photo-1559056199-641a0ac8b55e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=80&h=80" alt="Coffee reward" class="w-16 h-16 rounded-lg object-cover">
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-900">Coffee Voucher</h3>
+                            <p class="text-sm text-gray-600">Redeem at local cafes</p>
+                            <div class="flex items-center justify-between mt-2">
+                                <span class="text-primary font-bold">500 points</span>
+                                <button class="px-4 py-1 bg-primary text-white text-sm rounded-lg hover:bg-blue-700" data-event="click:redeemReward">
+                                    Redeem
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4" data-mock="true">
+                    <div class="flex items-center space-x-4">
+                        <!-- Fuel pump reward illustration -->
+                        <img src="https://images.unsplash.com/photo-1545558014-8692077e9b5c?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=80&h=80" alt="Fuel discount reward" class="w-16 h-16 rounded-lg object-cover">
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-900">Fuel Discount</h3>
+                            <p class="text-sm text-gray-600">$5 off at gas stations</p>
+                            <div class="flex items-center justify-between mt-2">
+                                <span class="text-primary font-bold">1,000 points</span>
+                                <button class="px-4 py-1 bg-primary text-white text-sm rounded-lg hover:bg-blue-700" data-event="click:redeemReward">
+                                    Redeem
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4" data-mock="true">
+                    <div class="flex items-center space-x-4">
+                        <!-- Restaurant meal reward illustration -->
+                        <img src="https://pixabay.com/get/gcff2d6a231e274de61004cdd4f1a98b7f87885a37da4f3e69ff45f5fa7bc4b7b244e3172b243d7c06fac8815b9aabb9476e3ae955a838988db484c0b0c8372e3_1280.jpg" alt="Restaurant meal reward" class="w-16 h-16 rounded-lg object-cover">
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-900">Restaurant Meal</h3>
+                            <p class="text-sm text-gray-600">Dinner for two</p>
+                            <div class="flex items-center justify-between mt-2">
+                                <span class="text-primary font-bold">2,500 points</span>
+                                <button class="px-4 py-1 bg-gray-300 text-gray-500 text-sm rounded-lg cursor-not-allowed">
+                                    Not Enough Points
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+        </main>
+    </div>
+    <!-- @END_COMPONENT: RewardsStorePage -->
+
+    <!-- @COMPONENT: LeaderboardPage (Hidden by default) -->
+    <div id="leaderboardPage" class="fixed inset-0 bg-gray-50 z-40 hidden">
+        <header class="bg-white shadow-sm border-b border-gray-100 sticky top-0">
+            <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
+                <button onclick="navigateHome()" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+                    <i class="fas fa-arrow-left text-gray-600 text-sm"></i>
+                </button>
+                <h1 class="text-lg font-semibold text-gray-900">Leaderboard</h1>
+                <div class="w-8"></div>
+            </div>
+        </header>
+
+        <main class="max-w-md mx-auto px-4 py-6">
+            <!-- Top 3 Display -->
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4 text-center">Top Contributors</h3>
+                <div class="flex items-end justify-center space-x-4">
+                    <!-- 2nd Place -->
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mb-2">
+                            <span class="text-xl font-bold text-gray-600">#2</span>
+                        </div>
+                        <p class="text-sm font-medium text-gray-900">Sarah M.</p>
+                        <p class="text-xs text-gray-600">2,156 pts</p>
+                    </div>
+                    
+                    <!-- 1st Place -->
+                    <div class="text-center">
+                        <div class="w-20 h-20 bg-warning rounded-full flex items-center justify-center mb-2">
+                            <i class="fas fa-crown text-2xl text-white"></i>
+                        </div>
+                        <p class="text-sm font-bold text-gray-900">Mike R.</p>
+                        <p class="text-xs text-gray-600">3,421 pts</p>
+                    </div>
+                    
+                    <!-- 3rd Place -->
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-orange-200 rounded-full flex items-center justify-center mb-2">
+                            <span class="text-xl font-bold text-orange-600">#3</span>
+                        </div>
+                        <p class="text-sm font-medium text-gray-900">John D.</p>
+                        <p class="text-xs text-gray-600">1,987 pts</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full Leaderboard -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100">
+                <div class="p-4 border-b border-gray-100">
+                    <h4 class="font-semibold text-gray-900">All Rankings</h4>
+                </div>
+                <div class="divide-y divide-gray-100">
+                    <!-- @MAP: leaderboardUsers.map((user, index) => ( -->
+                    <div class="p-4 flex items-center justify-between" data-mock="true">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                                <span class="text-sm font-bold text-primary">23</span>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">Alex K. (You)</p>
+                                <p class="text-xs text-gray-600">47 reports verified</p>
+                            </div>
+                        </div>
+                        <span class="font-bold text-primary">1,247 pts</span>
+                    </div>
+                    
+                    <div class="p-4 flex items-center justify-between" data-mock="true">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center">
+                                <span class="text-sm font-bold text-gray-600">24</span>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">Lisa W.</p>
+                                <p class="text-xs text-gray-600">41 reports verified</p>
+                            </div>
+                        </div>
+                        <span class="font-bold text-gray-600">1,156 pts</span>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+        </main>
+    </div>
+    <!-- @END_COMPONENT: LeaderboardPage -->
+
+    <script>
+        // TODO: Implement proper navigation state management and API calls
+        (function() {
+            // Navigation functions
+            window.navigateHome = function() {
+                hideAllPages();
+                // Show main content (home is default visible)
+            };
+
+            window.navigateViewReports = function() {
+                hideAllPages();
+                document.getElementById('viewReportsPage').classList.remove('hidden');
+            };
+
+            window.navigateReport = function() {
+                document.getElementById('reportModal').classList.remove('hidden');
+            };
+
+            window.navigateRewards = function() {
+                hideAllPages();
+                document.getElementById('rewardsStorePage').classList.remove('hidden');
+            };
+
+            window.navigateLeaderboard = function() {
+                hideAllPages();
+                document.getElementById('leaderboardPage').classList.remove('hidden');
+            };
+
+            window.closeReportModal = function() {
+                document.getElementById('reportModal').classList.add('hidden');
+            };
+
+            function hideAllPages() {
+                const pages = ['viewReportsPage', 'rewardsStorePage', 'leaderboardPage'];
+                pages.forEach(pageId => {
+                    document.getElementById(pageId).classList.add('hidden');
+                });
+            }
+
+            // Add event listeners for navigation
+            document.addEventListener('DOMContentLoaded', function() {
+                // Bottom navigation event listeners
+                const navButtons = document.querySelectorAll('[data-event^="click:navigate"]');
+                navButtons.forEach(button => {
+                    const action = button.getAttribute('data-event').split(':')[1];
+                    button.addEventListener('click', () => {
+                        switch(action) {
+                            case 'navigateHome': navigateHome(); break;
+                            case 'navigateViewReports': navigateViewReports(); break;
+                            case 'navigateReport': navigateReport(); break;
+                            case 'navigateRewards': navigateRewards(); break;
+                            case 'navigateProfile': /* TODO: Implement profile page */ break;
+                        }
+                    });
+                });
+
+                // Quick action buttons
+                document.querySelector('button:has(i.fa-eye)').addEventListener('click', navigateViewReports);
+                document.querySelector('button:has(i.fa-trophy)').addEventListener('click', navigateLeaderboard);
+
+                // Close modal when clicking outside
+                document.getElementById('reportModal').addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeReportModal();
+                    }
+                });
+            });
+        })();
+    </script>
+
+    <style>
+        @keyframes slide-up {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .animate-slide-up {
+            animation: slide-up 0.3s ease-out;
+        }
+        
+        /* Ensure proper focus states for accessibility */
+        button:focus, select:focus, input:focus, textarea:focus {
+            outline: 2px solid #1E40AF;
+            outline-offset: 2px;
+        }
+    </style>
+</body>
+</html>

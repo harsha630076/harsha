@@ -6,13 +6,13 @@ import { getDatabase, connectDatabaseEmulator } from 'firebase/database';
 
 // Firebase configuration from environment variables
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN, 
-  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID
+  apiKey: "AIzaSyD30d8jK7cmuOjZozNlZBAq67McyaevK5o",
+  authDomain: "ipolice-65eeb.firebaseapp.com",
+  databaseURL: "https://ipolice-65eeb-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "ipolice-65eeb",
+  storageBucket: "ipolice-65eeb.firebasestorage.app",
+  messagingSenderId: "232642608224",
+  appId: "1:232642608224:web:cb42e788fc9850966f1705"
 };
 
 // Check if we're in a Cordova environment

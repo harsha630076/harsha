@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Realtime Database Setup Guide</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+            color: #333;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .step {
+            background: #f8f9fa;
+            border-left: 4px solid #007bff;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .step h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .warning {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+        .button {
+            display: inline-block;
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 5px;
+            transition: background 0.3s;
+        }
+        .button:hover {
+            background: #0056b3;
+        }
+        .config-display {
+            background: #e8f4fd;
+            border: 1px solid #bee5eb;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔥 Firebase Realtime Database Setup</h1>
+        <p>Complete setup guide for TrafficGuardian app</p>
+    </div>
+
+    <div class="config-display">
+        <h3>📋 Your Firebase Configuration</h3>
+        <div class="code-block">
+Project ID: ipolice-65eeb
+Database URL: https://ipolice-65eeb-default-rtdb.asia-southeast1.firebasedatabase.app/
+API Key: AIzaSyD30d8jK7cmuOjZozNlZBAq67McyaevK5o
+Auth Domain: ipolice-65eeb.firebaseapp.com
+Storage Bucket: ipolice-65eeb.firebasestorage.app
+        </div>
+    </div>
+
+    <div class="step">
+        <h3>Step 1: Access Firebase Console</h3>
+        <p>Go to the Firebase Console and select your project:</p>
+        <a href="https://console.firebase.google.com/project/ipolice-65eeb/database" class="button" target="_blank">
+            Open Firebase Console
+        </a>
+    </div>
+
+    <div class="step">
+        <h3>Step 2: Enable Realtime Database</h3>
+        <p>1. In the Firebase Console, navigate to <strong>Realtime Database</strong></p>
+        <p>2. Click <strong>"Create Database"</strong> if not already created</p>
+        <p>3. Choose <strong>"Start in test mode"</strong> for now (we'll secure it later)</p>
+        <p>4. Select the <strong>asia-southeast1</strong> region (Singapore)</p>
+    </div>
+
+    <div class="step">
+        <h3>Step 3: Set Database Rules (Important!)</h3>
+        <p>Go to the <strong>Rules</strong> tab and set these rules for testing:</p>
+        <div class="code-block">{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}</div>
+        <div class="warning">
+            <strong>⚠️ Warning:</strong> These rules allow anyone to read/write your database. 
+            This is only for testing. We'll secure it later.
+        </div>
+    </div>
+
+    <div class="step">
+        <h3>Step 4: Create Database Structure</h3>
+        <p>You can either:</p>
+        <p><strong>Option A:</strong> Let the app create the structure automatically when it runs</p>
+        <p><strong>Option B:</strong> Manually create the structure in Firebase Console:</p>
+        
+        <div class="code-block">{
+  "users": {},
+  "reports": {},
+  "rewards": {},
+  "activities": {},
+  "realtime": {
+    "systemStatus": {
+      "status": "active",
+      "version": "1.0.0"
+    }
+  }
+}</div>
+    </div>
+
+    <div class="step">
+        <h3>Step 5: Test the Connection</h3>
+        <p>After setting up the database rules, test the connection:</p>
+        <div class="code-block">npm run firebase:test</div>
+        <p>If successful, set up the database structure:</p>
+        <div class="code-block">npm run firebase:setup</div>
+    </div>
+
+    <div class="step">
+        <h3>Step 6: Secure Your Database (Production)</h3>
+        <p>For production, use these secure rules:</p>
+        <div class="code-block">{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+    "reports": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "rewards": {
+      ".read": "auth != null",
+      ".write": false
+    },
+    "activities": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": false
+      }
+    },
+    "realtime": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}</div>
+    </div>
+
+    <div class="success">
+        <h3>✅ Next Steps After Setup</h3>
+        <p>1. Run <code>npm run firebase:setup</code> to create the database structure</p>
+        <p>2. Run <code>npm run dev</code> to start your TrafficGuardian app</p>
+        <p>3. Test the app functionality with the Firebase backend</p>
+        <p>4. Update database rules for production security</p>
+    </div>
+
+    <div class="step">
+        <h3>🔧 Troubleshooting</h3>
+        <p><strong>If you get "Permission Denied" errors:</strong></p>
+        <ul>
+            <li>Check that database rules allow read/write access</li>
+            <li>Verify the database URL is correct</li>
+            <li>Ensure the database is created in the correct region</li>
+        </ul>
+        
+        <p><strong>If you get "Invalid token" errors:</strong></p>
+        <ul>
+            <li>Verify the API key is correct</li>
+            <li>Check that the project ID matches</li>
+            <li>Ensure the database URL format is correct</li>
+        </ul>
+    </div>
+
+    <script>
+        // Add some interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔥 Firebase Setup Guide Loaded');
+            console.log('📋 Project ID: ipolice-65eeb');
+            console.log('🌐 Database URL: https://ipolice-65eeb-default-rtdb.asia-southeast1.firebasedatabase.app/');
+        });
+    </script>
+</body>
+</html>

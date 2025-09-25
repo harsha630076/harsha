@@ -1,0 +1,556 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i Police - Traffic Violation Reporting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#1565C0',
+                        'primary-light': '#2196F3',
+                        'primary-dark': '#0D47A1',
+                        accent: '#FF9800',
+                        success: '#4CAF50',
+                        warning: '#FF5722',
+                        error: '#F44336',
+                    },
+                    boxShadow: {
+                        'material': '0 2px 4px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.1)',
+                        'material-lg': '0 4px 8px rgba(0,0,0,0.12), 0 16px 32px rgba(0,0,0,0.12)',
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="font-inter bg-gray-50 text-gray-900">
+    
+    <!-- Header -->
+    <header class="bg-primary text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-shield-alt text-2xl"></i>
+                    <h1 class="text-xl font-bold">i Police</h1>
+                </div>
+                <button class="relative" data-event="click:toggleNotifications">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="absolute -top-2 -right-2 bg-accent text-xs rounded-full w-5 h-5 flex items-center justify-center font-medium">3</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-6 pb-24">
+        
+        <!-- Welcome Section -->
+        <section class="mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Welcome back, <span data-bind="user.name">Sarah</span>!</h2>
+            <p class="text-gray-600">Help make our roads safer by reporting traffic violations</p>
+        </section>
+
+        <!-- @COMPONENT: UserStatsCard [displays user ranking, points, reports statistics] -->
+        <section class="mb-8">
+            <div class="bg-white rounded-2xl shadow-material p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-gray-800">Your Statistics</h3>
+                    <div class="flex items-center space-x-2 bg-accent/10 px-3 py-1 rounded-full">
+                        <i class="fas fa-trophy text-accent text-sm"></i>
+                        <span class="text-accent font-medium text-sm">Rank #<span data-bind="user.rank">23</span></span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="text-center">
+                        <div class="bg-accent/10 rounded-xl p-4 mb-2">
+                            <i class="fas fa-star text-accent text-2xl"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800" data-bind="user.points">1,247</p>
+                        <p class="text-sm text-gray-600">Reward Points</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="bg-primary/10 rounded-xl p-4 mb-2">
+                            <i class="fas fa-file-alt text-primary text-2xl"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800" data-bind="user.totalReports">47</p>
+                        <p class="text-sm text-gray-600">Reports Submitted</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="bg-success/10 rounded-xl p-4 mb-2">
+                            <i class="fas fa-check-circle text-success text-2xl"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800" data-bind="user.verifiedReports">32</p>
+                        <p class="text-sm text-gray-600">Verified</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="bg-warning/10 rounded-xl p-4 mb-2">
+                            <i class="fas fa-clock text-warning text-2xl"></i>
+                        </div>
+                        <p class="text-2xl font-bold text-gray-800" data-bind="user.pendingReports">8</p>
+                        <p class="text-sm text-gray-600">Pending Review</p>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-4 border-t border-gray-100">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="text-gray-600">Verification Rate</span>
+                        <span class="font-medium text-gray-800">68%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                        <div class="bg-success h-2 rounded-full" style="width: 68%"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- @END_COMPONENT: UserStatsCard -->
+
+        <!-- Quick Actions -->
+        <section class="mb-8">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <button class="bg-white rounded-xl shadow-material p-4 text-center hover:shadow-material-lg transition-shadow" data-event="click:navigateToReport">
+                    <div class="bg-primary/10 rounded-xl p-3 mb-3 mx-auto w-fit">
+                        <i class="fas fa-camera text-primary text-xl"></i>
+                    </div>
+                    <p class="font-medium text-gray-800">Report Violation</p>
+                    <p class="text-xs text-gray-600 mt-1">Capture & Submit</p>
+                </button>
+                
+                <button class="bg-white rounded-xl shadow-material p-4 text-center hover:shadow-material-lg transition-shadow" data-event="click:navigateToReports">
+                    <div class="bg-primary-light/10 rounded-xl p-3 mb-3 mx-auto w-fit">
+                        <i class="fas fa-list text-primary-light text-xl"></i>
+                    </div>
+                    <p class="font-medium text-gray-800">My Reports</p>
+                    <p class="text-xs text-gray-600 mt-1">Track Status</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- Top Contributors Preview -->
+        <section class="mb-8">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-800">Top Contributors</h3>
+                <button class="text-primary text-sm font-medium" data-event="click:navigateToLeaderboard">View All</button>
+            </div>
+            
+            <!-- @MAP: topContributors.slice(0, 3).map((contributor, index) => ( -->
+            <div class="bg-white rounded-xl shadow-material p-4 mb-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="relative">
+                            <!-- Profile picture of a professional-looking person -->
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=64&h=64" alt="Top contributor profile" class="w-12 h-12 rounded-full object-cover" data-mock="true" />
+                            <div class="absolute -top-1 -right-1 bg-accent text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">1</div>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-800" data-mock="true">Alex Thompson</p>
+                            <p class="text-sm text-gray-600"><span data-mock="true">156</span> verified reports</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-accent" data-mock="true">2,340</p>
+                        <p class="text-xs text-gray-600">points</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-material p-4 mb-3">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="relative">
+                            <!-- Profile picture of a professional-looking woman -->
+                            <img src="https://pixabay.com/get/g6013d7d42f5a17a94453551406c8953f9da23f43b750af214fc0a24a1c5f8f243b8f0ca3cc028e732cff987a4951505b024e4801afe61b58a1c2867b0bed376b_1280.jpg" alt="Second place contributor" class="w-12 h-12 rounded-full object-cover" data-mock="true" />
+                            <div class="absolute -top-1 -right-1 bg-gray-400 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">2</div>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-800" data-mock="true">Maria Rodriguez</p>
+                            <p class="text-sm text-gray-600"><span data-mock="true">142</span> verified reports</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-accent" data-mock="true">2,120</p>
+                        <p class="text-xs text-gray-600">points</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-material p-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="relative">
+                            <!-- Profile picture of a professional-looking man -->
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=64&h=64" alt="Third place contributor" class="w-12 h-12 rounded-full object-cover" data-mock="true" />
+                            <div class="absolute -top-1 -right-1 bg-orange-400 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">3</div>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-800" data-mock="true">David Chen</p>
+                            <p class="text-sm text-gray-600"><span data-mock="true">128</span> verified reports</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-accent" data-mock="true">1,980</p>
+                        <p class="text-xs text-gray-600">points</p>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_MAP )) -->
+        </section>
+
+        <!-- Recent Activity -->
+        <section>
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Recent Activity</h3>
+            <div class="space-y-3">
+                <div class="bg-white rounded-xl shadow-material p-4" data-mock="true">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-success/10 rounded-full p-2">
+                                <i class="fas fa-check text-success"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-800">Report Verified</p>
+                                <p class="text-sm text-gray-600">Illegal parking on Main St</p>
+                                <p class="text-xs text-gray-500">2 hours ago</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="bg-success/10 text-success px-2 py-1 rounded-full text-xs font-medium">+10 points</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-material p-4" data-mock="true">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-warning/10 rounded-full p-2">
+                                <i class="fas fa-clock text-warning"></i>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-800">Report Under Review</p>
+                                <p class="text-sm text-gray-600">Speeding on Highway 101</p>
+                                <p class="text-xs text-gray-500">1 day ago</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="bg-warning/10 text-warning px-2 py-1 rounded-full text-xs font-medium">Pending</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-4 py-3 z-40">
+        <div class="flex items-center justify-around">
+            <button class="flex flex-col items-center space-y-1 text-primary" data-event="click:navigateToHome">
+                <i class="fas fa-home text-xl"></i>
+                <span class="text-xs font-medium">Home</span>
+            </button>
+            
+            <button class="flex flex-col items-center space-y-1 text-gray-500" data-event="click:navigateToReports">
+                <i class="fas fa-list text-lg"></i>
+                <span class="text-xs">Reports</span>
+            </button>
+            
+            <!-- Prominent Report Button -->
+            <button class="bg-primary text-white rounded-full p-4 shadow-lg transform -translate-y-2" data-event="click:navigateToReport">
+                <i class="fas fa-camera text-xl"></i>
+            </button>
+            
+            <button class="flex flex-col items-center space-y-1 text-gray-500" data-event="click:navigateToRewards">
+                <i class="fas fa-gift text-lg"></i>
+                <span class="text-xs">Rewards</span>
+            </button>
+            
+            <button class="flex flex-col items-center space-y-1 text-gray-500" data-event="click:navigateToProfile">
+                <i class="fas fa-user text-lg"></i>
+                <span class="text-xs">Profile</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hidden Pages for Navigation Demo -->
+    
+    <!-- Report Submission Page (Hidden) -->
+    <div id="reportPage" class="hidden fixed inset-0 bg-white z-50">
+        <header class="bg-primary text-white shadow-lg">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex items-center space-x-3">
+                    <button class="text-white" data-event="click:goBack">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                    </button>
+                    <h1 class="text-xl font-bold">Report Violation</h1>
+                </div>
+            </div>
+        </header>
+        
+        <main class="container mx-auto px-4 py-6">
+            <form class="space-y-6">
+                <!-- @COMPONENT: ViolationTypeSelector [dropdown for violation types] -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Violation Type</label>
+                    <select class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary focus:border-transparent" data-bind="report.violationType">
+                        <option value="">Select violation type</option>
+                        <option value="illegal-parking">Illegal Parking</option>
+                        <option value="speeding">Speeding</option>
+                        <option value="traffic-light">Traffic Light Violation</option>
+                        <option value="wrong-way">Wrong Way Driving</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                
+                <!-- @COMPONENT: MediaUpload [handles photo/video upload] -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Evidence</label>
+                    <div class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center">
+                        <i class="fas fa-camera text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-gray-600 mb-2">Tap to capture photo or video</p>
+                        <p class="text-sm text-gray-500">or select from gallery</p>
+                        <input type="file" class="hidden" accept="image/*,video/*" data-implementation="Handle file upload with preview" />
+                    </div>
+                </div>
+                
+                <!-- @COMPONENT: LocationInput [GPS coordinates or manual entry] -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                    <div class="space-y-3">
+                        <button type="button" class="w-full p-3 border border-gray-300 rounded-xl text-left flex items-center space-x-3" data-event="click:getCurrentLocation">
+                            <i class="fas fa-crosshairs text-primary"></i>
+                            <span>Use Current Location</span>
+                        </button>
+                        <input type="text" placeholder="Or enter address manually" class="w-full p-3 border border-gray-300 rounded-xl" data-bind="report.location" />
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Additional Details</label>
+                    <textarea rows="4" placeholder="Provide additional context about the violation..." class="w-full p-3 border border-gray-300 rounded-xl" data-bind="report.description"></textarea>
+                </div>
+                
+                <button type="submit" class="w-full bg-primary text-white py-3 rounded-xl font-medium text-lg shadow-lg" data-event="click:submitReport">
+                    Submit Report
+                </button>
+            </form>
+        </main>
+    </div>
+    
+    <!-- Rewards Store Page (Hidden) -->
+    <div id="rewardsPage" class="hidden fixed inset-0 bg-white z-50">
+        <header class="bg-primary text-white shadow-lg">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex items-center space-x-3">
+                    <button class="text-white" data-event="click:goBack">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                    </button>
+                    <h1 class="text-xl font-bold">Rewards Store</h1>
+                </div>
+            </div>
+        </header>
+        
+        <main class="container mx-auto px-4 py-6 pb-24">
+            <!-- User Points Balance -->
+            <div class="bg-gradient-to-r from-accent to-orange-500 text-white rounded-2xl p-6 mb-6">
+                <div class="text-center">
+                    <p class="text-lg opacity-90">Your Balance</p>
+                    <p class="text-4xl font-bold" data-bind="user.points">1,247</p>
+                    <p class="opacity-90">Reward Points</p>
+                </div>
+            </div>
+            
+            <!-- Leaderboard Section -->
+            <section class="mb-8">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Leaderboard</h3>
+                <div class="bg-white rounded-xl shadow-material p-4">
+                    <!-- Top 3 with special styling -->
+                    <div class="grid grid-cols-3 gap-2 mb-4 pb-4 border-b border-gray-100">
+                        <div class="text-center">
+                            <div class="relative mx-auto w-16 h-16 mb-2">
+                                <!-- Second place contributor photo -->
+                                <img src="https://pixabay.com/get/gee126197658b0caa7c997b5af2aba2022554a53cd28ba25056d6651c569dfa06788b1bc36425196832b5982ee61507082b8ac8d48435ca460b64113b354c03fe_1280.jpg" alt="Second place" class="w-full h-full rounded-full object-cover" data-mock="true" />
+                                <div class="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-gray-400 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold">2</div>
+                            </div>
+                            <p class="text-xs font-medium text-gray-800" data-mock="true">Maria</p>
+                            <p class="text-xs text-accent font-bold" data-mock="true">2,120</p>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="relative mx-auto w-20 h-20 mb-2">
+                                <!-- First place contributor photo -->
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=80&h=80" alt="First place" class="w-full h-full rounded-full object-cover" data-mock="true" />
+                                <div class="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-accent text-white text-sm rounded-full w-7 h-7 flex items-center justify-center font-bold">1</div>
+                            </div>
+                            <p class="text-sm font-medium text-gray-800" data-mock="true">Alex</p>
+                            <p class="text-sm text-accent font-bold" data-mock="true">2,340</p>
+                        </div>
+                        
+                        <div class="text-center">
+                            <div class="relative mx-auto w-16 h-16 mb-2">
+                                <!-- Third place contributor photo -->
+                                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=64&h=64" alt="Third place" class="w-full h-full rounded-full object-cover" data-mock="true" />
+                                <div class="absolute -top-2 left-1/2 transform -translate-x-1/2 bg-orange-400 text-white text-xs rounded-full w-6 h-6 flex items-center justify-center font-bold">3</div>
+                            </div>
+                            <p class="text-xs font-medium text-gray-800" data-mock="true">David</p>
+                            <p class="text-xs text-accent font-bold" data-mock="true">1,980</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Extended leaderboard -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between py-2" data-mock="true">
+                            <div class="flex items-center space-x-3">
+                                <span class="w-6 text-center font-medium text-gray-600">4</span>
+                                <span class="font-medium text-gray-800">Jennifer Smith</span>
+                            </div>
+                            <span class="text-accent font-bold">1,845</span>
+                        </div>
+                        <div class="flex items-center justify-between py-2" data-mock="true">
+                            <div class="flex items-center space-x-3">
+                                <span class="w-6 text-center font-medium text-gray-600">5</span>
+                                <span class="font-medium text-gray-800">Michael Johnson</span>
+                            </div>
+                            <span class="text-accent font-bold">1,720</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Store Items -->
+            <section>
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Redeem Rewards</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    
+                    <div class="bg-white rounded-xl shadow-material p-4" data-mock="true">
+                        <!-- Coffee shop gift card image -->
+                        <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200" alt="Coffee shop gift card" class="w-full h-32 object-cover rounded-lg mb-3" />
+                        <h4 class="font-semibold text-gray-800 mb-1">$10 Coffee Gift Card</h4>
+                        <p class="text-sm text-gray-600 mb-3">Valid at participating coffee shops</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-accent font-bold">500 points</span>
+                            <button class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium" data-event="click:redeemReward">Redeem</button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-material p-4" data-mock="true">
+                        <!-- Gas station discount image -->
+                        <img src="https://images.unsplash.com/photo-1545558014-8692077e9b5c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200" alt="Gas station discount" class="w-full h-32 object-cover rounded-lg mb-3" />
+                        <h4 class="font-semibold text-gray-800 mb-1">$25 Gas Station Credit</h4>
+                        <p class="text-sm text-gray-600 mb-3">Fuel discount at partner stations</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-accent font-bold">1,250 points</span>
+                            <button class="bg-primary text-white px-4 py-2 rounded-lg text-sm font-medium" data-event="click:redeemReward">Redeem</button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-material p-4" data-mock="true">
+                        <!-- Restaurant discount image -->
+                        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200" alt="Restaurant discount" class="w-full h-32 object-cover rounded-lg mb-3" />
+                        <h4 class="font-semibold text-gray-800 mb-1">$50 Restaurant Voucher</h4>
+                        <p class="text-sm text-gray-600 mb-3">Dining credit at local restaurants</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-accent font-bold">2,500 points</span>
+                            <button class="bg-gray-300 text-gray-500 px-4 py-2 rounded-lg text-sm font-medium cursor-not-allowed">Insufficient Points</button>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-material p-4" data-mock="true">
+                        <!-- Public transport pass image -->
+                        <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200" alt="Public transport pass" class="w-full h-32 object-cover rounded-lg mb-3" />
+                        <h4 class="font-semibold text-gray-800 mb-1">Monthly Transit Pass</h4>
+                        <p class="text-sm text-gray-600 mb-3">One month unlimited public transport</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-accent font-bold">3,000 points</span>
+                            <button class="bg-gray-300 text-gray-500 px-4 py-2 rounded-lg text-sm font-medium cursor-not-allowed">Insufficient Points</button>
+                        </div>
+                    </div>
+                    
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        (function() {
+            // TODO: Implement proper navigation system
+            // TODO: Implement file upload handling
+            // TODO: Implement geolocation services
+            // TODO: Implement reward redemption system
+            // TODO: Implement real-time status updates
+            
+            // Simple page navigation for demo
+            const pages = {
+                home: document.querySelector('main'),
+                report: document.getElementById('reportPage'),
+                rewards: document.getElementById('rewardsPage')
+            };
+            
+            // Mock navigation handlers
+            document.addEventListener('click', function(e) {
+                const target = e.target.closest('[data-event]');
+                if (!target) return;
+                
+                const event = target.getAttribute('data-event');
+                
+                switch(event) {
+                    case 'click:navigateToReport':
+                        showPage('report');
+                        break;
+                    case 'click:navigateToRewards':
+                        showPage('rewards');
+                        break;
+                    case 'click:navigateToHome':
+                        showPage('home');
+                        break;
+                    case 'click:goBack':
+                        showPage('home');
+                        break;
+                    default:
+                        console.log('Mock event:', event);
+                }
+            });
+            
+            function showPage(pageName) {
+                Object.values(pages).forEach(page => {
+                    if (page) page.classList.add('hidden');
+                });
+                
+                if (pages[pageName]) {
+                    pages[pageName].classList.remove('hidden');
+                }
+                
+                // Update navigation active states
+                updateNavigation(pageName);
+            }
+            
+            function updateNavigation(activePage) {
+                const navButtons = document.querySelectorAll('nav button');
+                navButtons.forEach(button => {
+                    button.classList.remove('text-primary');
+                    button.classList.add('text-gray-500');
+                });
+                
+                // Set active nav button based on page
+                if (activePage === 'home') {
+                    navButtons[0].classList.add('text-primary');
+                    navButtons[0].classList.remove('text-gray-500');
+                }
+            }
+            
+            // Initialize with home page
+            showPage('home');
+        })();
+    </script>
+</body>
+</html>

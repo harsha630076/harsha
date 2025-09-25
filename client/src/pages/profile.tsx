@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import TopHUD from "@/components/layout/top-hud";
@@ -13,10 +13,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation, useLanguageStore } from "@/lib/i18n";
 import { 
   User, 
   MapPin, 
@@ -43,11 +46,47 @@ import {
   ExternalLink
 } from "lucide-react";
 import type { User as UserType, Report } from "@shared/types";
-import { mobileStorage } from "@/lib/mobile-storage";
 import { mobileFileManager } from "@/lib/mobile-camera";
+import { LocationService } from "@/lib/location-service";
+import ApiService from "@/lib/api-service";
 
-// Mock current user ID
-const CURRENT_USER_ID = 1;
+// Custom hook to get current user from session
+const useCurrentUser = () => {
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const session = localStorage.getItem('userSession');
+      if (session) {
+        const sessionData = JSON.parse(session);
+        return sessionData.user || { id: 1, name: 'Demo User', points: 0, level: 1 };
+      }
+    } catch (error) {
+      console.error('Error getting user session:', error);
+    }
+    return { id: 1, name: 'Demo User', points: 0, level: 1 };
+  });
+
+  // Listen for storage changes to update user when login happens
+  useEffect(() => {
+    const handleStorageChange = () => {
+      try {
+        const session = localStorage.getItem('userSession');
+        if (session) {
+          const sessionData = JSON.parse(session);
+          if (sessionData.user) {
+            setCurrentUser(sessionData.user);
+          }
+        }
+      } catch (error) {
+        console.error('Error updating user session:', error);
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
+  return currentUser;
+};
 
 type UserStats = {
   totalReports: number;
@@ -68,13 +107,49 @@ const profileEditSchema = z.object({
 type ProfileEditData = z.infer<typeof profileEditSchema>;
 
 export default function Profile() {
+  const { t } = useTranslation();
+  const { currentLanguage, setLanguage: setAppLanguage } = useLanguageStore();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  // Get current user from session
+  const CURRENT_USER = useCurrentUser();
+  const CURRENT_USER_ID = CURRENT_USER.id;
+
+  // Location state
+  const [currentLocation, setCurrentLocation] = useState<string>('');
+
+  // Auto-detect location on component mount
+  useEffect(() => {
+    const detectLocation = async () => {
+      try {
+        const locationData = await LocationService.getCurrentLocation();
+        if (locationData) {
+          const locationString = `${locationData.area}, ${locationData.city}`;
+          setCurrentLocation(locationString);
+        }
+      } catch (error) {
+        console.error('Error detecting location:', error);
+        setCurrentLocation('India');
+      }
+    };
+
+    detectLocation();
+  }, []);
+
+  // Invalidate queries when user changes
+  useEffect(() => {
+    if (queryClient) {
+      queryClient.invalidateQueries({ queryKey: ["/api/users"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/activities"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/reports"] });
+    }
+  }, [CURRENT_USER_ID, queryClient]);
   const [showEvidencePopup, setShowEvidencePopup] = useState(false);
-  
+
   // Settings state
   const [pushNotifications, setPushNotifications] = useState(true);
   const [emailNotifications, setEmailNotifications] = useState(false);
@@ -83,12 +158,11 @@ export default function Profile() {
   const [locationSharing, setLocationSharing] = useState(true);
   const [activityVisibility, setActivityVisibility] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
-  const [language, setLanguage] = useState('English');
   const [autoSync, setAutoSync] = useState(true);
   
   const { data: user, isLoading: isLoadingUser } = useQuery({
     queryKey: ["/api/users", CURRENT_USER_ID],
-    queryFn: () => mobileStorage.getUser(CURRENT_USER_ID),
+    queryFn: () => ApiService.getUser(CURRENT_USER_ID),
   });
 
   // Profile edit form
@@ -102,28 +176,25 @@ export default function Profile() {
 
   const { data: userStats, isLoading: isLoadingStats } = useQuery({
     queryKey: ["/api/users", CURRENT_USER_ID, "stats"],
-    queryFn: () => mobileStorage.getUserStats(CURRENT_USER_ID),
+    queryFn: () => ApiService.getUserStats(CURRENT_USER_ID),
   });
 
   const { data: reports, isLoading: isLoadingReports } = useQuery({
     queryKey: ["/api/reports/user", CURRENT_USER_ID],
-    queryFn: () => mobileStorage.getUserReports(CURRENT_USER_ID),
+    queryFn: () => ApiService.getUserReports(CURRENT_USER_ID),
   });
 
   const { data: activities } = useQuery({
     queryKey: ["/api/activities/user", CURRENT_USER_ID],
-    queryFn: () => mobileStorage.getUserActivities(CURRENT_USER_ID),
+    queryFn: () => ApiService.getUserActivities(CURRENT_USER_ID),
   });
 
-  // Profile update mutation using mobile storage
+  // Profile update mutation using mobile-compatible API
   const updateProfileMutation = useMutation({
-    mutationFn: async (data: ProfileEditData) => {
-      const updatedUser = await mobileStorage.updateUser(CURRENT_USER_ID, {
-        name: data.name,
-        location: data.location,
-      });
-      return updatedUser;
-    },
+    mutationFn: (data: ProfileEditData) => ApiService.updateUser(CURRENT_USER_ID, {
+      name: data.name,
+      location: data.location,
+    }),
     onSuccess: () => {
       toast({
         title: "Profile Updated",
@@ -147,18 +218,21 @@ export default function Profile() {
   useState(() => {
     if (typeof window !== 'undefined') {
       setDarkMode(localStorage.getItem('darkMode') === 'true');
-      setLanguage(localStorage.getItem('language') || 'English');
+      // Language is already handled by useLanguageStore
       setAutoSync(localStorage.getItem('autoSync') !== 'false');
     }
   });
 
   // Update form default values when user data loads
-  if (user && !profileForm.getValues().name) {
-    profileForm.reset({
-      name: user.name,
-      location: user.location,
-    });
-  }
+  useEffect(() => {
+    if (user && user.name) {
+      const locationToUse = currentLocation || (typeof user.location === 'string' ? user.location : 'India');
+      profileForm.reset({
+        name: user.name,
+        location: locationToUse,
+      });
+    }
+  }, [user, currentLocation, profileForm]);
 
   // Handler functions
   const handleEditProfile = () => {
@@ -331,12 +405,11 @@ export default function Profile() {
     });
   };
 
-  const handleLanguageChange = (newLanguage: string) => {
-    setLanguage(newLanguage);
-    localStorage.setItem('language', newLanguage);
+  const handleLanguageChange = (newLanguage: 'en' | 'hi' | 'kn') => {
+    setAppLanguage(newLanguage);
     toast({
-      title: "Language Changed",
-      description: `App language changed to ${newLanguage}. Restart the app to see changes.`,
+      title: t('settings.settingsSaved'),
+      description: t('settings.preferencesUpdated'),
     });
   };
 
@@ -378,9 +451,9 @@ export default function Profile() {
       const file = await mobileFileManager.pickFile('image/*');
       if (file) {
         try {
-          // Update profile picture using mobile storage
-          const profilePictureUrl = await mobileStorage.updateProfilePicture(CURRENT_USER_ID, file);
-          
+          // Use mobile-compatible API service
+          const result = await ApiService.uploadProfilePicture(CURRENT_USER_ID, file);
+
           toast({
             title: "Profile Picture Updated",
             description: "Your profile picture has been successfully updated.",
@@ -519,7 +592,7 @@ export default function Profile() {
             <h1 className="text-xl font-semibold mb-1">{user?.name || "Loading..."}</h1>
             <p className="text-white/80 text-sm flex items-center justify-center mb-4">
               <MapPin className="h-4 w-4 mr-1" />
-              {user?.location}
+              {currentLocation || (typeof user?.location === 'string' ? user.location : 'India')}
             </p>
             
             {/* Stats Row */}
@@ -814,296 +887,90 @@ export default function Profile() {
                   <DialogTrigger asChild>
                     <Button variant="outline" className="w-full justify-start" onClick={handleSettings}>
                       <Settings className="h-4 w-4 mr-2" />
-                      Settings
+                      {t('navigation.settings')}
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="max-w-sm w-[90vw] mx-auto max-h-[80vh] overflow-y-auto">
                     <DialogHeader>
-                      <DialogTitle>Settings</DialogTitle>
+                      <DialogTitle>{t('settings.title')}</DialogTitle>
                       <DialogDescription>
-                        Manage your app preferences, privacy settings, and account options.
+                        {t('settings.description')}
                       </DialogDescription>
                     </DialogHeader>
+
                     <div className="space-y-6">
-                      {/* Notifications Section */}
-                      <div className="space-y-4">
-                        <h4 className="font-medium text-gray-900 border-b pb-2">Notifications</h4>
-                        <div className="space-y-4">
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <Bell className="h-4 w-4 mr-2 text-gray-500" />
-                                Push Notifications
-                              </div>
-                              <div className="text-xs text-gray-500">Receive notifications on your device</div>
-                            </div>
-                            <input 
-                              type="checkbox" 
-                              className="toggle flex-shrink-0" 
+                      {/* Language Settings */}
+                      <div className="space-y-3">
+                        <h4 className="font-medium text-gray-900">{t('settings.language')}</h4>
+                        <Select value={currentLanguage} onValueChange={handleLanguageChange}>
+                          <SelectTrigger>
+                            <SelectValue placeholder={t('settings.selectLanguage')} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="en">{t('settings.english')}</SelectItem>
+                            <SelectItem value="hi">{t('settings.hindi')}</SelectItem>
+                            <SelectItem value="kn">{t('settings.kannada')}</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Notification Settings */}
+                      <div className="space-y-3">
+                        <h4 className="font-medium text-gray-900">{t('settings.notifications')}</h4>
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <Label htmlFor="push-notifications" className="text-sm">
+                              {t('settings.pushNotifications')}
+                            </Label>
+                            <Switch
+                              id="push-notifications"
                               checked={pushNotifications}
-                              onChange={(e) => handlePushNotifications(e.target.checked)} 
+                              onCheckedChange={handlePushNotifications}
                             />
                           </div>
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <MessageSquare className="h-4 w-4 mr-2 text-gray-500" />
-                                Email Notifications
-                              </div>
-                              <div className="text-xs text-gray-500">Get updates via email</div>
-                            </div>
-                            <input 
-                              type="checkbox" 
-                              className="toggle flex-shrink-0" 
+                          <div className="flex items-center justify-between">
+                            <Label htmlFor="email-notifications" className="text-sm">
+                              {t('settings.emailNotifications')}
+                            </Label>
+                            <Switch
+                              id="email-notifications"
                               checked={emailNotifications}
-                              onChange={(e) => handleEmailNotifications(e.target.checked)} 
-                            />
-                          </div>
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <CheckCircle className="h-4 w-4 mr-2 text-gray-500" />
-                                Report Status Updates
-                              </div>
-                              <div className="text-xs text-gray-500">Notify when reports are verified</div>
-                            </div>
-                            <input 
-                              type="checkbox" 
-                              className="toggle flex-shrink-0" 
-                              checked={reportStatusUpdates}
-                              onChange={(e) => handleReportStatusUpdates(e.target.checked)} 
+                              onCheckedChange={handleEmailNotifications}
                             />
                           </div>
                         </div>
                       </div>
 
-                      {/* Privacy Section */}
-                      <div className="space-y-4">
-                        <h4 className="font-medium text-gray-900 border-b pb-2">Privacy</h4>
-                        <div className="space-y-4">
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <User className="h-4 w-4 mr-2 text-gray-500" />
-                                Public Profile
-                              </div>
-                              <div className="text-xs text-gray-500">Show your profile on leaderboard</div>
-                            </div>
-                            <input 
-                              type="checkbox" 
-                              className="toggle flex-shrink-0" 
-                              checked={publicProfile}
-                              onChange={(e) => handlePublicProfile(e.target.checked)} 
-                            />
-                          </div>
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <MapPin className="h-4 w-4 mr-2 text-gray-500" />
-                                Location Sharing
-                              </div>
-                              <div className="text-xs text-gray-500">Share location with reports</div>
-                            </div>
-                            <input 
-                              type="checkbox" 
-                              className="toggle flex-shrink-0" 
+                      {/* Privacy Settings */}
+                      <div className="space-y-3">
+                        <h4 className="font-medium text-gray-900">{t('settings.privacy')}</h4>
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <Label htmlFor="location-sharing" className="text-sm">
+                              {t('settings.shareLocation')}
+                            </Label>
+                            <Switch
+                              id="location-sharing"
                               checked={locationSharing}
-                              onChange={(e) => handleLocationSharing(e.target.checked)} 
+                              onCheckedChange={handleLocationSharing}
                             />
                           </div>
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <Eye className="h-4 w-4 mr-2 text-gray-500" />
-                                Activity Visibility
-                              </div>
-                              <div className="text-xs text-gray-500">Show your activity to others</div>
-                            </div>
-                            <input 
-                              type="checkbox" 
-                              className="toggle flex-shrink-0" 
-                              checked={activityVisibility}
-                              onChange={(e) => handleActivityVisibility(e.target.checked)} 
+                          <div className="flex items-center justify-between">
+                            <Label htmlFor="public-profile" className="text-sm">
+                              {t('settings.shareReports')}
+                            </Label>
+                            <Switch
+                              id="public-profile"
+                              checked={publicProfile}
+                              onCheckedChange={handlePublicProfile}
                             />
                           </div>
                         </div>
-                      </div>
-
-                      {/* Account Section */}
-                      <div className="space-y-4">
-                        <h4 className="font-medium text-gray-900 border-b pb-2">Account</h4>
-                        <div className="space-y-4">
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <Lock className="h-4 w-4 mr-2 text-gray-500" />
-                                Two-Factor Authentication
-                              </div>
-                              <div className="text-xs text-gray-500">Add extra security to your account</div>
-                            </div>
-                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handleTwoFactorAuth}>
-                              Enable
-                            </Button>
-                          </div>
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <Lock className="h-4 w-4 mr-2 text-gray-500" />
-                                Change Password
-                              </div>
-                              <div className="text-xs text-gray-500">Update your account password</div>
-                            </div>
-                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handleChangePassword}>
-                              Change
-                            </Button>
-                          </div>
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <Download className="h-4 w-4 mr-2 text-gray-500" />
-                                Data Export
-                              </div>
-                              <div className="text-xs text-gray-500">Download your data</div>
-                            </div>
-                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handleDataExport}>
-                              Export
-                            </Button>
-                          </div>
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center text-red-600">
-                                <Trash2 className="h-4 w-4 mr-2" />
-                                Delete Account
-                              </div>
-                              <div className="text-xs text-gray-500">Permanently delete your account</div>
-                            </div>
-                            <Button 
-                              size="sm" 
-                              variant="outline" 
-                              className="min-h-[36px] px-3 text-red-600 border-red-200 hover:bg-red-50" 
-                              onClick={handleDeleteAccount}
-                            >
-                              Delete
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* App Preferences */}
-                      <div className="space-y-4">
-                        <h4 className="font-medium text-gray-900 border-b pb-2">App Preferences</h4>
-                        <div className="space-y-4">
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <Eye className="h-4 w-4 mr-2 text-gray-500" />
-                                Dark Mode
-                              </div>
-                              <div className="text-xs text-gray-500">Switch to dark theme</div>
-                            </div>
-                            <input 
-                              type="checkbox" 
-                              className="toggle flex-shrink-0" 
-                              checked={darkMode}
-                              onChange={(e) => handleDarkMode(e.target.checked)} 
-                            />
-                          </div>
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <ExternalLink className="h-4 w-4 mr-2 text-gray-500" />
-                                Language
-                              </div>
-                              <div className="text-xs text-gray-500">App display language</div>
-                            </div>
-                            <select 
-                              className="text-sm border rounded px-3 py-2 min-h-[36px] bg-white" 
-                              value={language}
-                              onChange={(e) => handleLanguageChange(e.target.value)}
-                            >
-                              <option value="English">English</option>
-                              <option value="Hindi">Hindi</option>
-                              <option value="Kannada">Kannada</option>
-                            </select>
-                          </div>
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <Smartphone className="h-4 w-4 mr-2 text-gray-500" />
-                                Auto-sync
-                              </div>
-                              <div className="text-xs text-gray-500">Sync data automatically</div>
-                            </div>
-                            <input 
-                              type="checkbox" 
-                              className="toggle flex-shrink-0" 
-                              checked={autoSync}
-                              onChange={(e) => handleAutoSync(e.target.checked)} 
-                            />
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Support & About Section */}
-                      <div className="space-y-4">
-                        <h4 className="font-medium text-gray-900 border-b pb-2">Support & About</h4>
-                        <div className="space-y-4">
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <HelpCircle className="h-4 w-4 mr-2 text-gray-500" />
-                                Help & FAQ
-                              </div>
-                              <div className="text-xs text-gray-500">Get help and find answers</div>
-                            </div>
-                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handleContactSupport}>
-                              View
-                            </Button>
-                          </div>
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <MessageSquare className="h-4 w-4 mr-2 text-gray-500" />
-                                Contact Support
-                              </div>
-                              <div className="text-xs text-gray-500">Get help from our team</div>
-                            </div>
-                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handleContactSupport}>
-                              Contact
-                            </Button>
-                          </div>
-                          <div className="flex items-center justify-between py-2">
-                            <div className="flex-1 min-w-0 pr-4">
-                              <div className="text-sm font-medium flex items-center">
-                                <Shield className="h-4 w-4 mr-2 text-gray-500" />
-                                About iPolice Bengaluru
-                              </div>
-                              <div className="text-xs text-gray-500">App version and info</div>
-                            </div>
-                            <Button size="sm" variant="outline" className="min-h-[36px] px-3" onClick={handleAbout}>
-                              About
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-end space-x-2 pt-4 border-t">
-                        <Button variant="outline" onClick={() => setIsSettingsOpen(false)}>
-                          Close
-                        </Button>
-                        <Button onClick={() => {
-                          toast({
-                            title: "Settings saved",
-                            description: "Your preferences have been updated.",
-                          });
-                          setIsSettingsOpen(false);
-                        }}>
-                          Save Changes
-                        </Button>
                       </div>
                     </div>
                   </DialogContent>
                 </Dialog>
+
 
                 <Button 
                   variant="outline" 

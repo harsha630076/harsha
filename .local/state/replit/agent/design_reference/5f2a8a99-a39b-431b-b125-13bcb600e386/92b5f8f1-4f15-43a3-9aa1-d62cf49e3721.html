@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>i Police - Traffic Violation Reporting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'roboto': ['Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary': '#1976D2',
+                        'primary-light': '#42A5F5',
+                        'primary-dark': '#1565C0',
+                        'secondary': '#388E3C',
+                        'accent': '#FF5722',
+                        'success': '#4CAF50',
+                        'warning': '#FF9800',
+                        'error': '#F44336',
+                        'surface': '#FAFAFA',
+                        'surface-variant': '#F5F5F5',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .floating-action-btn {
+            box-shadow: 0 6px 10px 0 rgba(0,0,0,0.14), 0 1px 18px 0 rgba(0,0,0,0.12), 0 3px 5px -1px rgba(0,0,0,0.20);
+        }
+        .material-card {
+            box-shadow: 0 2px 4px 0 rgba(0,0,0,0.14), 0 3px 4px 0 rgba(0,0,0,0.12), 0 1px 5px 0 rgba(0,0,0,0.20);
+        }
+        .bottom-nav {
+            box-shadow: 0 -2px 4px 0 rgba(0,0,0,0.14);
+        }
+    </style>
+</head>
+<body class="font-roboto bg-surface min-h-screen">
+    <!-- @COMPONENT: MainApp -->
+    <div class="min-h-screen pb-16">
+        <!-- Header -->
+        <!-- @COMPONENT: AppHeader -->
+        <header class="bg-primary text-white shadow-lg">
+            <div class="max-w-sm mx-auto px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-shield-alt text-2xl"></i>
+                        <h1 class="text-xl font-medium">i Police</h1>
+                    </div>
+                    <button class="p-2" data-event="click:handleNotifications">
+                        <i class="fas fa-bell text-lg"></i>
+                        <span class="absolute -mt-1 -ml-1 bg-accent text-xs text-white rounded-full h-5 w-5 flex items-center justify-center" data-bind="notificationCount">3</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+        <!-- @END_COMPONENT: AppHeader -->
+
+        <!-- Main Content Area -->
+        <main class="max-w-sm mx-auto px-4 py-6">
+            <!-- Welcome Section -->
+            <!-- @COMPONENT: WelcomeSection -->
+            <section class="mb-6">
+                <h2 class="text-2xl font-medium text-gray-800 mb-2">Welcome back, <span data-bind="user.firstName" class="text-primary">Sarah</span>!</h2>
+                <p class="text-gray-600">Help make our roads safer by reporting traffic violations.</p>
+            </section>
+            <!-- @END_COMPONENT: WelcomeSection -->
+
+            <!-- User Statistics Card -->
+            <!-- @COMPONENT: UserStatsCard -->
+            <div class="material-card bg-white rounded-2xl p-6 mb-6" data-mock="true">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-medium text-gray-800">Your Impact</h3>
+                    <div class="bg-secondary text-white px-3 py-1 rounded-full text-sm font-medium">
+                        Rank #<span data-bind="user.ranking">23</span>
+                    </div>
+                </div>
+                
+                <!-- Points Display -->
+                <div class="text-center mb-6">
+                    <div class="text-3xl font-bold text-primary mb-1" data-bind="user.totalPoints">1,247</div>
+                    <div class="text-gray-600 text-sm">Reward Points</div>
+                </div>
+
+                <!-- Statistics Grid -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-center p-3 bg-surface-variant rounded-xl">
+                        <div class="text-xl font-semibold text-gray-800" data-bind="user.reportsSubmitted">47</div>
+                        <div class="text-xs text-gray-600">Reports Submitted</div>
+                    </div>
+                    <div class="text-center p-3 bg-surface-variant rounded-xl">
+                        <div class="text-xl font-semibold text-secondary" data-bind="user.verifiedReports">32</div>
+                        <div class="text-xs text-gray-600">Verified Reports</div>
+                    </div>
+                    <div class="text-center p-3 bg-surface-variant rounded-xl">
+                        <div class="text-xl font-semibold text-warning" data-bind="user.pendingReports">8</div>
+                        <div class="text-xs text-gray-600">Pending Review</div>
+                    </div>
+                    <div class="text-center p-3 bg-surface-variant rounded-xl">
+                        <div class="text-xl font-semibold text-error" data-bind="user.rejectedReports">7</div>
+                        <div class="text-xs text-gray-600">Rejected</div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: UserStatsCard -->
+
+            <!-- Quick Actions -->
+            <!-- @COMPONENT: QuickActions -->
+            <section class="mb-6">
+                <h3 class="text-lg font-medium text-gray-800 mb-3">Quick Actions</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    <button class="material-card bg-white p-4 rounded-xl text-center hover:bg-gray-50 transition-colors" data-event="click:navigateToReports">
+                        <i class="fas fa-list-alt text-2xl text-primary mb-2"></i>
+                        <div class="text-sm font-medium text-gray-800">View Reports</div>
+                    </button>
+                    <button class="material-card bg-white p-4 rounded-xl text-center hover:bg-gray-50 transition-colors" data-event="click:navigateToRewards">
+                        <i class="fas fa-gift text-2xl text-accent mb-2"></i>
+                        <div class="text-sm font-medium text-gray-800">Reward Store</div>
+                    </button>
+                </div>
+            </section>
+            <!-- @END_COMPONENT: QuickActions -->
+
+            <!-- Recent Activity -->
+            <!-- @COMPONENT: RecentActivity -->
+            <section class="mb-6">
+                <h3 class="text-lg font-medium text-gray-800 mb-3">Recent Activity</h3>
+                <div class="space-y-3">
+                    <!-- @MAP: recentActivities.map(activity => ( -->
+                    <div class="material-card bg-white p-4 rounded-xl flex items-center space-x-3" data-mock="true">
+                        <div class="bg-success text-white rounded-full p-2">
+                            <i class="fas fa-check text-sm"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-gray-800">Report #VL-2024-0156 verified</p>
+                            <p class="text-xs text-gray-600">+10 points earned • 2 hours ago</p>
+                        </div>
+                    </div>
+                    <div class="material-card bg-white p-4 rounded-xl flex items-center space-x-3" data-mock="true">
+                        <div class="bg-warning text-white rounded-full p-2">
+                            <i class="fas fa-clock text-sm"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-gray-800">Report #VL-2024-0157 under review</p>
+                            <p class="text-xs text-gray-600">Double parking violation • 4 hours ago</p>
+                        </div>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </section>
+            <!-- @END_COMPONENT: RecentActivity -->
+        </main>
+
+        <!-- Report Modal (Hidden by default) -->
+        <!-- @COMPONENT: ReportModal [hidden by default] -->
+        <div id="reportModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden" data-event="click:closeModal">
+            <div class="flex items-end justify-center min-h-screen p-4">
+                <div class="bg-white rounded-t-3xl w-full max-w-sm transform transition-transform" onclick="event.stopPropagation()">
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-medium">Report Violation</h3>
+                            <button class="p-2" data-event="click:closeModal">
+                                <i class="fas fa-times text-gray-400"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Violation Type Selection -->
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Violation Type</label>
+                            <select class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary" data-bind="reportForm.violationType">
+                                <option value="">Select violation type</option>
+                                <option value="speeding">Speeding</option>
+                                <option value="parking">Illegal Parking</option>
+                                <option value="signal">Signal Violation</option>
+                                <option value="lane">Wrong Lane</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <!-- Photo/Video Upload -->
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Evidence</label>
+                            <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center">
+                                <i class="fas fa-camera text-3xl text-gray-400 mb-2"></i>
+                                <p class="text-sm text-gray-600">Tap to capture photo or video</p>
+                                <input type="file" class="hidden" accept="image/*,video/*" data-implementation="Use FileUpload component here">
+                            </div>
+                        </div>
+
+                        <!-- Location Input -->
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                            <input type="text" placeholder="Enter location manually" class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary" data-bind="reportForm.location">
+                        </div>
+
+                        <!-- Additional Details -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Additional Details</label>
+                            <textarea placeholder="Describe the violation..." rows="3" class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary resize-none" data-bind="reportForm.details"></textarea>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button class="w-full bg-primary text-white py-3 rounded-xl font-medium hover:bg-primary-dark transition-colors" data-event="click:submitReport" data-implementation="Should validate form before submission">
+                            Submit Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ReportModal -->
+    </div>
+
+    <!-- Bottom Navigation -->
+    <!-- @COMPONENT: BottomNavigation -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white bottom-nav">
+        <div class="max-w-sm mx-auto">
+            <div class="flex items-center justify-around py-2">
+                <!-- Home -->
+                <button class="flex flex-col items-center py-2 px-3 text-primary" data-event="click:navigateToHome">
+                    <i class="fas fa-home text-lg mb-1"></i>
+                    <span class="text-xs font-medium">Home</span>
+                </button>
+                
+                <!-- Reports -->
+                <button class="flex flex-col items-center py-2 px-3 text-gray-500 hover:text-primary transition-colors" data-event="click:navigateToReports">
+                    <i class="fas fa-list-alt text-lg mb-1"></i>
+                    <span class="text-xs">Reports</span>
+                </button>
+                
+                <!-- Report Button (Center, Prominent) -->
+                <button class="floating-action-btn bg-accent text-white rounded-full p-4 -mt-4 hover:bg-red-600 transition-colors" data-event="click:openReportModal">
+                    <i class="fas fa-plus text-xl"></i>
+                </button>
+                
+                <!-- Leaderboard -->
+                <button class="flex flex-col items-center py-2 px-3 text-gray-500 hover:text-primary transition-colors" data-event="click:navigateToLeaderboard">
+                    <i class="fas fa-trophy text-lg mb-1"></i>
+                    <span class="text-xs">Leaderboard</span>
+                </button>
+                
+                <!-- Profile -->
+                <button class="flex flex-col items-center py-2 px-3 text-gray-500 hover:text-primary transition-colors" data-event="click:navigateToProfile">
+                    <i class="fas fa-user text-lg mb-1"></i>
+                    <span class="text-xs">Profile</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: BottomNavigation -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        (function() {
+            // Modal functionality
+            const reportButton = document.querySelector('[data-event="click:openReportModal"]');
+            const reportModal = document.getElementById('reportModal');
+            const closeButtons = document.querySelectorAll('[data-event="click:closeModal"]');
+
+            if (reportButton && reportModal) {
+                reportButton.addEventListener('click', function() {
+                    reportModal.classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                });
+            }
+
+            closeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    reportModal.classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                });
+            });
+
+            // Close modal when clicking outside
+            reportModal.addEventListener('click', function(e) {
+                if (e.target === reportModal) {
+                    reportModal.classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+
+            // Navigation simulation
+            document.querySelectorAll('[data-event^="click:navigate"]').forEach(button => {
+                button.addEventListener('click', function() {
+                    const action = this.getAttribute('data-event');
+                    console.log('Navigation action:', action);
+                    // TODO: Implement actual navigation logic
+                });
+            });
+
+            // Form submission simulation
+            document.querySelector('[data-event="click:submitReport"]')?.addEventListener('click', function() {
+                // TODO: Implement form validation and submission
+                console.log('Report submission triggered');
+                alert('Report submitted successfully! You will be notified once it\'s reviewed.');
+                reportModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+        })();
+    </script>
+</body>
+</html>
